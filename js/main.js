@@ -1,0 +1,169 @@
+'use strict';
+// Boot + fixed-timestep main loop + canvas scaling
+(function () {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  canvas.width = G.W; canvas.height = G.H;
+  ctx.imageSmoothingEnabled = false;
+  G.ctx = ctx;
+  G.UIK = 1; // UI canvas backing pixels per logical pixel (all drawing code keeps using the 480x270 coordinates)
+
+  function resize() {
+    // Everything is measured in the screen's own pixels (not CSS pixels): if the canvas is even a fraction of a pixel off,
+    // the browser resamples the whole picture and the pixel art turns soft.
+    const dpr = window.devicePixelRatio || 1;
+    const ww = Math.round(window.innerWidth * dpr), wh = Math.round(window.innerHeight * dpr);
+    const fit = Math.min(ww / G.W, wh / G.H);
+    const int = Math.floor(fit);
+    const s = int >= 1 && int / fit > 0.86 ? int : fit;
+    const div = Math.max(1, Math.ceil(G.H * s / 1500)); // 4K: render at exactly half size, each pixel doubled
+    const bw = Math.floor(G.W * s / div), bh = Math.floor(G.H * s / div);
+    const w = bw * div / dpr, h = bh * div / dpr;
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    // integer scale >= the screen size: pixel fonts stay crisp, painted sprites/portraits keep their full detail
+    const K = Math.min(4, Math.max(1, Math.ceil(bw / G.W - 0.05)));
+    if (K !== G.UIK || canvas.width !== G.W * K) { G.UIK = K; canvas.width = G.W * K; canvas.height = G.H * K; }
+    const wrap = document.getElementById('wrap');
+    wrap.style.width = w + 'px'; wrap.style.height = h + 'px';
+    wrap.style.left = Math.floor((ww - bw * div) / 2) / dpr + 'px'; wrap.style.top = Math.floor((wh - bh * div) / 2) / dpr + 'px';
+    if (G.R3.ok) G.R3.resize(bw, bh, w, h);
+  }
+  window.addEventListener('resize', resize);
+
+  // Decode the painted art pack first (data URLs, fast), then build everything
+  Promise.all([G.Art.load().catch((e) => console.error(e)), G.Rangers.load(), G.Enemies.load()]).then(boot, (e) => {
+    ctx.fillStyle = '#0c0618'; ctx.fillRect(0, 0, G.W, G.H);
+    G.text(ctx, String(e.message).toUpperCase(), G.W / 2, 130, { c: '#ff6060', a: 'c' });
+    console.error(e);
+  });
+  function boot() {
+  const t0 = performance.now();
+  G.Stage.build();
+  const q0 = new URLSearchParams(location.search);
+  if (!q0.get('2d')) {
+    try { G.R3.init && G.R3.init(); } catch (e) { console.error(e); G.R3.ok = false; }
+  }
+  resize();
+  console.log('assets built in', Math.round(performance.now() - t0), 'ms', G.R3.ok ? '(3D)' : '(2D)');
+
+  const q = new URLSearchParams(location.search);
+  if (q.get('debug')) G.debug = true;
+  // ?squad=N: fake squad so the victory / game over screens can be opened directly
+  const squad = G.lastSquad = G.HEROES.slice(0, +q.get('squad') || 0).map((def, slot) => ({ def, slot, score: 1000 * (slot + 1) }));
+  G.setScene(G.scenes[q.get('scene')] ? q.get('scene') : 'boot', q.get('scene') === 'game'
+    ? [{ slot: 0, dev: G.Input.byId.kb1, hero: G.HEROES[+q.get('h') || 0] }].concat(q.get('p2') ? [{ slot: 1, dev: G.Input.byId.kb2, hero: G.HEROES[+q.get('h2') || 1] }] : [])
+    : q.get('scene') === 'victory' ? squad : undefined);
+
+  if (q.get('meter') && G.sceneName === 'game') for (const p of G.scene.players) p.meter = +q.get('meter');
+  // ---- dev/test hooks: ?bot=1 makes keyboard players play by themselves, ?sim=N fast-forwards N ticks
+  G.errors = [];
+  window.addEventListener('error', (e) => G.errors.push(String(e.message) + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno));
+  const bot = q.get('bot');
+  function botTick() {
+    const k = G.Input.keys;
+    const sc = G.scene;
+    for (const code of ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Period', 'Slash', 'Comma']) k[code] = false;
+    if (G.sceneName !== 'game') return;
+    const maps = { kb1: ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL'], kb2: ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Period', 'Slash', 'Comma'] };
+    for (const p of sc.players) {
+      const m = maps[p.dev.id];
+      if (!m || p.out) continue;
+      const foes = sc.enemies.filter((e) => e.state !== 'dying' && !e.entering).concat(sc.props);
+      let t = null, bd = 1e9;
+      for (const e of foes) { const d = Math.abs(e.x - p.x) + Math.abs(e.y - p.y) * 2; if (d < bd) { bd = d; t = e; } }
+      if (p.hp < 60 && sc.items.length) t = sc.items[0];
+      if (!t || bd > 400) { k[m[1]] = true; if (p.y < 205) k[m[3]] = true; continue; }
+      const dx = t.x - p.x, dy = t.y - p.y;
+      // now and then: run in, jump attacks, dodge, walk into a grab (exercises the whole move list)
+      p.bot = p.bot || { m: '', t: 0 };
+      (window.SEEN = window.SEEN || {})[p.anim + (p.atk ? ':' + p.atk.name : '')] = 1;
+      if (--p.bot.t < 0) { p.bot.m = G.pick(['', '', 'run', 'air', 'dive', 'smash', 'dodge', 'grab', 'grab']); p.bot.t = G.rndi(30, 90); p.bot.s = p.bot.t; }
+      const el = p.bot.s - p.bot.t, fw = m[dx > 0 ? 1 : 0];
+      if (p.state === 'grab') { if (p.uid % 2 ? el % 12 < 3 : p.bot.s % 2) k[m[p.uid % 2 ? 4 : 5]] = true; else if (el % 12 < 3) k[m[4]] = true; continue; }
+      if (p.bot.m === 'run' && Math.abs(dx) > 50 || p.state === 'run') { k[fw] = p.state === 'run' || el % 8 < 4; if (p.state === 'run' && Math.abs(dx) < 50) k[m[4]] = true; continue; }
+      if (p.bot.m === 'dodge' && el < 16) { k[m[2]] = el % 8 < 4; continue; }
+      if (p.bot.m === 'grab' && Math.abs(dy) < 6) { k[fw] = true; continue; }
+      if (['air', 'dive', 'smash'].includes(p.bot.m) && Math.abs(dx) < 70) {
+        if (p.state === 'jump') { if (p.vz < 1) { k[m[3]] = p.bot.m === 'dive'; k[m[p.bot.m === 'smash' ? 6 : 4]] = true; } } else if (el % 10 < 3) k[m[5]] = true;
+        continue;
+      }
+      const want = dx > 0 ? -24 : 24;
+      if (Math.abs(dx + want) > 6) k[dx + want > 0 ? m[1] : m[0]] = true;
+      if (Math.abs(dy) > 4) k[dy > 0 ? m[3] : m[2]] = true;
+      if (Math.abs(dx) < 40 && Math.abs(dy) < 10) {
+        if (Math.abs(dx) > 2 && Math.sign(dx) !== p.facing) k[dx > 0 ? m[1] : m[0]] = true;
+        if (p.meter >= 50 && Math.random() < 0.06) k[m[6]] = true;
+        else if (G.frame % 9 < 4) k[m[4]] = true;
+      }
+    }
+  }
+  // ?keys=tick:Code[:hold],... presses a key for `hold` (default 3) ticks at the given tick (scripted tests)
+  const script = (q.get('keys') || '').split(',').filter(Boolean).map((s) => s.split(':'));
+  let tickN = 0;
+  function scriptTick() {
+    for (const [t, code, hold] of script) {
+      if (+t === tickN) G.Input.keys[code] = true;
+      if (+t + (+hold || 3) === tickN) G.Input.keys[code] = false;
+    }
+    tickN++;
+  }
+  let last = performance.now(), acc = 0;
+  function tick() {
+    if (bot) botTick();
+    if (script.length) scriptTick();
+    G.Input.update();
+    G.scene.update();
+    G.updateFade();
+    G.frame++;
+  }
+  function render() {
+    ctx.setTransform(G.UIK, 0, 0, G.UIK, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    G.R3.req = null;
+    G.logoReq = null;
+    ctx.clearRect(0, 0, G.W, G.H);
+    G.scene.draw(ctx);
+    showLogo(G.logoReq);
+    if (G.R3.ok) { try { G.R3.frame(G.R3.req); } catch (e) { G.errors.push(String(e.stack || e).slice(0, 300)); G.R3.ok = false; } }
+    if (G.fade.a > 0) { ctx.fillStyle = `rgba(8,4,16,${G.fade.a})`; ctx.fillRect(0, 0, G.W, G.H); }
+    if (G.errors.length) G.errors.slice(-4).forEach((e, i) => G.text(ctx, e.slice(0, 78), 2, 60 + i * 9, { c: '#ff4040', ol: '#000' }));
+  }
+  // painted logo as a DOM <img> between the WebGL and HUD canvases (stays crisp at any window size)
+  const logoEl = document.getElementById('logo');
+  let logoOn = false;
+  function showLogo(r) {
+    if (!logoEl) return;
+    if (!r) { if (logoOn) { logoEl.style.display = 'none'; logoOn = false; } return; }
+    if (!logoEl.src && G.ARTPACK && G.ARTPACK.obj.logo) logoEl.src = G.ARTPACK.obj.logo.img;
+    logoEl.style.width = (r.w * 100) + '%';
+    logoEl.style.left = ((1 - r.w) * 50) + '%';
+    logoEl.style.top = ((r.top + r.bob) / G.H * 100) + '%';
+    logoEl.style.opacity = String(1 - G.fade.a);
+    if (!logoOn) { logoEl.style.display = 'block'; logoOn = true; }
+  }
+  function loop(now) {
+    acc += Math.min(100, now - last);
+    last = now;
+    let n = 0;
+    while (acc >= G.TICK && n < 5) { tick(); acc -= G.TICK; n++; }
+    if (n === 5) acc = 0;
+    render();
+    requestAnimationFrame(loop);
+  }
+  // test hooks for automated screenshots
+  const every = +q.get('every') || 0; // also render every N simulated ticks (exercises the renderer in tests)
+  const stop = q.get('stop') && q.get('stop').split(':'); // &stop=throw:12 / &stop=c4:2: end the sim when that move lands
+  G.simulate = (ticks) => { for (let i = 0; i < ticks; i++) { tick(); if (stop && (G.scene.players || []).concat(G.scene.enemies || []).some((p) => stop[0] === (p.atk ? p.atk.name : p.state) && (p.atk ? p.atk.fi : p.grab ? p.grab.t : 0) >= +stop[1] && (!p.atk || p.atk.count || p.team === 'enemy'))) break; if (every && i % every === 0) render(); } render(); };
+  const sim = +q.get('sim') || 0;
+  if (sim) { try { G.simulate(sim); } catch (e) { G.errors.push(String(e.stack || e).slice(0, 300)); render(); } }
+  if (q.get('seen') && window.SEEN) { // ?bot=1&seen=1: list every animation:move the bots went through
+    const el = document.createElement('pre');
+    el.style.cssText = 'position:fixed;left:0;top:0;margin:0;color:#fff;background:#000;font:13px monospace;white-space:pre-wrap;width:940px;z-index:9';
+    el.textContent = Object.keys(window.SEEN).sort().join('   ') + '\nERRORS: ' + G.errors.join(' / ') + '\nSCORE ' + (G.scene.players || []).map((p) => p.score + ' lives ' + p.lives).join(', ') + ' wave ' + G.scene.waveI + ' scene ' + G.sceneName;
+    document.body.appendChild(el);
+  }
+  if (q.get('freeze')) { const still = () => { render(); requestAnimationFrame(still); }; still(); return; }
+  requestAnimationFrame(loop);
+  }
+})();

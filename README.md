@@ -1,0 +1,147 @@
+# NOVA SQUAD: Neon Rumble (MVP)
+
+Beat 'em up 2.5D cooperativo, para até 6 jogadores locais. Foi feito em JavaScript puro, sem engine. Músicas e efeitos sonoros são gerados por código; os rangers vêm de `art/rangers.js`, os inimigos de `art/enemies.js` e o cenário pintado de `art/pack.js`.
+
+Os gráficos usam **three.js** no estilo "HD-2D":
+- **Cenário 3D de verdade:** prédios com fachadas em pixel art, toldos, postes, containers, armazém e fontes.
+- **Personagens:** continuam em pixel art, como sprites que recebem luz e projetam sombra.
+- **Iluminação:** luzes dinâmicas dos letreiros neon, dos postes, dos golpes e explosões.
+- **Poças** que refletem as luzes.
+- **Céu e mar:** pôr do sol retrô em shader e mar animado.
+- **Pós-processamento:** bloom neon, desfoque tilt-shift no fundo e vinheta.
+
+Se o navegador não tiver WebGL, o jogo volta sozinho para o renderizador 2D original.
+
+## Como rodar
+- Basta abrir o `index.html` no Chrome ou no Edge.
+- Outra opção é o `start.bat` (precisa do Node). Ele sobe um servidor local em http://localhost:8080, que é a opção recomendada para usar controles.
+
+## Controles
+| Ação | Teclado 1 | Teclado 2 | Controle |
+|---|---|---|---|
+| Mover | WASD | Setas | D-pad / analógico |
+| Soco / combo | J | Num1 ou `.` | X / Y |
+| Pulo | K ou Espaço | Num2 ou `/` | A |
+| Especial | L | Num3 ou `,` | B |
+| Correr (segurar) | Shift esquerdo | Shift direito | RB / RT |
+| Forma humana / ranger | Tab | Num5 ou P | LB |
+| Start / Pausa | Enter (ou Esc) | Num Enter / Num0 | Start |
+
+| Golpe | Como fazer |
+|---|---|
+| Correr / voadora | Segurar Shift, ou dois toques para o lado / soco correndo |
+| Forma humana | Tab alterna. À paisana só anda e corre; soco, pulo ou especial transformam de volta, e levar golpe também. Fica invencível durante a transformação |
+| Esquiva | Dois toques para cima ou para baixo |
+| Espada no ar / mergulho | Pulo + soco / pulo + baixo + soco |
+| Impacto no chão | Pulo + especial (gasta meia barra) |
+| Agarrar | Andar contra o inimigo. Soco x3, ou pulo para arremessar (segurar para trás inverte o lado) |
+| Golpe flamejante / Super | Especial com 1 barra / com 2 barras |
+
+Atalhos globais: `M` deixa o jogo mudo, `F2` ativa a tela cheia e `F3` mostra o debug.
+
+## O que tem no jogo
+- **Menus:** tela inicial, história, controles e tela de seleção de personagens. Cada jogador entra com o próprio teclado ou controle, e dois jogadores não podem escolher o mesmo herói.
+- **Rangers:** JASON, BILLY, TRINI, KIMBERLY, ZACK e TOMMY, cada um com sprites, forma civil, armas, alcance, especial e super próprios (diferenças em `OWN`, no `js/rangers.js`).
+
+| Ranger | Especial (1 barra) | Super (2 barras) |
+|---|---|---|
+| Jason | Golpe flamejante | Pilares de fogo |
+| Billy | Descarga elétrica | Tempestade de raios |
+| Trini | Tornado de adagas | Furacão triplo |
+| Kimberly | Chuva de bombas | Chuva de flechas |
+| Zack | Machado gélido | Impacto do mastodonte |
+| Tommy | Orbe do dragão | Mísseis do Dragonzord |
+
+- **Golpes:** combo de 5, soco em avanço (andando), corrida + voadora, espada no ar, mergulho, impacto no chão, agarrão (3 socos ou arremesso; o inimigo arremessado derruba os outros), esquiva com cambalhota, especial e super.
+- **Inimigos:** 7 Putties, com sprites próprios.
+
+| Inimigo | Como luta |
+|---|---|
+| Putty Punk | Básico: soco, chute e combo |
+| Putty Machado | Soca de perto e arremessa machados |
+| Putty Bomba | Fica longe e joga bombas, que explodem quando o pavio acaba. Se apanhar, derruba a bomba |
+| Putty Palhaço | Faz malabarismo enquanto espera, chuta e joga tortas |
+| Putty Lâmina | Rápido: cortes, estocadas e investida |
+| Putty Punho | Pesado: bloqueia golpes e tem soco esmagador |
+| Mega Putty | Subchefe: muita vida e difícil de derrubar |
+
+- **Chefe GOLDAR:** espada, soco, voadora, bola de fogo e explosão de fogo em volta (só dá para evitar pulando). Invoca Putties e entra em fúria a 50% de vida: a espada pega fogo e ele solta 3 bolas de fogo.
+- **Fase:** atravessa rua neon, docas e praça. Tem travas de tela por onda, indicador "GO!", caixas e barris quebráveis com itens (vida, energia e moedas) e parallax.
+- **HUD por jogador:** retrato, vidas, pontuação, vida segmentada, medidor de especial com 2 cargas e contador de hits. O chefe tem barra própria.
+- **Fim de partida:** continue com contagem regressiva, game over e tela de vitória com destaque para o MVP.
+- **Entrada no meio da partida:** basta apertar Start num controle livre.
+
+## Arte pintada (Gemini)
+- **Prompts:** ficam em `ARTE_PROMPTS.md`. As imagens geradas vão em `art/raw/`, com os nomes indicados lá.
+- **Gerar o pacote:** depois de adicionar ou trocar imagens, rode `python tools/process_art.py` (precisa de numpy, Pillow e scipy).
+  - Ele remove o fundo magenta, separa as poses e os objetos e escala tudo.
+  - O resultado é o `art/pack.js`, com as imagens embutidas, então funciona abrindo o `index.html` direto.
+- **O que ainda não tiver imagem** continua com a arte procedural, sem precisar de nenhum ajuste.
+- **Para comparar com a arte antiga:** use `?noart=1`.
+
+## Rangers (sprites)
+- **Pasta:** `art/<Nome> _ <Cor> Ranger/`, com os mesmos nomes de arquivo do modelo do Jason (`idle_01.png`, `combo_1_01.png`, `Effects/...`). Cores: Red, Blue, Yellow, Pink, Black, Green.
+- **Empacotar:** rode `python tools/pack_rangers.py`. Ele gera o `art/rangers.js` e avisa quais animações estão faltando. Uma cor sem pasta usa os sprites do vermelho com a cor trocada.
+- **Skin:** `art/<Nome> _ <Cor> Ranger (NOME DA SKIN)/`. Só precisa ter os quadros que mudam. Na seleção, cima/baixo troca.
+- **Formato:** tela de 256x256, personagem com cerca de 62 px, olhando para a direita, pés em x=128 e y=190, fundo transparente.
+- **Tempos, dano e alcance dos golpes:** `js/rangers.js`.
+
+## Inimigos e chefes (sprites)
+- **Pastas:** `art/Inimigos/Enemies - <Nome>/` e `art/Bosses/Bosses - <Nome>/`, com os nomes de arquivo originais. Cópias repetidas (`(1)`) são ignoradas.
+- **Empacotar:** rode `python tools/pack_enemies.py`. Ele gera o `art/enemies.js`.
+- **Personagem novo:** registre a pasta em `SHEETS` (`tools/pack_enemies.py`) e crie a ficha (vida, golpes, animações) em `js/enemies.js`. As ondas ficam em `WAVES`, no `js/game.js`.
+- **Conferir as animações:** abra `tools/preview.html?c=BLADE`.
+
+## Módulos visuais (`js/r3d/`)
+Cada efeito é um módulo independente, registrado com `G.R3.use({ name, build(lib), update(lib, t, camX, dyn, req) })`.
+O `lib` é o kit que o `render3d.js` entrega aos módulos: cena, câmera, materiais, luzes, partículas e o layout da fase.
+Se um módulo falhar, só ele é desligado. Para desligar um módulo na URL, use `?no<nome>=1`:
+
+| Módulo | O que faz | Desligar |
+|---|---|---|
+| `wetfloor.js` | Reflexo planar (o `Reflector` do three.js) renderizado em baixa resolução para manter o pixel. Passa por uma máscara de umidade: película de água no asfalto (reflexo esticado na vertical, com ondulação) e poças que espelham. | `?nowetfloor=1` |
+| `street.js` | Letreiros neon verticais com luz própria e pisca-pisca, varal de lâmpadas (um `InstancedMesh` que balança com o vento), meio-fio 3D, decalques no asfalto (faixa de pedestre, bueiros, ralos, rachaduras, manchas de óleo), vapor dos bueiros e silhuetas em primeiro plano. | `?nostreet=1` |
+| `atmos.js` | Nuvens em pixel que se movem sobre o céu pintado, névoa rasteira, raios de sol, palmeiras balançando (curvatura no vertex shader), folhas ao vento e mariposas nos postes. | `?noatmos=1` |
+| `charlight.js` | Luz de recorte neon na silhueta, colorida pelas 2 luzes mais próximas. Não age sobre sprites que já têm contorno desenhado (hoje, todos os personagens). | `?nocharlight=1` |
+
+- **Pós-processamento:** bloom; tilt-shift; nitidez leve na faixa em foco; aberração cromática; color grading em tons divididos (sombras violeta, altas luzes pêssego); granulação; vinheta.
+- **Personagens em grade de pixels:** cada pixel da arte ocupa um quadrado exato de N×N pixels da tela (N inteiro, igual em qualquer profundidade; `gridSprite` em `render3d.js`). Eles não recebem desfoque, nitidez, aberração, granulação nem o brilho do bloom, e a luz é uma só por sprite, para as cores da arte não se misturarem.
+- **Desempenho:** `&rw=320` baixa a resolução do reflexo. O padrão é 480.
+
+## Estrutura
+```
+js/core.js      utilidades, constantes e transições
+js/font.js      fonte bitmap 5x7
+js/sprites.js   desenhos pequenos feitos de texto (itens, caixas, barris)
+js/data.js      textos da história e do chefe
+js/enemies.js   inimigos e chefe: sprites, animações, golpes e atributos
+js/audio.js     SFX e músicas chiptune (WebAudio)
+js/input.js     2 teclados + 4 gamepads
+js/stage.js     cenário procedural (pinturas pixel-art + layout usado pelo 3D)
+js/art.js       carrega art/pack.js (cenário e objetos)
+js/rangers.js   rangers: sprites, troca de cor, animações, golpes e efeitos
+js/render3d.js  renderizador three.js: cenário 3D, sprites iluminados, partículas, luzes e pós-processamento
+js/r3d/         módulos visuais (reflexos, rua, atmosfera, luz nos personagens)
+vendor/         three.js empacotado (funciona offline e abrindo o index.html direto)
+js/entities.js  lutadores, IA, chefe, projéteis, itens, objetos quebráveis e partículas
+js/hud.js       HUD
+js/scenes.js    menus e telas
+js/game.js      cena de jogo (câmera, ondas, chefe, pausa, continue)
+js/main.js      loop de 60 Hz fixo, escala e hooks de teste
+tools/          gerador Gemini (gen.py), preview de sprites, screenshot headless e three-build/
+```
+
+Para regerar o `vendor/three.bundle.js`, rode `cd tools/three-build && npm install && npx esbuild entry.js --bundle --minify --format=iife --outfile=../../vendor/three.bundle.js`.
+
+## Testes automáticos (por parâmetros na URL)
+- `?scene=game&p2=1&bot=1&sim=3000&freeze=1&debug=1`: dois bots jogam 3000 ticks.
+- `&wave=5`: começa direto na luta com o chefe.
+- `&h=0..5` e `&h2=0..5`: escolhem os heróis.
+- `?keys=10:Enter,80:Enter,...`: aperta teclas em ticks definidos.
+- `&meter=100`, `&squad=3` (telas de vitória/game over), `&seen=1` (lista os golpes usados pelos bots), `&stop=throw:12` (pausa no momento do golpe, também dos inimigos: `bfire:10`, `bomb:5`).
+- `&every=7`: durante o `sim`, renderiza a cada 7 ticks (testa o renderer 3D).
+- `?2d=1`: força o renderizador 2D antigo.
+- `&nopost=1`: desliga o pós-processamento.
+- `&bs=0.4&bt=2.4`: ajustam a força e o limiar do bloom.
+- `&dz=3&by=178`: ajustam a profundidade e o ângulo da câmera.
+- Screenshot: `sh tools/shot.sh saida.png "scene=game&sim=300&freeze=1" 5000`.

@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><body style="margin:0;background:#556;color:#fff;font:12px monospace">
+<!-- every animation of one enemy, playing: preview.html?c=BLADE (PUNK AXE BOMB CLOWN BLADE FIST MEGA GOLDAR) -->
+<canvas id="c" width="1600" height="1500"></canvas>
+<script src="../js/core.js"></script><script src="../art/rangers.js"></script><script src="../art/enemies.js"></script>
+<script src="../js/rangers.js"></script><script src="../js/enemies.js"></script>
+<script>
+const ctx = document.getElementById('c').getContext('2d');
+const id = new URLSearchParams(location.search).get('c') || 'GOLDAR';
+G.Enemies.load().then(() => {
+  const d = G.ENEMIES[id] || G.BOSS, names = Object.keys(d.anims); let t = 0;
+  const far = d.far ? [d.far.move] : [], moves = (d.attacks || ['bswing', 'bpunch', 'bkick', 'bball', 'bfire']).concat(far).filter((m, i, a) => a.indexOf(m) === i);
+  const L = names.map((n) => [n, d.anims[n].f]).concat(moves.map((m) => [m + ' *', G.ATTACKS[m].f]));
+  (function draw() {
+    ctx.fillStyle = '#4a5a70'; ctx.fillRect(0, 0, 1600, 1500); ctx.imageSmoothingEnabled = false; t++;
+    L.forEach(([n, f], i) => {
+      const x = 130 + (i % 6) * 260, y = 250 + Math.floor(i / 6) * 270; let k = t % f.reduce((s, q) => s + q[1], 0), p = f[0][0];
+      for (const [q, w] of f) { if (k < w) { p = q; break; } k -= w; }
+      ctx.fillStyle = '#fff'; ctx.fillText(n + ' ' + p, x - 100, y + 14); ctx.fillRect(x - 60, y, 120, 1);
+      const fr = d.frames[p]; if (fr) ctx.drawImage(fr.c, x - fr.ox * 2, y - fr.oy * 2, fr.w * 2, fr.h * 2); else { ctx.fillStyle = '#f00'; ctx.fillText('MISSING', x, y - 20); }
+    });
+    requestAnimationFrame(draw);
+  })();
+});
+</script></body></html>

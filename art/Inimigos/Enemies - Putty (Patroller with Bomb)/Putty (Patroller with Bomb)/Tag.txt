@@ -1,0 +1,14 @@
+Game: Mighty Morphin' Power Rangers: Rita's Rewind
+Subject: Putty (Patroller with Bomb)
+Copyright: Digital Eclipse, Hasbro, Saban Entertainment, Toei Company,
+           Mae Livingston, Nick Bruty, Justin Rosenthal-Kambic,
+           Danny Flexner, Pixel Pigeon, Marcus Dewdney, Zu Ehtisham, Arvin Bautista,
+		   goldenboy, Greg Laszlo, Leonardo Cirius, Fhalk
+Sprite Ripper: Random Talking Bush
+Hosting Permissions: The Spriters Resource
+                     Sprite Database
+Notes: The game uses hashed filenames for the sprites and I have yet to figure out how
+       they're determined. Because I cannot figure out what a few of the (likely unused)
+       animations are supposed to be named, I've opted to just leave those with their IDs
+       and hashed sprite names. If I can figure them out later, I'll update this submission.
+       For this submission, it's literally only a single sprite for the bomb I can't figure out.

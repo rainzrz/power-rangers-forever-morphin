@@ -1,0 +1,1 @@
+{"name":"three-build","private":true,"version":"1.0.0","dependencies":{"esbuild":"^0.28.2","three":"^0.187.0"}}

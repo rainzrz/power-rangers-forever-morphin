@@ -1,0 +1,225 @@
+'use strict';
+// Synthesized chiptune SFX + step sequencer music (WebAudio, no asset files)
+(function () {
+  const A = {
+    ctx: null, master: null, sfxBus: null, musBus: null, noiseBuf: null, pulse: null, pulse12: null,
+    song: null, songName: '', step: 0, nextTime: 0, timer: null, muted: false, musVol: 0.32, sfxVol: 0.55,
+  };
+  G.Audio = A;
+
+  A.init = () => {
+    if (A.ctx) { if (A.ctx.state === 'suspended') A.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = (A.ctx = new AC());
+    A.master = ctx.createGain(); A.master.gain.value = 0.8; A.master.connect(ctx.destination);
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+    comp.connect(A.master);
+    A.sfxBus = ctx.createGain(); A.sfxBus.gain.value = A.sfxVol; A.sfxBus.connect(comp);
+    A.musBus = ctx.createGain(); A.musBus.gain.value = A.musVol; A.musBus.connect(comp);
+    const len = ctx.sampleRate * 1.5;
+    A.noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = A.noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const pw = (duty) => {
+      const n = 32, re = new Float32Array(n), im = new Float32Array(n);
+      for (let k = 1; k < n; k++) im[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * duty);
+      return ctx.createPeriodicWave(re, im);
+    };
+    A.pulse = pw(0.25); A.pulse12 = pw(0.125);
+    if (A.pendingSong) { const s = A.pendingSong; A.pendingSong = null; A.play(s); }
+  };
+
+  A.toggleMute = () => {
+    A.muted = !A.muted;
+    if (A.master) A.master.gain.value = A.muted ? 0 : 0.8;
+  };
+
+  function osc(type, f0, f1, t, dur, vol, bus, attack = 0.005) {
+    const ctx = A.ctx;
+    const o = ctx.createOscillator();
+    if (type === 'pulse') o.setPeriodicWave(A.pulse);
+    else if (type === 'pulse12') o.setPeriodicWave(A.pulse12);
+    else o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(bus || A.sfxBus);
+    o.start(t); o.stop(t + dur + 0.02);
+    return o;
+  }
+  function noise(t, dur, vol, ftype, f0, f1, bus, q = 1) {
+    const ctx = A.ctx;
+    const s = ctx.createBufferSource();
+    s.buffer = A.noiseBuf;
+    const f = ctx.createBiquadFilter();
+    f.type = ftype; f.Q.value = q;
+    f.frequency.setValueAtTime(f0, t);
+    if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(bus || A.sfxBus);
+    s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+  }
+
+  const lastPlay = {};
+  A.sfx = (name) => {
+    if (!A.ctx || A.muted) return;
+    const now = A.ctx.currentTime;
+    if (lastPlay[name] && now - lastPlay[name] < 0.03) return;
+    lastPlay[name] = now;
+    const t = now + 0.005;
+    switch (name) {
+      case 'hit': noise(t, 0.09, 0.7, 'bandpass', 2200, 900, null, 0.8); osc('square', 220, 70, t, 0.08, 0.25); break;
+      case 'hit2': noise(t, 0.18, 0.9, 'lowpass', 2600, 300); osc('square', 160, 40, t, 0.16, 0.35); osc('sine', 90, 30, t, 0.2, 0.5); break;
+      case 'swing': noise(t, 0.09, 0.18, 'bandpass', 700, 2400, null, 2); break;
+      case 'slash': noise(t, 0.14, 0.5, 'highpass', 2500, 7000); osc('sawtooth', 1400, 500, t, 0.1, 0.08); break;
+      case 'jump': osc('pulse', 260, 620, t, 0.12, 0.18); break;
+      case 'land': noise(t, 0.07, 0.25, 'lowpass', 600, 200); break;
+      case 'hurt': osc('pulse', 300, 110, t, 0.14, 0.22); break;
+      case 'ko': osc('pulse', 520, 60, t, 0.5, 0.25); noise(t, 0.35, 0.3, 'lowpass', 1500, 100); break;
+      case 'fire': noise(t, 0.45, 0.6, 'bandpass', 500, 2400, null, 0.7); osc('sawtooth', 90, 340, t, 0.35, 0.18); break;
+      case 'zap': osc('sawtooth', 1200, 180, t, 0.16, 0.16); osc('pulse12', 1800, 300, t, 0.12, 0.1); break;
+      case 'shoot': osc('triangle', 700, 1500, t, 0.12, 0.3); noise(t, 0.08, 0.2, 'highpass', 3000); break;
+      case 'boom': noise(t, 0.7, 1.0, 'lowpass', 900, 60); osc('sine', 110, 28, t, 0.6, 0.7); break;
+      case 'pickup': [660, 880, 1320].forEach((f, i) => osc('pulse', f, f, t + i * 0.055, 0.08, 0.2)); break;
+      case 'power': [523, 659, 784, 1047, 1319].forEach((f, i) => osc('pulse', f, f, t + i * 0.045, 0.1, 0.18)); break;
+      case 'select': osc('pulse', 880, 880, t, 0.05, 0.16); break;
+      case 'confirm': osc('pulse', 660, 1320, t, 0.14, 0.2); osc('pulse12', 990, 1980, t + 0.05, 0.14, 0.12); break;
+      case 'back': osc('pulse', 500, 250, t, 0.1, 0.16); break;
+      case 'coin': osc('pulse', 988, 988, t, 0.07, 0.2); osc('pulse', 1319, 1319, t + 0.07, 0.25, 0.2); break;
+      case 'break': noise(t, 0.25, 0.7, 'bandpass', 1400, 500, null, 0.6); osc('square', 300, 90, t, 0.12, 0.2); break;
+      case 'special': osc('sawtooth', 180, 1400, t, 0.35, 0.2); noise(t, 0.35, 0.3, 'bandpass', 800, 5000, null, 1.5); break;
+      case 'roar': {
+        const o = osc('sawtooth', 110, 60, t, 1.1, 0.4, null, 0.05);
+        noise(t, 1.0, 0.6, 'lowpass', 700, 150);
+        const l = A.ctx.createOscillator(), lg = A.ctx.createGain();
+        l.frequency.value = 22; lg.gain.value = 25; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + 1.1);
+        break;
+      }
+      case 'warp': osc('sine', 200, 1600, t, 0.25, 0.25); osc('pulse12', 1600, 200, t + 0.1, 0.2, 0.1); break;
+      case 'go': osc('pulse', 784, 784, t, 0.08, 0.2); osc('pulse', 1047, 1047, t + 0.1, 0.18, 0.22); break;
+      case 'pause': osc('pulse', 1047, 523, t, 0.15, 0.18); break;
+      case 'morph': [392, 523, 659, 784, 1047, 1319, 1568].forEach((f, i) => osc('pulse', f, f * 1.01, t + i * 0.04, 0.12, 0.16)); noise(t, 0.6, 0.2, 'highpass', 4000, 9000); break;
+    }
+  };
+
+  // ---------------- Music ----------------
+  const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const midi = (tok) => {
+    const m = /^([A-G])(#|b)?(-?\d)$/.exec(tok);
+    if (!m) return null;
+    return 12 * (parseInt(m[3], 10) + 1) + NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+  };
+  const freq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const seq = (s) => s.trim().split(/\s+/);
+
+  const INST = {
+    bass: (f, t, d) => { osc('triangle', f, f, t, d * 0.95, 0.55, A.musBus); osc('pulse12', f, f, t, d * 0.5, 0.12, A.musBus); },
+    lead: (f, t, d) => { osc('pulse', f, f, t, d * 0.92, 0.17, A.musBus, 0.01); osc('pulse', f * 1.004, f * 1.004, t, d * 0.9, 0.06, A.musBus, 0.02); },
+    arp: (f, t, d) => osc('pulse12', f, f, t, d * 0.8, 0.08, A.musBus),
+    pad: (f, t, d) => osc('triangle', f, f, t, d, 0.12, A.musBus, 0.08),
+    kick: (f, t) => { osc('sine', 150, 40, t, 0.16, 0.8, A.musBus); },
+    snare: (f, t) => { noise(t, 0.14, 0.45, 'highpass', 1200, 800, A.musBus); osc('triangle', 220, 120, t, 0.08, 0.25, A.musBus); },
+    hat: (f, t) => noise(t, 0.035, 0.16, 'highpass', 7000, null, A.musBus),
+    ohat: (f, t) => noise(t, 0.14, 0.14, 'highpass', 6000, null, A.musBus),
+  };
+
+  function rep(str, n) { return Array(n).fill(str).join(' '); }
+  const DR = {
+    rock: { kick: 'x . . . . . . . x . x . . . . .', snare: '. . . . x . . . . . . . x . . .', hat: 'x . x . x . x . x . x . x . x .' },
+    drive: { kick: 'x . . . x . . . x . . . x . . .', snare: '. . . . x . . . . . . . x . . x', hat: 'x x x x x x x x x x x x x x x x' },
+    march: { kick: 'x . . . x . . . x . . . x . x .', snare: '. . . . x . . x . . x . x . . .', hat: 'x . x . x . x . x . x . x . x .' },
+  };
+
+  const SONGS = {
+    title: {
+      bpm: 118, len: 64,
+      bass: 'C2 . . . C2 . C3 . C2 . . . C2 . G1 . G1 . . . G1 . G2 . G1 . . . G1 . B1 . A1 . . . A1 . A2 . A1 . . . A1 . E1 . F1 . . . F1 . F2 . G1 . . . G1 . G2 .',
+      lead: 'G4 . . C5 . . E5 . G5 . . . E5 . G5 . D5 . . . B4 . D5 . G5 . . . . . . . C5 . . A4 . . C5 . E5 . . . A5 . . . A5 . G5 . F5 . E5 . D5 . C5 . D5 . . .',
+      arp: rep('C4 E4 G4 C5', 4) + ' ' + rep('B3 D4 G4 B4', 4) + ' ' + rep('A3 C4 E4 A4', 4) + ' ' + rep('A3 C4 F4 A4', 2) + ' ' + rep('B3 D4 G4 B4', 2),
+      drums: 'march',
+    },
+    select: {
+      bpm: 132, len: 64,
+      bass: rep('E2 . E2 E3 . E2 . E2', 4) + ' ' + rep('C2 . C2 C3 . C2 . C2', 2) + ' ' + rep('D2 . D2 D3 . D2 . D2', 2),
+      lead: 'B4 . . . G4 . E4 . B4 . . . C5 . B4 . A4 . . . . . . . . . . . . . . . G4 . . . E4 . G4 . A4 . . . B4 . . . D5 . . . C5 . B4 . A4 . . . F#4 . . .',
+      arp: rep('E4 G4 B4 G4', 8) + ' ' + rep('C4 E4 G4 E4', 4) + ' ' + rep('D4 F#4 A4 F#4', 4),
+      drums: 'rock',
+    },
+    stage: {
+      bpm: 150, len: 128,
+      bass: 'A1 . A1 . A2 . A1 . A1 . A2 . G1 . A1 . F1 . F1 . F2 . F1 . F1 . F2 . E1 . F1 . G1 . G1 . G2 . G1 . G1 . G2 . F1 . G1 . E1 . E1 . E2 . E1 . E1 . E2 . G#1 . B1 . ' +
+        'A1 . A1 . A2 . A1 . A1 . A2 . G1 . A1 . F1 . F1 . F2 . F1 . F1 . F2 . E1 . F1 . G1 . G1 . G2 . G1 . G1 . G2 . F1 . G1 . E1 . E1 . E2 . E1 . E1 . E2 . G#1 . B1 .',
+      lead: 'A4 . . . C5 . E5 . D5 . C5 . B4 . A4 . C5 . . . A4 . . . F4 . A4 . C5 . F5 . D5 . . . B4 . G4 . B4 . D5 . G5 . F5 . E5 . . . . . B4 . G#4 . B4 . E5 . . . ' +
+        'A5 . G5 . E5 . . . A4 . C5 . E5 . . . F5 . E5 . C5 . . . A4 . C5 . F5 . . . G5 . F5 . D5 . B4 . G4 . B4 . D5 . G5 . G#5 . . . E5 . . . B4 . . . E5 . . .',
+      arp: rep('A3 C4 E4 C4', 4) + ' ' + rep('F3 A3 C4 A3', 4) + ' ' + rep('G3 B3 D4 B3', 4) + ' ' + rep('E3 G#3 B3 G#3', 4) + ' ' + rep('A3 C4 E4 C4', 4) + ' ' + rep('F3 A3 C4 A3', 4) + ' ' + rep('G3 B3 D4 B3', 4) + ' ' + rep('E3 G#3 B3 G#3', 4),
+      drums: 'rock',
+    },
+    boss: {
+      bpm: 168, len: 64,
+      bass: 'D1 D1 D2 D1 D1 D1 D2 D1 D#1 D#1 D#2 D#1 C1 C1 C2 C1 D1 D1 D2 D1 D1 D1 D2 D1 F1 F1 F2 F1 E1 E1 E2 E1 ' +
+        'D1 D1 D2 D1 D1 D1 D2 D1 D#1 D#1 D#2 D#1 C1 C1 C2 C1 A#0 A#0 A#1 A#0 A0 A0 A1 A0 C#1 C#1 C#2 C#1 C#1 C#1 C#2 C#1',
+      lead: 'D5 . . F5 . . G#5 . A5 . . . G#5 . F5 . D5 . . . . . . . C#5 . . . . . . . D5 . . F5 . . A5 . D6 . . . C6 . A5 . A#5 . . . A5 . . . G5 . . . E5 . . .',
+      arp: rep('D4 F4 A4 D5', 8) + ' ' + rep('A#3 D4 F4 A#4', 2) + ' ' + rep('A3 C#4 E4 A4', 2) + ' ' + rep('C#4 E4 A4 C#5', 4),
+      drums: 'drive',
+    },
+    victory: {
+      bpm: 140, len: 48, once: true,
+      bass: 'C2 . . . . . G1 . . . . . A1 . . . . . F1 . . . . . G1 . . . . . G1 . . . . . C2 . . . . . . . . . . .',
+      lead: 'G4 . C5 . E5 . G5 . . . E5 . G5 . . . . . A4 . C5 . F5 . A5 . . . F5 . B4 . D5 . G5 . B5 . . . D6 . C6 . . . . . . . . . . .',
+      arp: '', drums: '',
+    },
+    gameover: {
+      bpm: 90, len: 32, once: true,
+      bass: 'A1 . . . . . . . F1 . . . . . . . D1 . . . . . . . E1 . . . . . . .',
+      lead: 'E5 . . . C5 . . . A4 . . . F4 . . . D4 . . . F4 . E4 . . . . . . . . .',
+      arp: '', drums: '',
+    },
+  };
+  for (const k in SONGS) {
+    const s = SONGS[k];
+    s.tracks = [];
+    ['bass', 'lead', 'arp'].forEach((n) => { if (s[n]) s.tracks.push({ inst: n, notes: seq(s[n]).map(midi) }); });
+    if (s.drums) {
+      const d = DR[s.drums];
+      for (const n in d) s.tracks.push({ inst: n, drum: true, notes: seq(d[n]).map((v) => (v === 'x' ? 1 : null)) });
+    }
+  }
+
+  function schedule() {
+    const s = A.song;
+    if (!s || !A.ctx) return;
+    const stepDur = 60 / s.bpm / 4;
+    while (A.nextTime < A.ctx.currentTime + 0.15) {
+      if (s.once && A.step >= s.len) { A.song = null; return; }
+      const st = A.step % s.len;
+      for (const tr of s.tracks) {
+        const n = tr.notes[st % tr.notes.length];
+        if (n == null) continue;
+        if (tr.drum) { INST[tr.inst](0, A.nextTime); continue; }
+        // note length: until next note (max 4 steps)
+        let len = 1;
+        while (len < 4 && tr.notes[(st + len) % tr.notes.length] == null) len++;
+        INST[tr.inst](freq(n), A.nextTime, len * stepDur);
+      }
+      A.step++;
+      A.nextTime += stepDur;
+    }
+  }
+
+  A.play = (name) => {
+    if (!A.ctx) { A.pendingSong = name; return; }
+    if (A.songName === name && A.song) return;
+    A.songName = name;
+    A.song = SONGS[name];
+    A.step = 0;
+    A.nextTime = A.ctx.currentTime + 0.08;
+    if (!A.timer) A.timer = setInterval(schedule, 25);
+  };
+  A.stop = () => { A.song = null; A.songName = ''; };
+})();
