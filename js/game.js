@@ -207,8 +207,10 @@
       }
       const mv = (I.any('down') ? 1 : 0) - (I.any('up') ? 1 : 0);
       if (mv) { this.pauseSel = (this.pauseSel + mv + 3) % 3; G.Audio.sfx('select'); }
-      if (I.any('start') && this.pauseSel === 0 || I.any('cancel')) { this.paused = false; G.Audio.setPaused(false); G.Audio.sfx('pause'); return; }
-      if (I.any('confirm')) {
+      const m = I.mouse, over = m.row(G.W / 2 - 80, 127, 160, 16, 3);
+      if (over >= 0 && (m.moved || m.click) && over !== this.pauseSel) { this.pauseSel = over; if (!m.click) G.Audio.sfx('select'); }
+      if (I.any('start') && this.pauseSel === 0 || I.any('cancel') || m.right) { this.paused = false; G.Audio.setPaused(false); G.Audio.sfx('pause'); return; }
+      if (I.any('confirm') || (m.click && over >= 0)) {
         if (this.pauseSel === 0) { this.paused = false; G.Audio.setPaused(false); G.Audio.sfx('pause'); }
         else if (this.pauseSel === 1) { this.settingsOpen = true; G.Settings.open(); G.Audio.setPaused(false); G.Audio.sfx('confirm'); }
         else { G.Audio.sfx('back'); G.transition(() => G.setScene('title')); }
@@ -216,7 +218,7 @@
     },
     updateContinue() {
       this.cont--;
-      if (this.players.some((p) => p.dev.p.confirm || p.dev.p.start) && this.cont < 560) {
+      if ((G.Input.mouse.click || this.players.some((p) => p.dev.p.confirm || p.dev.p.start)) && this.cont < 560) {
         for (const p of this.players) p.revive();
         this.state = 'play';
         G.Audio.setPaused(false);
@@ -351,7 +353,7 @@
         G.drawFrozen(ctx, G.frame);
         G.text(ctx, 'CONTINUAR?', G.W / 2, 50, { grad: ['#ffffff', '#ff8a20'], s: 3, a: 'c', ol: '#120a1a' });
         G.text(ctx, String(Math.max(0, Math.ceil(this.cont / 60))), G.W / 2, 78, { grad: ['#ffffff', '#ff3050'], s: 5, a: 'c', ol: '#120a1a' });
-        if ((G.frame >> 4) % 2) G.text(ctx, 'APERTE START', G.W / 2, 130, { c: '#ffffff', a: 'c' });
+        if ((G.frame >> 4) % 2) G.text(ctx, 'CLIQUE OU APERTE START', G.W / 2, 130, { c: '#ffffff', a: 'c' });
       }
       if (this.paused && this.settingsOpen) {
         ctx.fillStyle = 'rgba(12,6,24,0.8)'; ctx.fillRect(0, 0, G.W, G.H);

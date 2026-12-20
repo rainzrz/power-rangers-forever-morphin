@@ -39,6 +39,8 @@ Se o navegador não tiver WebGL, o jogo volta sozinho para o renderizador 2D ori
 
 Em **Configurações** (menu principal ou pausa) ficam os volumes (geral, música e efeitos), mudo, tela cheia e vibração do controle; tudo, menos a tela cheia, fica salvo no navegador.
 
+Os menus também funcionam com o **mouse**: clique esquerdo escolhe, clique direito volta, e as barras de volume podem ser arrastadas. Na escolha de heróis o mouse é do jogador do Teclado 1; as setas `< >` no cartão (ou a roda) trocam a skin.
+
 Atalhos globais: `M` deixa o jogo mudo, `F2` ativa a tela cheia e `F3` mostra o debug.
 
 ## O que tem no jogo

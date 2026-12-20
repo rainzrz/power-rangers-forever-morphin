@@ -47,6 +47,38 @@
   window.addEventListener('mousedown', () => G.Audio && G.Audio.init());
   window.addEventListener('gamepadconnected', () => G.Audio && G.Audio.init());
 
+  // ---- mouse (menus only), in the 480x270 logical coordinates. click/right/moved/wheel last exactly one tick.
+  const M = (I.mouse = { x: -1, y: -1, down: false, click: false, right: false, moved: false, wheel: 0, hot: false });
+  const pend = { click: false, right: false, moved: false, wheel: 0 };
+  const screen = document.getElementById('game');
+  function place(e) {
+    const r = screen.getBoundingClientRect();
+    M.x = (e.clientX - r.left) / r.width * G.W; M.y = (e.clientY - r.top) / r.height * G.H;
+  }
+  window.addEventListener('mousemove', (e) => { place(e); pend.moved = true; });
+  window.addEventListener('mousedown', (e) => {
+    place(e);
+    if (e.button === 0) { M.down = true; pend.click = true; } else if (e.button === 2) pend.right = true;
+  });
+  window.addEventListener('mouseup', (e) => { if (e.button === 0) M.down = false; });
+  window.addEventListener('blur', () => { M.down = false; });
+  window.addEventListener('wheel', (e) => { pend.wheel = Math.sign(e.deltaY); }, { passive: true });
+  window.addEventListener('contextmenu', (e) => e.preventDefault()); // right click = back
+  M.over = (x, y, w, h) => {
+    const on = M.x >= x && M.x < x + w && M.y >= y && M.y < y + h;
+    if (on) M.hot = true; // show the hand cursor
+    return on;
+  };
+  // index of the row under the mouse (rows of height h, the first one starting at y), or -1
+  M.row = (x, y, w, h, n) => (M.over(x, y, w, h * n) ? Math.floor((M.y - y) / h) : -1);
+  function updateMouse() {
+    const g = G.sceneName === 'game' && G.scene;
+    const cur = g && !g.paused && g.state !== 'over' ? 'none' : M.hot ? 'pointer' : 'default';
+    if (document.body.style.cursor !== cur) document.body.style.cursor = cur;
+    M.hot = false;
+    for (const k in pend) { M[k] = pend[k]; pend[k] = k === 'wheel' ? 0 : false; }
+  }
+
   function toggleFullscreen() {
     // browsers refuse this without a recent key press or click (e.g. from a gamepad)
     if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
@@ -55,6 +87,7 @@
   I.toggleFullscreen = toggleFullscreen;
 
   I.update = () => {
+    updateMouse();
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     for (const d of I.devices) {
       const prev = {};

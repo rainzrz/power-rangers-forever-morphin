@@ -93,8 +93,9 @@
       const up = I().any('up'), down = I().any('down');
       if (up) { this.sel = (this.sel + this.items.length - 1) % this.items.length; G.Audio.sfx('select'); }
       if (down) { this.sel = (this.sel + 1) % this.items.length; G.Audio.sfx('select'); }
-      const c = I().any('confirm');
-      if (c) {
+      const m = I().mouse, over = m.row(G.W / 2 - 80, 123, 160, 16, this.items.length);
+      if (over >= 0 && (m.moved || m.click) && over !== this.sel) { this.sel = over; if (!m.click) G.Audio.sfx('select'); }
+      if (I().any('confirm') || (m.click && over >= 0)) {
         G.Audio.sfx('confirm');
         if (this.sel === 0) G.transition(() => G.setScene('story'));
         if (this.sel === 1) G.transition(() => G.setScene('controls'));
@@ -132,7 +133,7 @@
     enter() { this.t = 0; G.Audio.play('opening', { fade: 0.4 }); },
     update() {
       this.t++;
-      if (I().any('confirm') || I().any('cancel') || this.t > 520) G.transition(() => G.setScene('select'));
+      if (I().any('confirm') || I().any('cancel') || I().mouse.click || I().mouse.right || this.t > 520) G.transition(() => G.setScene('select'));
     },
     draw(ctx) {
       ctx.fillStyle = '#0c0618'; ctx.fillRect(0, 0, G.W, G.H);
@@ -157,7 +158,7 @@
   // ---------------- Controls ----------------
   SC.controls = {
     enter() { this.t = 0; },
-    update() { this.t++; if (I().any('confirm') || I().any('cancel')) { G.Audio.sfx('back'); G.transition(() => G.setScene('title')); } },
+    update() { this.t++; if (I().any('confirm') || I().any('cancel') || I().mouse.click || I().mouse.right) { G.Audio.sfx('back'); G.transition(() => G.setScene('title')); } },
     draw(ctx) {
       drawBackdrop(ctx, this.t, 1400 + this.t * 0.4);
       dim(ctx, 0.75);
@@ -185,7 +186,7 @@
         'QUEBRE CAIXAS E BARRIS.  START ENTRA NO MEIO DA PARTIDA',
       ];
       tips.forEach((t, i) => G.text(ctx, '* ' + t, 12, 162 + i * 13, { c: '#e0d0ff' }));
-      G.text(ctx, 'APERTE QUALQUER BOTAO PARA VOLTAR', G.W / 2, 252, { c: '#8a7ab0', a: 'c' });
+      G.text(ctx, 'CLIQUE OU APERTE QUALQUER BOTAO PARA VOLTAR', G.W / 2, 252, { c: '#8a7ab0', a: 'c' });
     },
   };
 
@@ -198,6 +199,8 @@
 
   // ---------------- Character select ----------------
   const skinsOf = (h) => h.skins || [h];
+  const CARD = { w: 74, h: 104, y: 28, gap: 4 }, BACK = { x: 8, y: 6, w: 58, h: 14 };
+  const cardX = (i) => Math.round((G.W - 6 * CARD.w - 5 * CARD.gap) / 2 + i * (CARD.w + CARD.gap));
   SC.select = {
     enter() {
       this.t = 0;
@@ -215,8 +218,51 @@
       }
       return from;
     },
+    lock(s) {
+      s.locked = true; s.lockT = 0; G.Audio.sfx('morph'); this.focus = s.cursor; this.focusSkin = s.skin;
+      // push other unlocked cursors off this hero
+      for (const o of this.slots) if (o !== s && !o.locked && o.cursor === s.cursor) { o.cursor = this.freeIndex(o.cursor, 1); o.skin = 0; }
+    },
+    leave(s) {
+      this.slots.splice(this.slots.indexOf(s), 1);
+      this.slots.forEach((q, i) => (q.slot = i));
+      G.Audio.sfx('back');
+    },
+    // the mouse belongs to the KEYBOARD 1 player: hover = move the cursor, click = choose, right click = back
+    updateMouse() {
+      const m = I().mouse, dev = I().byId.kb1;
+      if (G.fade.dir === 1) return;
+      let s = this.slots.find((q) => q.dev === dev);
+      const back = m.over(BACK.x, BACK.y, BACK.w, BACK.h);
+      if ((back && m.click) || (m.right && !s)) { G.Audio.sfx('back'); G.transition(() => G.setScene('title')); return; }
+      if (m.right) { if (s.locked) { s.locked = false; this.count = -1; G.Audio.sfx('back'); } else this.leave(s); return; }
+      const i = G.HEROES.findIndex((_, k) => m.over(cardX(k) - 2, CARD.y - 2, CARD.w + 4, CARD.h + 4));
+      if (i < 0) return;
+      const owner = this.lockedBy(i), n = skinsOf(G.HEROES[i]).length;
+      if (m.moved && !(s && s.locked)) {
+        if (!s) { if (this.focus !== i) { this.focus = i; this.focusSkin = 0; } } else if (s.cursor !== i && !owner) { s.cursor = this.focus = i; s.skin = this.focusSkin = 0; G.Audio.sfx('select'); }
+      }
+      const strip = n > 1 && m.y >= CARD.y + CARD.h - 27 && m.y < CARD.y + CARD.h - 13;
+      const turn = m.click && strip ? (m.x < cardX(i) + CARD.w / 2 ? -1 : 1) : n > 1 ? m.wheel : 0;
+      if (!m.click && !turn) return;
+      if (owner && owner !== s) { if (m.click) G.Audio.sfx('back'); return; } // taken by another player
+      if (!s) {
+        if (this.slots.length >= 6) return;
+        s = { dev, cursor: i, skin: 0, locked: false, lockT: 0, slot: this.slots.length };
+        this.slots.push(s); this.count = -1;
+      }
+      const same = s.cursor === i;
+      if (!same) { if (!m.click) return; s.cursor = i; s.skin = 0; s.locked = false; }
+      this.focus = i;
+      if (turn) {
+        s.skin = (s.skin + turn + n) % n; this.focusSkin = s.skin; G.Audio.sfx('select');
+        if (s.locked) this.count = -1; // restart the countdown
+      } else if (s.locked) { s.locked = false; G.Audio.sfx('back'); } else this.lock(s);
+      if (!s.locked || !same) this.count = -1;
+    },
     update() {
       this.t++;
+      this.updateMouse();
       for (const d of I().devices) {
         let s = this.slots.find((q) => q.dev === d);
         if (!s) {
@@ -238,14 +284,8 @@
           if ((d.p.up || d.p.down) && n > 1) { s.skin = (s.skin + (d.p.up ? n - 1 : 1)) % n; G.Audio.sfx('select'); this.focus = s.cursor; }
           if (this.focus === s.cursor) this.focusSkin = s.skin;
           if (d.p.confirm && !this.lockedBy(s.cursor)) {
-            s.locked = true; s.lockT = 0; G.Audio.sfx('morph'); this.focus = s.cursor;
-            // push other unlocked cursors off this hero
-            for (const o of this.slots) if (o !== s && !o.locked && o.cursor === s.cursor) o.cursor = this.freeIndex(o.cursor, 1);
-          } else if (d.p.cancel) {
-            this.slots.splice(this.slots.indexOf(s), 1);
-            this.slots.forEach((q, i) => (q.slot = i));
-            G.Audio.sfx('back');
-          }
+            this.lock(s);
+          } else if (d.p.cancel) this.leave(s);
         } else {
           s.lockT++;
           if (d.p.cancel) { s.locked = false; G.Audio.sfx('back'); this.count = -1; }
@@ -268,9 +308,12 @@
       drawBackdrop(ctx, this.t, 2500 + this.t * 0.3);
       dim(ctx, 0.6);
       G.text(ctx, 'ESCOLHA SEU HEROI', G.W / 2, 8, { grad: ['#ffffff', '#fff27a', '#ff8a20'], s: 2, a: 'c', ol: '#120a1a' });
-      const cw = 74, ch = 104, x0 = (G.W - 6 * cw - 5 * 4) / 2, y0 = 28;
+      const onBack = I().mouse.over(BACK.x, BACK.y, BACK.w, BACK.h);
+      ctx.fillStyle = onBack ? 'rgba(255,64,128,0.5)' : 'rgba(18,10,26,0.75)'; ctx.fillRect(BACK.x, BACK.y, BACK.w, BACK.h);
+      G.text(ctx, '< VOLTAR', BACK.x + BACK.w / 2, BACK.y + 4, { c: onBack ? '#fff27a' : '#ffffff', a: 'c', ol: '#120a1a' });
+      const cw = CARD.w, ch = CARD.h;
       G.HEROES.forEach((h0, i) => {
-        const x = Math.round(x0 + i * (cw + 4)), y = y0;
+        const x = cardX(i), y = CARD.y;
         const lock = this.lockedBy(i);
         const hover = this.slots.filter((s) => s.cursor === i && !s.locked);
         const sk = skinsOf(h0), who = lock || hover[0], h = (who && sk[who.skin]) || h0;
@@ -295,6 +338,7 @@
         if (sk.length > 1) {
           // skin pips + name of the skin being shown
           for (let k = 0; k < sk.length; k++) { ctx.fillStyle = k === sk.indexOf(h) ? '#fff27a' : '#3a2a50'; ctx.fillRect(x + cw / 2 - sk.length * 3 + k * 6, y + ch - 20, 4, 3); }
+          if (I().mouse.over(x, y, cw, ch)) { G.text(ctx, '<', x + 4, y + ch - 24, { c: '#fff27a', ol: '#120a1a' }); G.text(ctx, '>', x + cw - 4, y + ch - 24, { c: '#fff27a', a: 'r', ol: '#120a1a' }); }
           if (who && !lock) G.text(ctx, h.skinName, x + cw / 2, y + 14, { c: '#fff27a', a: 'c', ol: '#120a1a' });
         }
         if (lock) {
@@ -328,9 +372,9 @@
         const pc = ['#ff4060', '#40a0ff', '#ffd040', '#ff60c0', '#c0c0d0', '#40e070'][s.slot];
         G.text(ctx, 'P' + (s.slot + 1) + ':' + s.dev.name + (s.locked ? ' OK' : ''), 12 + (i % 3) * 156, by + Math.floor(i / 3) * 10, { c: pc, ol: '#120a1a' });
       });
-      if (joined < 6 && (this.t >> 5) % 2) G.text(ctx, joined ? 'MAIS JOGADORES: APERTE SOCO/START NO SEU CONTROLE' : 'APERTE SOCO OU START PARA ENTRAR', G.W / 2, 228, { c: '#ffffff', a: 'c', ol: '#120a1a' });
+      if (joined < 6 && (this.t >> 5) % 2) G.text(ctx, joined ? 'MAIS JOGADORES: APERTE SOCO/START NO SEU CONTROLE' : 'CLIQUE NUM HEROI OU APERTE SOCO/START PARA ENTRAR', G.W / 2, 228, { c: '#ffffff', a: 'c', ol: '#120a1a' });
       G.text(ctx, 'P1 WASD+J/K/L  P2 SETAS+1/2/3  CONTROLE X/A/B', G.W / 2, 240, { c: '#a898d0', a: 'c' });
-      G.text(ctx, 'CONFIRMA: SOCO   SKIN: CIMA/BAIXO   VOLTAR: ESC / B', G.W / 2, 251, { c: '#a898d0', a: 'c' });
+      G.text(ctx, 'CONFIRMA: SOCO OU CLIQUE   SKIN: CIMA/BAIXO OU < >   VOLTAR: ESC / B', G.W / 2, 251, { c: '#a898d0', a: 'c' });
       if (this.count > 0) {
         ctx.fillStyle = 'rgba(18,10,26,0.8)'; ctx.fillRect(0, 204, G.W, 36);
         G.text(ctx, 'PREPARAR! ' + Math.ceil(this.count / 64), G.W / 2, 212, { grad: ['#ffffff', '#ff8a20'], s: 3, a: 'c', ol: '#120a1a' });
@@ -344,7 +388,7 @@
     update() {
       this.t++;
       if (this.t > 360 && !G.Audio.song) G.Audio.play('opening'); // after the fanfare: the Power Rangers theme
-      if (this.t > 90 && I().any('confirm')) { G.Audio.sfx('confirm'); G.transition(() => G.setScene('title')); }
+      if (this.t > 90 && (I().any('confirm') || I().mouse.click)) { G.Audio.sfx('confirm'); G.transition(() => G.setScene('title')); }
     },
     draw(ctx) {
       drawBackdrop(ctx, this.t, 2600);
@@ -372,7 +416,7 @@
   // ---------------- Game over ----------------
   SC.gameover = {
     enter() { this.t = 0; G.Audio.play('gameover'); },
-    update() { this.t++; if (this.t > 60 && I().any('confirm')) G.transition(() => G.setScene('title')); if (this.t > 600) G.transition(() => G.setScene('title')); },
+    update() { this.t++; if (this.t > 60 && (I().any('confirm') || I().mouse.click)) G.transition(() => G.setScene('title')); if (this.t > 600) G.transition(() => G.setScene('title')); },
     draw(ctx) {
       ctx.fillStyle = '#0c0618'; ctx.fillRect(0, 0, G.W, G.H);
       drawFigure(ctx, G.BOSS, 'roar', G.W / 2, 226, 1, false);
