@@ -27,6 +27,26 @@
 "empty": false,
 "key": "b0a133013bd6145e8518527950ca5a6b56d7b454"
 },
+"painel-alien-rangers-aurico-red-ranger": {
+"empty": false,
+"key": "235d225d0bf56c7c9738c33e2678be3a9731e173"
+},
+"painel-alien-rangers-cestro-blue-ranger": {
+"empty": false,
+"key": "b2b4f28dd20623f0315462ecda654dadf9f98b15"
+},
+"painel-alien-rangers-corcus-black-ranger": {
+"empty": false,
+"key": "aeb44db0c834c7327c8df1bed6080fe32a9cca69"
+},
+"painel-alien-rangers-delphine-white-ranger": {
+"empty": false,
+"key": "2232490c72253238b915270f6eec4800428ea462"
+},
+"painel-alien-rangers-tideus-yellow-ranger": {
+"empty": false,
+"key": "66a50a85c9d764ad0fdde8c58db7936ac235eef5"
+},
 "painel-in-space-andros-red-ranger": {
 "empty": false,
 "key": "667d12342528fabee1c80ef2d39ea0a0c75cd049"
@@ -50,6 +70,58 @@
 "painel-in-space-zhane-silver-ranger": {
 "empty": false,
 "key": "802a0b51a7d881a42726ae69365834dc32fcaf50"
+},
+"painel-lightspeed-rescue-carter-red-ranger": {
+"empty": false,
+"key": "d5c32bdb58b593d8994d5043669d1d40bc7a5c11"
+},
+"painel-lightspeed-rescue-chad-blue-ranger": {
+"empty": false,
+"key": "709aed7271ee01d116acf874ba2ffad6936da471"
+},
+"painel-lightspeed-rescue-dana-pink-ranger": {
+"empty": false,
+"key": "9a2ad843c390653eafc947c9c05f91aea21ea917"
+},
+"painel-lightspeed-rescue-joel-green-ranger": {
+"empty": false,
+"key": "f618aae6af2b8d65c39460ba0e5022ded0cdcaef"
+},
+"painel-lightspeed-rescue-kelsey-yellow-ranger": {
+"empty": false,
+"key": "42b9daaa2f31b429b0e27104982ee726bc63f695"
+},
+"painel-lightspeed-rescue-ryan-titanium-ranger": {
+"empty": false,
+"key": "bcd3d2694d48ae4a6aacbef3a388927f9e415c47"
+},
+"painel-lost-galaxy-damon-green-ranger": {
+"empty": false,
+"key": "904359cd8d14a47ef21ca59df6dffbbc72daadc1"
+},
+"painel-lost-galaxy-kai-blue-ranger": {
+"empty": false,
+"key": "249fc05786488f2fca9a2df46ea89b3e43fea6cb"
+},
+"painel-lost-galaxy-karone-pink-ranger": {
+"empty": false,
+"key": "114738dba6c050dd96054ea89518bd7522f12226"
+},
+"painel-lost-galaxy-kendrix-pink-ranger": {
+"empty": false,
+"key": "114738dba6c050dd96054ea89518bd7522f12226"
+},
+"painel-lost-galaxy-leo-red-ranger": {
+"empty": false,
+"key": "223052349d6c68ef90de82353e331d56831aa87a"
+},
+"painel-lost-galaxy-maya-yellow-ranger": {
+"empty": false,
+"key": "2b9f4e1064c3b145bea6bc630eedc3c2528af3b5"
+},
+"painel-lost-galaxy-mike-magna-defender": {
+"empty": false,
+"key": "9226b72e48d118c8bda497858c8135037a3d045e"
 },
 "painel-mighty-morphin-billy-blue-ranger": {
 "empty": false,
@@ -82,6 +154,78 @@
 "painel-mighty-morphin-zack-black-ranger": {
 "empty": false,
 "key": "2251d2e91d5992d7fd395d18f021fbd983a74439"
+},
+"painel-turbo-adam-green-ranger": {
+"empty": false,
+"key": "eb9e09402b06ce26778374eae0d9a20392f7745b"
+},
+"painel-turbo-ashley-yellow-ranger": {
+"empty": false,
+"key": "a8fcebbede34750ce337ae9faf293625ddec1c34"
+},
+"painel-turbo-blue-senturion-blue-ranger": {
+"empty": false,
+"key": "8702b255a23f48987ac05df2a75e3164073188ed"
+},
+"painel-turbo-carlos-green-ranger": {
+"empty": false,
+"key": "eb9e09402b06ce26778374eae0d9a20392f7745b"
+},
+"painel-turbo-cassie-pink-ranger": {
+"empty": false,
+"key": "9c40862da2bde43236b45ecf061d395150714003"
+},
+"painel-turbo-justin-blue-ranger": {
+"empty": false,
+"key": "d73efb46983436a509fd2ecaa4893733260e2ef9"
+},
+"painel-turbo-katherine-pink-ranger": {
+"empty": false,
+"key": "9c40862da2bde43236b45ecf061d395150714003"
+},
+"painel-turbo-phantom-black-ranger": {
+"empty": false,
+"key": "119a30f71f5bf724283ad5ed15fd8ba22eaba90a"
+},
+"painel-turbo-tanya-yellow-ranger": {
+"empty": false,
+"key": "a8fcebbede34750ce337ae9faf293625ddec1c34"
+},
+"painel-turbo-tj-red-ranger": {
+"empty": false,
+"key": "bf1bb8827e6ae12268ec633de0bca8a586b7f813"
+},
+"painel-turbo-tommy-red-ranger": {
+"empty": false,
+"key": "bf1bb8827e6ae12268ec633de0bca8a586b7f813"
+},
+"painel-zeo-adam-green-ranger": {
+"empty": false,
+"key": "3399fac5464435db3855b0e3639967ce59411e11"
+},
+"painel-zeo-jason-gold-ranger": {
+"empty": false,
+"key": "fd5b59a4a54d1a473c589a6ebad1232435fe5f5c"
+},
+"painel-zeo-katherine-pink-ranger": {
+"empty": false,
+"key": "d822eb9da207131647f44295451d4decbdfa14ba"
+},
+"painel-zeo-rocky-blue-ranger": {
+"empty": false,
+"key": "1a363f891e35170642a49fde4dd4cdc4093ef9ea"
+},
+"painel-zeo-tanya-yellow-ranger": {
+"empty": false,
+"key": "8553425720db69a1b4817a0dd2672dba8432c1b2"
+},
+"painel-zeo-tommy-red-ranger": {
+"empty": false,
+"key": "739eefac3b1694d408083666a09f08c388df6062"
+},
+"painel-zeo-trey-gold-ranger": {
+"empty": false,
+"key": "fd5b59a4a54d1a473c589a6ebad1232435fe5f5c"
 },
 "template-aqua": {
 "empty": false,
