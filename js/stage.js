@@ -380,7 +380,7 @@
       ctx.fillStyle = alert ? (((t / 15) | 0) % 2 ? '#3a0818' : '#200410') : '#101c3a';
       ctx.fillRect(X, sc.y, sc.w, sc.h);
       for (let yy = 0; yy < sc.h; yy += 3) { ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(X, sc.y + yy, sc.w, 1); }
-      const msg = alert ? 'ALERTA! FENDA ABERTA! ALERTA! FENDA ABERTA! ' : 'NEON HARBOR PLAZA  *  NOVA SQUAD PROTEGE A CIDADE  *  ';
+      const msg = alert ? 'ALERTA! FENDA ABERTA! ALERTA! FENDA ABERTA! ' : 'NEON HARBOR PLAZA  *  POWER RANGERS PROTEGEM A CIDADE  *  ';
       const tw = G.textW(msg, 2);
       const off = (t * 0.8) % (tw + 12);
       G.text(ctx, msg, X + sc.w - off, sc.y + 34, { c: alert ? '#ff4060' : '#60e0ff', s: 2 });

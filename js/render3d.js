@@ -1031,7 +1031,7 @@
       const alert = G.scene && G.scene.bossActive;
       x.fillStyle = alert ? (((t / 15) | 0) % 2 ? '#3a0818' : '#200410') : '#101c3a'; x.fillRect(0, 0, w, h);
       for (let yy = 0; yy < h; yy += 3) { x.fillStyle = 'rgba(255,255,255,0.06)'; x.fillRect(0, yy, w, 1); }
-      const msg = alert ? 'ALERTA! FENDA ABERTA! ALERTA! FENDA ABERTA! ' : 'NEON HARBOR PLAZA  *  NOVA SQUAD PROTEGE A CIDADE  *  ';
+      const msg = alert ? 'ALERTA! FENDA ABERTA! ALERTA! FENDA ABERTA! ' : 'NEON HARBOR PLAZA  *  POWER RANGERS PROTEGEM A CIDADE  *  ';
       const tw = G.textW(msg, 2), off = (t * 0.8) % (tw + 12);
       G.text(x, msg, w - off, 34, { c: alert ? '#ff4060' : '#60e0ff', s: 2 });
       G.text(x, msg, w - off + tw + 12, 34, { c: alert ? '#ff4060' : '#60e0ff', s: 2 });

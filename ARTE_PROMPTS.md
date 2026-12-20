@@ -1,4 +1,4 @@
-# Prompts de arte: NOVA SQUAD
+# Prompts de arte: Power Rangers: Forever Morphin
 
 Cada imagem que você gerar no Gemini deve ser salva em **`art/raw/`** com o nome indicado (por exemplo `art/raw/bg_street.png`). Depois é só me avisar. Eu recorto, removo o fundo, monto as animações e coloco tudo no jogo.
 
@@ -115,5 +115,5 @@ Seamless tileable top-down texture, 16-bit pixel art, crisp pixels: polished che
 
 ### logo.png
 ```
-Retro 90s arcade game logo, 16-bit pixel art: the words "NOVA SQUAD" in big bold chrome-metal letters with a pink-to-orange gradient, thick dark outline, a cyan glow and a small lightning accent, and below it smaller text "NEON RUMBLE" in yellow italic. Flat solid magenta background (#FF00FF), nothing else.
+Retro 90s arcade game logo, 16-bit pixel art: the words "POWER RANGERS" in big bold chrome-metal letters with a pink-to-orange gradient, thick dark outline, a cyan glow and a small lightning accent, and below it smaller text "FOREVER MORPHIN" in yellow italic. Flat solid magenta background (#FF00FF), nothing else.
 ```

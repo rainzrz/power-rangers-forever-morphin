@@ -1,4 +1,4 @@
-# NOVA SQUAD: Neon Rumble (MVP)
+# Power Rangers: Forever Morphin (MVP)
 
 Beat 'em up 2.5D cooperativo, para até 6 jogadores locais. Foi feito em JavaScript puro, sem engine. As músicas são os MP3 de `art/Soundtracks` e os efeitos sonoros são gerados por código; os rangers vêm de `art/rangers.js`, os inimigos de `art/enemies.js` e o cenário pintado de `art/pack.js`.
 

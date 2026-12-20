@@ -52,9 +52,9 @@
   const artTitle = () => G.R3.ok && G.Art.ok && G.Art.bg.title;
   function logo(ctx, y, t) {
     // painted logo: shown as a crisp DOM image over the canvases (see main.js render)
-    if (G.Art.ok && G.Art.cv.logo) { G.logoReq = { top: Math.max(4, y - 22), w: 0.52, bob: Math.sin(t * 0.05) * 2 }; return; }
+    if (G.Art.ok && G.Art.cv.logo) { G.logoReq = { top: Math.max(4, y - 22), w: 0.7, bob: Math.sin(t * 0.05) * 2 }; return; }
     const bob = Math.round(Math.sin(t * 0.05) * 2);
-    G.text(ctx, 'NOVA SQUAD', G.W / 2, y + bob, { grad: ['#ffffff', '#fff27a', '#ff8a20', '#ff3060'], s: 6, a: 'c', ol: '#2a0a30', olw: 1, sh: '#8a1060' });
+    G.text(ctx, 'POWER RANGERS', G.W / 2, y + bob, { grad: ['#ffffff', '#fff27a', '#ff8a20', '#ff3060'], s: 5, a: 'c', ol: '#2a0a30', olw: 1, sh: '#8a1060' });
     // shine sweep
     const sx = ((t * 3) % 700) - 110;
     ctx.save();
@@ -62,7 +62,7 @@
     ctx.fillStyle = 'rgba(255,255,255,0.25)';
     ctx.beginPath(); ctx.moveTo(sx, y - 6 + bob); ctx.lineTo(sx + 10, y - 6 + bob); ctx.lineTo(sx - 20, y + 48 + bob); ctx.lineTo(sx - 30, y + 48 + bob); ctx.fill();
     ctx.restore();
-    G.text(ctx, '- NEON RUMBLE -', G.W / 2, y + 50 + bob, { c: '#80f0ff', s: 2, a: 'c', ol: '#1a0a40' });
+    G.text(ctx, '- FOREVER MORPHIN -', G.W / 2, y + 50 + bob, { c: '#80f0ff', s: 2, a: 'c', ol: '#1a0a40' });
   }
 
   // ---------------- Boot ----------------
@@ -79,7 +79,7 @@
       if (artTitle()) { drawBackdrop(ctx, this.t, 0, true); dim(ctx, 0.5); } else { ctx.fillStyle = '#0c0618'; ctx.fillRect(0, 0, G.W, G.H); }
       logo(ctx, 70, this.t);
       if ((this.t >> 5) % 2 === 0) G.text(ctx, 'APERTE ENTER, J OU (A) NO CONTROLE', G.W / 2, 170, { c: '#ffffff', a: 'c' });
-      G.text(ctx, 'UM BEAT EM UP COOPERATIVO ORIGINAL - ATE 6 JOGADORES', G.W / 2, 240, { c: '#8a7ab0', a: 'c' });
+      G.text(ctx, 'UM BEAT EM UP COOPERATIVO - ATE 6 JOGADORES', G.W / 2, 240, { c: '#8a7ab0', a: 'c' });
     },
   };
   window.addEventListener('mousedown', () => { if (G.sceneName === 'boot') SC.boot.clicked = true; });

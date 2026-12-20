@@ -33,4 +33,4 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': mime, 'Content-Length': st.size, 'Accept-Ranges': 'bytes' });
     pipeline(fs.createReadStream(file), res, () => {}); // closes the file if the browser drops the connection
   });
-}).listen(port, () => console.log('NOVA SQUAD rodando em http://localhost:' + port));
+}).listen(port, () => console.log('Power Rangers: Forever Morphin rodando em http://localhost:' + port));
