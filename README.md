@@ -37,7 +37,7 @@ Se o navegador não tiver WebGL, o jogo volta sozinho para o renderizador 2D ori
 | Agarrar | Andar contra o inimigo. Soco x3, ou pulo para arremessar (segurar para trás inverte o lado) |
 | Golpe flamejante / Super | Especial com 1 barra / com 2 barras |
 
-Em **Configurações** (menu principal ou pausa) ficam os volumes (geral, música e efeitos), mudo, tela cheia e vibração do controle; tudo, menos a tela cheia, fica salvo no navegador.
+Em **Configurações** (menu principal ou pausa) ficam os volumes (geral, música e efeitos), mudo, tela cheia, filtro CRT e vibração do controle; tudo, menos a tela cheia, fica salvo no navegador.
 
 Os menus também funcionam com o **mouse**: clique esquerdo escolhe, clique direito volta, e as barras de volume podem ser arrastadas. Na escolha de heróis o mouse é do jogador do Teclado 1.
 

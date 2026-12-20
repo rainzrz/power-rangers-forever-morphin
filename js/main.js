@@ -8,6 +8,28 @@
   G.ctx = ctx;
   G.UIK = 1; // UI canvas backing pixels per logical pixel (all drawing code keeps using the 480x270 coordinates)
 
+  // Light CRT look: a still picture over everything (scanlines, faint RGB columns, darker rounded corners), so it costs nothing per frame
+  const crt = document.getElementById('crt'), CRT = { line: 0.16, rgb: 0.02, edge: 0.22 }; // strengths, 0..1
+  function drawCrt(w, h) { // w x h = real screen pixels
+    if (!crt) return;
+    crt.width = w; crt.height = h;
+    const g = crt.getContext('2d'), p = Math.round(h / G.H); // one scanline per game pixel
+    if (p >= 2) {
+      const t = document.createElement('canvas'); t.width = 3; t.height = p;
+      const k = t.getContext('2d');
+      ['#ff0000', '#00ff00', '#0000ff'].forEach((c, x) => { k.globalAlpha = CRT.rgb; k.fillStyle = c; k.fillRect(x, 0, 1, p); });
+      k.fillStyle = '#000000';
+      for (let y = 0; y < p; y++) { k.globalAlpha = CRT.line * Math.pow((1 - Math.cos((y + 0.5) / p * 2 * Math.PI + Math.PI)) / 2, 1.5); k.fillRect(0, y, 3, 1); } // dark between two lines
+      g.fillStyle = g.createPattern(t, 'repeat'); g.fillRect(0, 0, w, h);
+    }
+    const v = g.createRadialGradient(w / 2, h / 2, h * 0.55, w / 2, h / 2, Math.hypot(w, h) / 2);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${CRT.edge})`);
+    g.fillStyle = v; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#07030e'; g.beginPath(); g.rect(0, 0, w, h); g.roundRect(0, 0, w, h, h * 0.018); g.fill('evenodd');
+  }
+  G.showCrt = (on) => { if (crt) crt.style.display = on ? 'block' : 'none'; };
+  G.showCrt(G.Settings.crt);
+
   function resize() {
     // Everything is measured in the screen's own pixels (not CSS pixels): if the canvas is even a fraction of a pixel off,
     // the browser resamples the whole picture and the pixel art turns soft.
@@ -28,6 +50,7 @@
     wrap.style.width = w + 'px'; wrap.style.height = h + 'px';
     wrap.style.left = Math.floor((ww - bw * div) / 2) / dpr + 'px'; wrap.style.top = Math.floor((wh - bh * div) / 2) / dpr + 'px';
     if (G.R3.ok) G.R3.resize(bw, bh, w, h);
+    drawCrt(bw * div, bh * div);
   }
   window.addEventListener('resize', resize);
 

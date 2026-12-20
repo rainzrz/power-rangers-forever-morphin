@@ -3,17 +3,18 @@
 (function () {
   const KEY = 'novasquad.settings';
   const A = G.Audio, I = G.Input;
-  const S = { rumble: true, sel: 0, hold: 0 };
+  const S = { rumble: true, crt: true, sel: 0, hold: 0 };
   G.Settings = S;
 
   S.save = () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ vol: A.vol, muted: A.muted, rumble: S.rumble })); } catch (_) { /* storage blocked */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ vol: A.vol, muted: A.muted, rumble: S.rumble, crt: S.crt })); } catch (_) { /* storage blocked */ }
   };
   try {
     const o = JSON.parse(localStorage.getItem(KEY)) || {};
     for (const k in A.vol) if (o.vol && Number.isFinite(o.vol[k])) A.vol[k] = G.clamp(Math.round(o.vol[k]), 0, 100);
     A.muted = !!o.muted;
     S.rumble = o.rumble !== false;
+    S.crt = o.crt !== false;
   } catch (_) { /* no saved settings */ }
 
   const ROWS = [
@@ -22,12 +23,13 @@
     { label: 'EFEITOS', vol: 'sfx' },
     { label: 'MUDO (M)', get: () => A.muted, toggle: () => A.toggleMute() },
     { label: 'TELA CHEIA (F2)', get: () => !!document.fullscreenElement, toggle: () => I.toggleFullscreen() },
+    { label: 'FILTRO CRT', get: () => S.crt, toggle: () => G.showCrt(S.crt = !S.crt) },
     { label: 'VIBRACAO DO CONTROLE', get: () => S.rumble, toggle: () => { S.rumble = !S.rumble; const d = I.lastDevice; if (S.rumble) I.rumble(d, 0.7, 200); } },
-    { label: 'RESTAURAR PADRAO', act: () => { A.setVolume('master', 100); A.setVolume('music', 50); A.setVolume('sfx', 50); if (A.muted) A.toggleMute(); S.rumble = true; } },
+    { label: 'RESTAURAR PADRAO', act: () => { A.setVolume('master', 100); A.setVolume('music', 50); A.setVolume('sfx', 50); if (A.muted) A.toggleMute(); S.rumble = true; G.showCrt(S.crt = true); } },
     { label: 'VOLTAR', back: true },
   ];
 
-  const ROW_Y = 62, ROW_H = 21, BAR_X = 228, BAR_W = 120;
+  const ROW_Y = 62, ROW_H = 20, BAR_X = 228, BAR_W = 120;
   S.open = () => { S.sel = 0; S.hold = 0; S.drag = null; };
   function change(r, v) {
     v = G.clamp(v, 0, 100);

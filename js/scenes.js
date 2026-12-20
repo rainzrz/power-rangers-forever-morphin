@@ -78,10 +78,9 @@
     draw(ctx) {
       // the background is art/title.gif, shown by main.js behind this canvas
       logo(ctx, 28, this.t);
-      const g = ctx.createLinearGradient(0, 196, 0, G.H); g.addColorStop(0, 'rgba(12,6,24,0)'); g.addColorStop(0.5, 'rgba(12,6,24,0.75)'); g.addColorStop(1, 'rgba(12,6,24,0.85)');
-      ctx.fillStyle = g; ctx.fillRect(0, 196, G.W, G.H - 196);
-      if ((this.t >> 5) % 2 === 0) G.text(ctx, 'APERTE ENTER, J OU (A) NO CONTROLE', G.W / 2, 230, { c: '#ffffff', a: 'c', ol: '#1a0a14' });
-      G.text(ctx, 'UM BEAT EM UP COOPERATIVO - ATE 6 JOGADORES', G.W / 2, 250, { c: '#f0b078', a: 'c', ol: '#1a0a14' });
+      ctx.globalAlpha = 0.5 + 0.2 * Math.cos(this.t * 0.05); // soft pulse, always a bit see-through
+      G.text(ctx, 'PRESS START', G.W / 2, 236, { c: '#ffffff', a: 'c', ol: '#1a0a14' });
+      ctx.globalAlpha = 1;
     },
   };
   window.addEventListener('mousedown', () => { if (G.sceneName === 'boot') SC.boot.clicked = true; });
