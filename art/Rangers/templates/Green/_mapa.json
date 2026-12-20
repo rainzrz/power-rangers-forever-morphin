@@ -1,0 +1,5510 @@
+{
+"size": [
+3000,
+3166
+],
+"cells": {
+"Green Ranger/backflip_01.png": {
+"x": 2,
+"y": 56,
+"box": [
+78,
+99,
+183,
+207
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/backflip_02.png": {
+"x": 111,
+"y": 56,
+"box": [
+78,
+99,
+183,
+207
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/backflip_03.png": {
+"x": 220,
+"y": 56,
+"box": [
+78,
+99,
+183,
+207
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/backflip_04.png": {
+"x": 329,
+"y": 56,
+"box": [
+78,
+99,
+183,
+207
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/backflip_05.png": {
+"x": 438,
+"y": 56,
+"box": [
+78,
+99,
+183,
+207
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/backflip_06.png": {
+"x": 547,
+"y": 56,
+"box": [
+78,
+99,
+183,
+207
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/backflip_07.png": {
+"x": 656,
+"y": 56,
+"box": [
+78,
+99,
+183,
+207
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_1_01.png": {
+"x": 781,
+"y": 56,
+"box": [
+94,
+112,
+190,
+203
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_1_02.png": {
+"x": 881,
+"y": 56,
+"box": [
+94,
+112,
+190,
+203
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_1_03.png": {
+"x": 981,
+"y": 56,
+"box": [
+94,
+112,
+190,
+203
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_2_01.png": {
+"x": 1097,
+"y": 56,
+"box": [
+94,
+114,
+188,
+203
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_2_02.png": {
+"x": 1195,
+"y": 56,
+"box": [
+94,
+114,
+188,
+203
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_2_03.png": {
+"x": 1293,
+"y": 56,
+"box": [
+94,
+114,
+188,
+203
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_3_01.png": {
+"x": 1407,
+"y": 56,
+"box": [
+84,
+109,
+185,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_3_02.png": {
+"x": 1512,
+"y": 56,
+"box": [
+84,
+109,
+185,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_3_03.png": {
+"x": 1617,
+"y": 56,
+"box": [
+84,
+109,
+185,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_3_04.png": {
+"x": 1722,
+"y": 56,
+"box": [
+84,
+109,
+185,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_3_05.png": {
+"x": 1827,
+"y": 56,
+"box": [
+84,
+109,
+185,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_3_06.png": {
+"x": 1932,
+"y": 56,
+"box": [
+84,
+109,
+185,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_4_01.png": {
+"x": 2053,
+"y": 56,
+"box": [
+77,
+112,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_4_02.png": {
+"x": 2164,
+"y": 56,
+"box": [
+77,
+112,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_4_03.png": {
+"x": 2275,
+"y": 56,
+"box": [
+77,
+112,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_4_04.png": {
+"x": 2386,
+"y": 56,
+"box": [
+77,
+112,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_4_05.png": {
+"x": 2497,
+"y": 56,
+"box": [
+77,
+112,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_4_06.png": {
+"x": 2608,
+"y": 56,
+"box": [
+77,
+112,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_5_01.png": {
+"x": 2,
+"y": 184,
+"box": [
+74,
+113,
+213,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_5_02.png": {
+"x": 145,
+"y": 184,
+"box": [
+74,
+113,
+213,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_5_03.png": {
+"x": 288,
+"y": 184,
+"box": [
+74,
+113,
+213,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_5_04.png": {
+"x": 431,
+"y": 184,
+"box": [
+74,
+113,
+213,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_5_05.png": {
+"x": 574,
+"y": 184,
+"box": [
+74,
+113,
+213,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_5_06.png": {
+"x": 717,
+"y": 184,
+"box": [
+74,
+113,
+213,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_moving_01.png": {
+"x": 876,
+"y": 184,
+"box": [
+93,
+113,
+204,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_moving_02.png": {
+"x": 991,
+"y": 184,
+"box": [
+93,
+113,
+204,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_moving_03.png": {
+"x": 1106,
+"y": 184,
+"box": [
+93,
+113,
+204,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_moving_04.png": {
+"x": 1221,
+"y": 184,
+"box": [
+93,
+113,
+204,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/combo_moving_05.png": {
+"x": 1336,
+"y": 184,
+"box": [
+93,
+113,
+204,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/desperation_01.png": {
+"x": 2,
+"y": 295,
+"box": [
+8,
+98,
+228,
+250
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/desperation_02.png": {
+"x": 226,
+"y": 295,
+"box": [
+8,
+98,
+228,
+250
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/desperation_03.png": {
+"x": 450,
+"y": 295,
+"box": [
+8,
+98,
+228,
+250
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/desperation_04.png": {
+"x": 674,
+"y": 295,
+"box": [
+8,
+98,
+228,
+250
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/desperation_05.png": {
+"x": 898,
+"y": 295,
+"box": [
+8,
+98,
+228,
+250
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/desperation_06.png": {
+"x": 1122,
+"y": 295,
+"box": [
+8,
+98,
+228,
+250
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/desperation_07.png": {
+"x": 1346,
+"y": 295,
+"box": [
+8,
+98,
+228,
+250
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/desperation_08.png": {
+"x": 1570,
+"y": 295,
+"box": [
+8,
+98,
+228,
+250
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/dive_attack_01.png": {
+"x": 1810,
+"y": 295,
+"box": [
+90,
+115,
+174,
+206
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/dive_attack_02.png": {
+"x": 1898,
+"y": 295,
+"box": [
+90,
+115,
+174,
+206
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/dive_attack_03.png": {
+"x": 1986,
+"y": 295,
+"box": [
+90,
+115,
+174,
+206
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/dive_attack_04.png": {
+"x": 2074,
+"y": 295,
+"box": [
+90,
+115,
+174,
+206
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/dive_attack_05.png": {
+"x": 2162,
+"y": 295,
+"box": [
+90,
+115,
+174,
+206
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/downsmash_attack_01.png": {
+"x": 2,
+"y": 467,
+"box": [
+75,
+89,
+175,
+217
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/downsmash_attack_02.png": {
+"x": 106,
+"y": 467,
+"box": [
+75,
+89,
+175,
+217
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/downsmash_attack_03.png": {
+"x": 210,
+"y": 467,
+"box": [
+75,
+89,
+175,
+217
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/downsmash_attack_04.png": {
+"x": 314,
+"y": 467,
+"box": [
+75,
+89,
+175,
+217
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/downsmash_attack_05.png": {
+"x": 418,
+"y": 467,
+"box": [
+75,
+89,
+175,
+217
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/downsmash_attack_06.png": {
+"x": 522,
+"y": 467,
+"box": [
+75,
+89,
+175,
+217
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/downsmash_attack_07.png": {
+"x": 626,
+"y": 467,
+"box": [
+75,
+89,
+175,
+217
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/downsmash_attack_08.png": {
+"x": 730,
+"y": 467,
+"box": [
+75,
+89,
+175,
+217
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/downsmash_attack_09.png": {
+"x": 834,
+"y": 467,
+"box": [
+75,
+89,
+175,
+217
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/downsmash_attack_10.png": {
+"x": 938,
+"y": 467,
+"box": [
+75,
+89,
+175,
+217
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/downsmash_attack_11.png": {
+"x": 1042,
+"y": 467,
+"box": [
+75,
+89,
+175,
+217
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/entrance_01.png": {
+"x": 1162,
+"y": 467,
+"box": [
+94,
+64,
+163,
+209
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/entrance_02.png": {
+"x": 1235,
+"y": 467,
+"box": [
+94,
+64,
+163,
+209
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/entrance_03.png": {
+"x": 1308,
+"y": 467,
+"box": [
+94,
+64,
+163,
+209
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/entrance_04.png": {
+"x": 1381,
+"y": 467,
+"box": [
+94,
+64,
+163,
+209
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/entrance_05.png": {
+"x": 1454,
+"y": 467,
+"box": [
+94,
+64,
+163,
+209
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/fall_01.png": {
+"x": 1543,
+"y": 467,
+"box": [
+93,
+100,
+176,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/fall_02.png": {
+"x": 1630,
+"y": 467,
+"box": [
+93,
+100,
+176,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/fall_03.png": {
+"x": 1717,
+"y": 467,
+"box": [
+93,
+100,
+176,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/fall_04.png": {
+"x": 1804,
+"y": 467,
+"box": [
+93,
+100,
+176,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/getup_01.png": {
+"x": 1907,
+"y": 467,
+"box": [
+70,
+116,
+163,
+207
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/getup_02.png": {
+"x": 2004,
+"y": 467,
+"box": [
+70,
+116,
+163,
+207
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/getup_03.png": {
+"x": 2101,
+"y": 467,
+"box": [
+70,
+116,
+163,
+207
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/getup_04.png": {
+"x": 2198,
+"y": 467,
+"box": [
+70,
+116,
+163,
+207
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/getup_05.png": {
+"x": 2295,
+"y": 467,
+"box": [
+70,
+116,
+163,
+207
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/grab_01.png": {
+"x": 2408,
+"y": 467,
+"box": [
+94,
+114,
+184,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/grab_02.png": {
+"x": 2502,
+"y": 467,
+"box": [
+94,
+114,
+184,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/grab_03.png": {
+"x": 2596,
+"y": 467,
+"box": [
+94,
+114,
+184,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/grab_punch_01.png": {
+"x": 2,
+"y": 632,
+"box": [
+94,
+116,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/grab_punch_02.png": {
+"x": 96,
+"y": 632,
+"box": [
+94,
+116,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/grab_punch_03.png": {
+"x": 190,
+"y": 632,
+"box": [
+94,
+116,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/grab_punch_04.png": {
+"x": 284,
+"y": 632,
+"box": [
+94,
+116,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/grab_punch_05.png": {
+"x": 378,
+"y": 632,
+"box": [
+94,
+116,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/grab_punch_06.png": {
+"x": 472,
+"y": 632,
+"box": [
+94,
+116,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/grab_punch_07.png": {
+"x": 566,
+"y": 632,
+"box": [
+94,
+116,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/grab_punch_08.png": {
+"x": 660,
+"y": 632,
+"box": [
+94,
+116,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/grab_punch_09.png": {
+"x": 754,
+"y": 632,
+"box": [
+94,
+116,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/held_01.png": {
+"x": 864,
+"y": 632,
+"box": [
+79,
+115,
+168,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/held_02.png": {
+"x": 957,
+"y": 632,
+"box": [
+79,
+115,
+168,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/held_03.png": {
+"x": 1050,
+"y": 632,
+"box": [
+79,
+115,
+168,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/held_04.png": {
+"x": 1143,
+"y": 632,
+"box": [
+79,
+115,
+168,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/held_05.png": {
+"x": 1236,
+"y": 632,
+"box": [
+79,
+115,
+168,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/hit_back_01.png": {
+"x": 1345,
+"y": 632,
+"box": [
+94,
+114,
+183,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/hit_back_02.png": {
+"x": 1438,
+"y": 632,
+"box": [
+94,
+114,
+183,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/hit_back_03.png": {
+"x": 1531,
+"y": 632,
+"box": [
+94,
+114,
+183,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/hit_held_01.png": {
+"x": 1640,
+"y": 632,
+"box": [
+94,
+116,
+168,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/hit_high_01.png": {
+"x": 1734,
+"y": 632,
+"box": [
+88,
+111,
+167,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/hit_high_02.png": {
+"x": 1817,
+"y": 632,
+"box": [
+88,
+111,
+167,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/hit_high_03.png": {
+"x": 1900,
+"y": 632,
+"box": [
+88,
+111,
+167,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/hit_low_01.png": {
+"x": 1999,
+"y": 632,
+"box": [
+90,
+113,
+165,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/hit_low_02.png": {
+"x": 2078,
+"y": 632,
+"box": [
+90,
+113,
+165,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/hit_low_03.png": {
+"x": 2157,
+"y": 632,
+"box": [
+90,
+113,
+165,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/idle_01.png": {
+"x": 2252,
+"y": 632,
+"box": [
+94,
+114,
+177,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/idle_02.png": {
+"x": 2339,
+"y": 632,
+"box": [
+94,
+114,
+177,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/idle_03.png": {
+"x": 2426,
+"y": 632,
+"box": [
+94,
+114,
+177,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/idle_04.png": {
+"x": 2513,
+"y": 632,
+"box": [
+94,
+114,
+177,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/idle_05.png": {
+"x": 2600,
+"y": 632,
+"box": [
+94,
+114,
+177,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/idle_06.png": {
+"x": 2687,
+"y": 632,
+"box": [
+94,
+114,
+177,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/idle_07.png": {
+"x": 2774,
+"y": 632,
+"box": [
+94,
+114,
+177,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/jump_01.png": {
+"x": 2,
+"y": 745,
+"box": [
+90,
+93,
+179,
+208
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/jump_02.png": {
+"x": 95,
+"y": 745,
+"box": [
+90,
+93,
+179,
+208
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/jump_03.png": {
+"x": 188,
+"y": 745,
+"box": [
+90,
+93,
+179,
+208
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/jump_04.png": {
+"x": 281,
+"y": 745,
+"box": [
+90,
+93,
+179,
+208
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/jump_05.png": {
+"x": 374,
+"y": 745,
+"box": [
+90,
+93,
+179,
+208
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/jump_attack_01.png": {
+"x": 483,
+"y": 745,
+"box": [
+77,
+66,
+209,
+203
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/jump_attack_02.png": {
+"x": 619,
+"y": 745,
+"box": [
+77,
+66,
+209,
+203
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/jump_attack_03.png": {
+"x": 755,
+"y": 745,
+"box": [
+77,
+66,
+209,
+203
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/jump_attack_04.png": {
+"x": 891,
+"y": 745,
+"box": [
+77,
+66,
+209,
+203
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/jump_attack_05.png": {
+"x": 1027,
+"y": 745,
+"box": [
+77,
+66,
+209,
+203
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/jump_attack_06.png": {
+"x": 1163,
+"y": 745,
+"box": [
+77,
+66,
+209,
+203
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/knockdown_01.png": {
+"x": 1315,
+"y": 745,
+"box": [
+74,
+125,
+178,
+209
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/knockdown_02.png": {
+"x": 1423,
+"y": 745,
+"box": [
+74,
+125,
+178,
+209
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/knockdown_03.png": {
+"x": 1531,
+"y": 745,
+"box": [
+74,
+125,
+178,
+209
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/knockdown_04.png": {
+"x": 1639,
+"y": 745,
+"box": [
+74,
+125,
+178,
+209
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/knockdown_05.png": {
+"x": 1747,
+"y": 745,
+"box": [
+74,
+125,
+178,
+209
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/land_01.png": {
+"x": 1871,
+"y": 745,
+"box": [
+89,
+121,
+167,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/land_02.png": {
+"x": 1953,
+"y": 745,
+"box": [
+89,
+121,
+167,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/land_03.png": {
+"x": 2035,
+"y": 745,
+"box": [
+89,
+121,
+167,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/pivot_01.png": {
+"x": 2133,
+"y": 745,
+"box": [
+93,
+115,
+166,
+203
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/pivot_02.png": {
+"x": 2210,
+"y": 745,
+"box": [
+93,
+115,
+166,
+203
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/run_01.png": {
+"x": 2,
+"y": 902,
+"box": [
+81,
+114,
+174,
+202
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/run_02.png": {
+"x": 99,
+"y": 902,
+"box": [
+81,
+114,
+174,
+202
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/run_03.png": {
+"x": 196,
+"y": 902,
+"box": [
+81,
+114,
+174,
+202
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/run_04.png": {
+"x": 293,
+"y": 902,
+"box": [
+81,
+114,
+174,
+202
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/run_05.png": {
+"x": 390,
+"y": 902,
+"box": [
+81,
+114,
+174,
+202
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/run_06.png": {
+"x": 487,
+"y": 902,
+"box": [
+81,
+114,
+174,
+202
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/run_07.png": {
+"x": 584,
+"y": 902,
+"box": [
+81,
+114,
+174,
+202
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/run_08.png": {
+"x": 681,
+"y": 902,
+"box": [
+81,
+114,
+174,
+202
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/runningkick_01.png": {
+"x": 794,
+"y": 902,
+"box": [
+85,
+111,
+185,
+203
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/runningkick_02.png": {
+"x": 898,
+"y": 902,
+"box": [
+85,
+111,
+185,
+203
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/runningkick_03.png": {
+"x": 1002,
+"y": 902,
+"box": [
+85,
+111,
+185,
+203
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/slide_01.png": {
+"x": 1122,
+"y": 902,
+"box": [
+92,
+121,
+167,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/slide_02.png": {
+"x": 1201,
+"y": 902,
+"box": [
+92,
+121,
+167,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/stun_01.png": {
+"x": 1296,
+"y": 902,
+"box": [
+90,
+109,
+168,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/stun_02.png": {
+"x": 1378,
+"y": 902,
+"box": [
+90,
+109,
+168,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/taunt_01.png": {
+"x": 1476,
+"y": 902,
+"box": [
+74,
+113,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/taunt_02.png": {
+"x": 1579,
+"y": 902,
+"box": [
+74,
+113,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/taunt_03.png": {
+"x": 1682,
+"y": 902,
+"box": [
+74,
+113,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/taunt_04.png": {
+"x": 1785,
+"y": 902,
+"box": [
+74,
+113,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/taunt_05-06.png": {
+"x": 1888,
+"y": 902,
+"box": [
+74,
+113,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/taunt_07.png": {
+"x": 1991,
+"y": 902,
+"box": [
+74,
+113,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/taunt_08.png": {
+"x": 2094,
+"y": 902,
+"box": [
+74,
+113,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/taunt_09.png": {
+"x": 2197,
+"y": 902,
+"box": [
+74,
+113,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/taunt_10-11.png": {
+"x": 2300,
+"y": 902,
+"box": [
+74,
+113,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/taunt_12.png": {
+"x": 2403,
+"y": 902,
+"box": [
+74,
+113,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/taunt_13.png": {
+"x": 2506,
+"y": 902,
+"box": [
+74,
+113,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/taunt_14.png": {
+"x": 2609,
+"y": 902,
+"box": [
+74,
+113,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/taunt_15-16.png": {
+"x": 2712,
+"y": 902,
+"box": [
+74,
+113,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/taunt_17.png": {
+"x": 2815,
+"y": 902,
+"box": [
+74,
+113,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/throw_01.png": {
+"x": 2,
+"y": 1017,
+"box": [
+82,
+107,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/throw_02.png": {
+"x": 108,
+"y": 1017,
+"box": [
+82,
+107,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/throw_03.png": {
+"x": 214,
+"y": 1017,
+"box": [
+82,
+107,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/throw_04.png": {
+"x": 320,
+"y": 1017,
+"box": [
+82,
+107,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/throw_05.png": {
+"x": 426,
+"y": 1017,
+"box": [
+82,
+107,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/throw_06.png": {
+"x": 532,
+"y": 1017,
+"box": [
+82,
+107,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/throw_07.png": {
+"x": 638,
+"y": 1017,
+"box": [
+82,
+107,
+184,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/walk_01.png": {
+"x": 760,
+"y": 1017,
+"box": [
+92,
+113,
+166,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/walk_02.png": {
+"x": 838,
+"y": 1017,
+"box": [
+92,
+113,
+166,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/walk_03.png": {
+"x": 916,
+"y": 1017,
+"box": [
+92,
+113,
+166,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/walk_04.png": {
+"x": 994,
+"y": 1017,
+"box": [
+92,
+113,
+166,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/walk_05.png": {
+"x": 1072,
+"y": 1017,
+"box": [
+92,
+113,
+166,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/walk_06.png": {
+"x": 1150,
+"y": 1017,
+"box": [
+92,
+113,
+166,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/walk_07.png": {
+"x": 1228,
+"y": 1017,
+"box": [
+92,
+113,
+166,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/walk_08.png": {
+"x": 1306,
+"y": 1017,
+"box": [
+92,
+113,
+166,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_idle_01.png": {
+"x": 2,
+"y": 1195,
+"box": [
+102,
+108,
+162,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_idle_02.png": {
+"x": 66,
+"y": 1195,
+"box": [
+102,
+108,
+162,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_idle_03.png": {
+"x": 130,
+"y": 1195,
+"box": [
+102,
+108,
+162,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_idle_04.png": {
+"x": 194,
+"y": 1195,
+"box": [
+102,
+108,
+162,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_idle_05.png": {
+"x": 258,
+"y": 1195,
+"box": [
+102,
+108,
+162,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_idle_06.png": {
+"x": 322,
+"y": 1195,
+"box": [
+102,
+108,
+162,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_idle_07.png": {
+"x": 386,
+"y": 1195,
+"box": [
+102,
+108,
+162,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_idle_08.png": {
+"x": 450,
+"y": 1195,
+"box": [
+102,
+108,
+162,
+204
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_01.png": {
+"x": 530,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_02.png": {
+"x": 633,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_03.png": {
+"x": 736,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_04.png": {
+"x": 839,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_05.png": {
+"x": 942,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_06.png": {
+"x": 1045,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_07.png": {
+"x": 1148,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_08.png": {
+"x": 1251,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_09.png": {
+"x": 1354,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_10.png": {
+"x": 1457,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_11.png": {
+"x": 1560,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_12.png": {
+"x": 1663,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_13-14.png": {
+"x": 1766,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_15.png": {
+"x": 1869,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_16.png": {
+"x": 1972,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_17.png": {
+"x": 2075,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_18-19.png": {
+"x": 2178,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_20.png": {
+"x": 2281,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_21.png": {
+"x": 2384,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_22.png": {
+"x": 2487,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_23-24.png": {
+"x": 2590,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_morph_25.png": {
+"x": 2693,
+"y": 1195,
+"box": [
+74,
+107,
+173,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_walk_01.png": {
+"x": 2,
+"y": 1313,
+"box": [
+96,
+109,
+165,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_walk_02.png": {
+"x": 75,
+"y": 1313,
+"box": [
+96,
+109,
+165,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_walk_03.png": {
+"x": 148,
+"y": 1313,
+"box": [
+96,
+109,
+165,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_walk_04.png": {
+"x": 221,
+"y": 1313,
+"box": [
+96,
+109,
+165,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_walk_05.png": {
+"x": 294,
+"y": 1313,
+"box": [
+96,
+109,
+165,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/teen_walk_06.png": {
+"x": 367,
+"y": 1313,
+"box": [
+96,
+109,
+165,
+205
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/Boss/dzord_water_01.png": {
+"x": 2,
+"y": 1489,
+"box": [
+0,
+0,
+224,
+60
+],
+"size": [
+224,
+60
+]
+},
+"Green Ranger/Boss/dzord_water_02.png": {
+"x": 230,
+"y": 1489,
+"box": [
+0,
+0,
+224,
+60
+],
+"size": [
+224,
+60
+]
+},
+"Green Ranger/Boss/dzord_water_03.png": {
+"x": 458,
+"y": 1489,
+"box": [
+0,
+0,
+224,
+60
+],
+"size": [
+224,
+60
+]
+},
+"Green Ranger/Boss/dzord_water_04.png": {
+"x": 686,
+"y": 1489,
+"box": [
+0,
+0,
+224,
+60
+],
+"size": [
+224,
+60
+]
+},
+"Green Ranger/Boss/dzord_water_05.png": {
+"x": 914,
+"y": 1489,
+"box": [
+0,
+0,
+224,
+60
+],
+"size": [
+224,
+60
+]
+},
+"Green Ranger/Boss/dzord_water_06.png": {
+"x": 1142,
+"y": 1489,
+"box": [
+0,
+0,
+224,
+60
+],
+"size": [
+224,
+60
+]
+},
+"Green Ranger/Boss/dzord_water_07.png": {
+"x": 1370,
+"y": 1489,
+"box": [
+0,
+0,
+224,
+60
+],
+"size": [
+224,
+60
+]
+},
+"Green Ranger/Boss/electricity_appear_01.png": {
+"x": 1614,
+"y": 1489,
+"box": [
+38,
+47,
+187,
+147
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/electricity_appear_02.png": {
+"x": 1767,
+"y": 1489,
+"box": [
+38,
+47,
+187,
+147
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/electricity_appear_03.png": {
+"x": 1920,
+"y": 1489,
+"box": [
+38,
+47,
+187,
+147
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/electricity_appear_04.png": {
+"x": 2073,
+"y": 1489,
+"box": [
+38,
+47,
+187,
+147
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/electricity_fade_01.png": {
+"x": 2242,
+"y": 1489,
+"box": [
+38,
+47,
+187,
+147
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/electricity_fade_02.png": {
+"x": 2395,
+"y": 1489,
+"box": [
+38,
+47,
+187,
+147
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/electricity_fade_03.png": {
+"x": 2548,
+"y": 1489,
+"box": [
+38,
+47,
+187,
+147
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/electricity_fade_04.png": {
+"x": 2701,
+"y": 1489,
+"box": [
+38,
+47,
+187,
+147
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/electricity_loop_01.png": {
+"x": 2,
+"y": 1609,
+"box": [
+0,
+24,
+224,
+160
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/electricity_loop_02.png": {
+"x": 230,
+"y": 1609,
+"box": [
+0,
+24,
+224,
+160
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/electricity_loop_03.png": {
+"x": 458,
+"y": 1609,
+"box": [
+0,
+24,
+224,
+160
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/electricity_loop_04.png": {
+"x": 686,
+"y": 1609,
+"box": [
+0,
+24,
+224,
+160
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/electricity_loop_05.png": {
+"x": 914,
+"y": 1609,
+"box": [
+0,
+24,
+224,
+160
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/electricity_loop_06.png": {
+"x": 1142,
+"y": 1609,
+"box": [
+0,
+24,
+224,
+160
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/electricity_loop_07.png": {
+"x": 1370,
+"y": 1609,
+"box": [
+0,
+24,
+224,
+160
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/electricity_loop_08.png": {
+"x": 1598,
+"y": 1609,
+"box": [
+0,
+24,
+224,
+160
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/electricity_loop_09.png": {
+"x": 1826,
+"y": 1609,
+"box": [
+0,
+24,
+224,
+160
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/electricity_loop_10.png": {
+"x": 2054,
+"y": 1609,
+"box": [
+0,
+24,
+224,
+160
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/entrance_06.png": {
+"x": 2298,
+"y": 1609,
+"box": [
+0,
+0,
+8,
+8
+],
+"size": [
+8,
+8
+]
+},
+"Green Ranger/Boss/entrance_07.png": {
+"x": 2310,
+"y": 1609,
+"box": [
+0,
+0,
+8,
+8
+],
+"size": [
+8,
+8
+]
+},
+"Green Ranger/Boss/entrance_04.png": {
+"x": 2338,
+"y": 1609,
+"box": [
+89,
+106,
+161,
+203
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/Boss/entrance_05.png": {
+"x": 2414,
+"y": 1609,
+"box": [
+89,
+106,
+161,
+203
+],
+"size": [
+256,
+256
+]
+},
+"Green Ranger/Boss/fx_outline_01.png": {
+"x": 2506,
+"y": 1609,
+"box": [
+0,
+0,
+8,
+8
+],
+"size": [
+8,
+8
+]
+},
+"Green Ranger/Boss/fx_outline_02.png": {
+"x": 2518,
+"y": 1609,
+"box": [
+0,
+0,
+8,
+8
+],
+"size": [
+8,
+8
+]
+},
+"Green Ranger/Boss/fx_outline_03.png": {
+"x": 2530,
+"y": 1609,
+"box": [
+0,
+0,
+8,
+8
+],
+"size": [
+8,
+8
+]
+},
+"Green Ranger/Boss/fx_outline_04.png": {
+"x": 2542,
+"y": 1609,
+"box": [
+0,
+0,
+8,
+8
+],
+"size": [
+8,
+8
+]
+},
+"Green Ranger/Boss/fx_outline_05.png": {
+"x": 2554,
+"y": 1609,
+"box": [
+0,
+0,
+8,
+8
+],
+"size": [
+8,
+8
+]
+},
+"Green Ranger/Boss/fx_outline2_01.png": {
+"x": 2582,
+"y": 1609,
+"box": [
+0,
+0,
+8,
+8
+],
+"size": [
+8,
+8
+]
+},
+"Green Ranger/Boss/fx_outline2_02.png": {
+"x": 2594,
+"y": 1609,
+"box": [
+0,
+0,
+8,
+8
+],
+"size": [
+8,
+8
+]
+},
+"Green Ranger/Boss/fx_outline2_03.png": {
+"x": 2606,
+"y": 1609,
+"box": [
+0,
+0,
+8,
+8
+],
+"size": [
+8,
+8
+]
+},
+"Green Ranger/Boss/fx_outline2_04.png": {
+"x": 2618,
+"y": 1609,
+"box": [
+0,
+0,
+8,
+8
+],
+"size": [
+8,
+8
+]
+},
+"Green Ranger/Boss/fx_outline3_01.png": {
+"x": 2646,
+"y": 1609,
+"box": [
+0,
+0,
+8,
+8
+],
+"size": [
+8,
+8
+]
+},
+"Green Ranger/Boss/fx_outline3_02.png": {
+"x": 2658,
+"y": 1609,
+"box": [
+0,
+0,
+8,
+8
+],
+"size": [
+8,
+8
+]
+},
+"Green Ranger/Boss/fx_outline3_03.png": {
+"x": 2670,
+"y": 1609,
+"box": [
+0,
+0,
+8,
+8
+],
+"size": [
+8,
+8
+]
+},
+"Green Ranger/Boss/fx_outline3_04.png": {
+"x": 2682,
+"y": 1609,
+"box": [
+0,
+0,
+8,
+8
+],
+"size": [
+8,
+8
+]
+},
+"Green Ranger/Boss/orb_appear_01.png": {
+"x": 2,
+"y": 1765,
+"box": [
+54,
+20,
+172,
+134
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/orb_appear_02.png": {
+"x": 124,
+"y": 1765,
+"box": [
+54,
+20,
+172,
+134
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/orb_appear_03.png": {
+"x": 246,
+"y": 1765,
+"box": [
+54,
+20,
+172,
+134
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/orb_appear_04.png": {
+"x": 368,
+"y": 1765,
+"box": [
+54,
+20,
+172,
+134
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/orb_fade_01.png": {
+"x": 506,
+"y": 1765,
+"box": [
+54,
+20,
+172,
+134
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/orb_fade_02.png": {
+"x": 628,
+"y": 1765,
+"box": [
+54,
+20,
+172,
+134
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/orb_fade_03.png": {
+"x": 750,
+"y": 1765,
+"box": [
+54,
+20,
+172,
+134
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/orb_fade_04.png": {
+"x": 872,
+"y": 1765,
+"box": [
+54,
+20,
+172,
+134
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/orb_loop_01.png": {
+"x": 1010,
+"y": 1765,
+"box": [
+54,
+18,
+173,
+135
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/orb_loop_02.png": {
+"x": 1133,
+"y": 1765,
+"box": [
+54,
+18,
+173,
+135
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/orb_loop_03.png": {
+"x": 1256,
+"y": 1765,
+"box": [
+54,
+18,
+173,
+135
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/orb_loop_04.png": {
+"x": 1379,
+"y": 1765,
+"box": [
+54,
+18,
+173,
+135
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/orb_loop_05.png": {
+"x": 1502,
+"y": 1765,
+"box": [
+54,
+18,
+173,
+135
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/orb_loop_06.png": {
+"x": 1625,
+"y": 1765,
+"box": [
+54,
+18,
+173,
+135
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/orb_loop_07.png": {
+"x": 1748,
+"y": 1765,
+"box": [
+54,
+18,
+173,
+135
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/orb_loop_08.png": {
+"x": 1871,
+"y": 1765,
+"box": [
+54,
+18,
+173,
+135
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/orb_loop_09.png": {
+"x": 1994,
+"y": 1765,
+"box": [
+54,
+18,
+173,
+135
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/orb_loop_10.png": {
+"x": 2117,
+"y": 1765,
+"box": [
+54,
+18,
+173,
+135
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/swirl_back_01-03.png": {
+"x": 2,
+"y": 1902,
+"box": [
+47,
+18,
+189,
+139
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/swirl_back_04.png": {
+"x": 148,
+"y": 1902,
+"box": [
+47,
+18,
+189,
+139
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/swirl_back_05.png": {
+"x": 294,
+"y": 1902,
+"box": [
+47,
+18,
+189,
+139
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/swirl_back_06-08.png": {
+"x": 440,
+"y": 1902,
+"box": [
+47,
+18,
+189,
+139
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/swirl_back_09.png": {
+"x": 586,
+"y": 1902,
+"box": [
+47,
+18,
+189,
+139
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/swirl_back_10.png": {
+"x": 732,
+"y": 1902,
+"box": [
+47,
+18,
+189,
+139
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/swirl_front_01.png": {
+"x": 894,
+"y": 1902,
+"box": [
+29,
+22,
+179,
+142
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/swirl_front_02.png": {
+"x": 1048,
+"y": 1902,
+"box": [
+29,
+22,
+179,
+142
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/swirl_front_03.png": {
+"x": 1202,
+"y": 1902,
+"box": [
+29,
+22,
+179,
+142
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/swirl_front_04-05.png": {
+"x": 1356,
+"y": 1902,
+"box": [
+29,
+22,
+179,
+142
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/swirl_front_06.png": {
+"x": 1510,
+"y": 1902,
+"box": [
+29,
+22,
+179,
+142
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/swirl_front_07.png": {
+"x": 1664,
+"y": 1902,
+"box": [
+29,
+22,
+179,
+142
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/swirl_front_08.png": {
+"x": 1818,
+"y": 1902,
+"box": [
+29,
+22,
+179,
+142
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Boss/swirl_front_09-10.png": {
+"x": 1972,
+"y": 1902,
+"box": [
+29,
+22,
+179,
+142
+],
+"size": [
+224,
+160
+]
+},
+"Green Ranger/Effects/badge_green.png": {
+"x": 2142,
+"y": 1902,
+"box": [
+0,
+0,
+128,
+128
+],
+"size": [
+128,
+128
+]
+},
+"Green Ranger/Effects/badge_green_blank.png": {
+"x": 2290,
+"y": 1902,
+"box": [
+0,
+0,
+128,
+128
+],
+"size": [
+128,
+128
+]
+},
+"Green Ranger/Effects/combofx_1_back_01.png": {
+"x": 2438,
+"y": 1902,
+"box": [
+3,
+0,
+60,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/combofx_1_back_02.png": {
+"x": 2499,
+"y": 1902,
+"box": [
+3,
+0,
+60,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/combofx_1_back_03.png": {
+"x": 2560,
+"y": 1902,
+"box": [
+3,
+0,
+60,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/combofx_1_back_04.png": {
+"x": 2621,
+"y": 1902,
+"box": [
+3,
+0,
+60,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/combofx_1_back_05.png": {
+"x": 2682,
+"y": 1902,
+"box": [
+3,
+0,
+60,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/combofx_1_front_01.png": {
+"x": 2,
+"y": 2050,
+"box": [
+0,
+0,
+62,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/combofx_1_front_02.png": {
+"x": 68,
+"y": 2050,
+"box": [
+0,
+0,
+62,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/combofx_1_front_03.png": {
+"x": 134,
+"y": 2050,
+"box": [
+0,
+0,
+62,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/combofx_1_front_04.png": {
+"x": 200,
+"y": 2050,
+"box": [
+0,
+0,
+62,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/combofx_1_front_05.png": {
+"x": 266,
+"y": 2050,
+"box": [
+0,
+0,
+62,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/combofx_2_back_01.png": {
+"x": 348,
+"y": 2050,
+"box": [
+4,
+0,
+81,
+79
+],
+"size": [
+94,
+79
+]
+},
+"Green Ranger/Effects/combofx_2_back_02.png": {
+"x": 429,
+"y": 2050,
+"box": [
+4,
+0,
+81,
+79
+],
+"size": [
+94,
+79
+]
+},
+"Green Ranger/Effects/combofx_2_back_03.png": {
+"x": 510,
+"y": 2050,
+"box": [
+4,
+0,
+81,
+79
+],
+"size": [
+94,
+79
+]
+},
+"Green Ranger/Effects/combofx_2_back_04.png": {
+"x": 591,
+"y": 2050,
+"box": [
+4,
+0,
+81,
+79
+],
+"size": [
+94,
+79
+]
+},
+"Green Ranger/Effects/combofx_2_back_05.png": {
+"x": 672,
+"y": 2050,
+"box": [
+4,
+0,
+81,
+79
+],
+"size": [
+94,
+79
+]
+},
+"Green Ranger/Effects/combofx_2_front_01.png": {
+"x": 769,
+"y": 2050,
+"box": [
+2,
+0,
+88,
+79
+],
+"size": [
+94,
+79
+]
+},
+"Green Ranger/Effects/combofx_2_front_02.png": {
+"x": 859,
+"y": 2050,
+"box": [
+2,
+0,
+88,
+79
+],
+"size": [
+94,
+79
+]
+},
+"Green Ranger/Effects/combofx_2_front_03.png": {
+"x": 949,
+"y": 2050,
+"box": [
+2,
+0,
+88,
+79
+],
+"size": [
+94,
+79
+]
+},
+"Green Ranger/Effects/combofx_2_front_04.png": {
+"x": 1039,
+"y": 2050,
+"box": [
+2,
+0,
+88,
+79
+],
+"size": [
+94,
+79
+]
+},
+"Green Ranger/Effects/combofx_2_front_05.png": {
+"x": 1129,
+"y": 2050,
+"box": [
+2,
+0,
+88,
+79
+],
+"size": [
+94,
+79
+]
+},
+"Green Ranger/Effects/divekick_1_back_01.png": {
+"x": 1235,
+"y": 2050,
+"box": [
+4,
+0,
+59,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/divekick_1_back_02.png": {
+"x": 1294,
+"y": 2050,
+"box": [
+4,
+0,
+59,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/divekick_1_back_03.png": {
+"x": 1353,
+"y": 2050,
+"box": [
+4,
+0,
+59,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/divekick_1_back_04.png": {
+"x": 1412,
+"y": 2050,
+"box": [
+4,
+0,
+59,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/divekick_1_back_05.png": {
+"x": 1471,
+"y": 2050,
+"box": [
+4,
+0,
+59,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/divekick_1_front_01.png": {
+"x": 1546,
+"y": 2050,
+"box": [
+0,
+0,
+60,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/divekick_1_front_02.png": {
+"x": 1610,
+"y": 2050,
+"box": [
+0,
+0,
+60,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/divekick_1_front_03.png": {
+"x": 1674,
+"y": 2050,
+"box": [
+0,
+0,
+60,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/divekick_1_front_04.png": {
+"x": 1738,
+"y": 2050,
+"box": [
+0,
+0,
+60,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/divekick_1_front_05.png": {
+"x": 1802,
+"y": 2050,
+"box": [
+0,
+0,
+60,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/divekick_2_back_01.png": {
+"x": 1882,
+"y": 2050,
+"box": [
+2,
+5,
+91,
+76
+],
+"size": [
+94,
+79
+]
+},
+"Green Ranger/Effects/divekick_2_back_02.png": {
+"x": 1975,
+"y": 2050,
+"box": [
+2,
+5,
+91,
+76
+],
+"size": [
+94,
+79
+]
+},
+"Green Ranger/Effects/divekick_2_back_03.png": {
+"x": 2068,
+"y": 2050,
+"box": [
+2,
+5,
+91,
+76
+],
+"size": [
+94,
+79
+]
+},
+"Green Ranger/Effects/divekick_2_back_04.png": {
+"x": 2161,
+"y": 2050,
+"box": [
+2,
+5,
+91,
+76
+],
+"size": [
+94,
+79
+]
+},
+"Green Ranger/Effects/divekick_2_back_05.png": {
+"x": 2254,
+"y": 2050,
+"box": [
+2,
+5,
+91,
+76
+],
+"size": [
+94,
+79
+]
+},
+"Green Ranger/Effects/divekick_2_front_01.png": {
+"x": 2363,
+"y": 2050,
+"box": [
+0,
+0,
+90,
+79
+],
+"size": [
+94,
+79
+]
+},
+"Green Ranger/Effects/divekick_2_front_02.png": {
+"x": 2457,
+"y": 2050,
+"box": [
+0,
+0,
+90,
+79
+],
+"size": [
+94,
+79
+]
+},
+"Green Ranger/Effects/divekick_2_front_03.png": {
+"x": 2551,
+"y": 2050,
+"box": [
+0,
+0,
+90,
+79
+],
+"size": [
+94,
+79
+]
+},
+"Green Ranger/Effects/divekick_2_front_04.png": {
+"x": 2645,
+"y": 2050,
+"box": [
+0,
+0,
+90,
+79
+],
+"size": [
+94,
+79
+]
+},
+"Green Ranger/Effects/divekick_2_front_05.png": {
+"x": 2739,
+"y": 2050,
+"box": [
+0,
+0,
+90,
+79
+],
+"size": [
+94,
+79
+]
+},
+"Green Ranger/Effects/frozen_ranger_green.png": {
+"x": 2,
+"y": 2149,
+"box": [
+14,
+0,
+114,
+127
+],
+"size": [
+128,
+128
+]
+},
+"Green Ranger/Effects/frozen_ranger_green_2.png": {
+"x": 106,
+"y": 2149,
+"box": [
+14,
+0,
+114,
+127
+],
+"size": [
+128,
+128
+]
+},
+"Green Ranger/Effects/frozen_ranger_green_3.png": {
+"x": 210,
+"y": 2149,
+"box": [
+14,
+0,
+114,
+127
+],
+"size": [
+128,
+128
+]
+},
+"Green Ranger/Effects/green_hit_ground_01_01.png": {
+"x": 330,
+"y": 2149,
+"box": [
+0,
+28,
+234,
+109
+],
+"size": [
+234,
+128
+]
+},
+"Green Ranger/Effects/green_hit_ground_01_02.png": {
+"x": 568,
+"y": 2149,
+"box": [
+0,
+28,
+234,
+109
+],
+"size": [
+234,
+128
+]
+},
+"Green Ranger/Effects/green_hit_ground_01_03.png": {
+"x": 806,
+"y": 2149,
+"box": [
+0,
+28,
+234,
+109
+],
+"size": [
+234,
+128
+]
+},
+"Green Ranger/Effects/green_hit_ground_01_04.png": {
+"x": 1044,
+"y": 2149,
+"box": [
+0,
+28,
+234,
+109
+],
+"size": [
+234,
+128
+]
+},
+"Green Ranger/Effects/green_hit_ground_01_05.png": {
+"x": 1282,
+"y": 2149,
+"box": [
+0,
+28,
+234,
+109
+],
+"size": [
+234,
+128
+]
+},
+"Green Ranger/Effects/green_hit_ground_01_06.png": {
+"x": 1520,
+"y": 2149,
+"box": [
+0,
+28,
+234,
+109
+],
+"size": [
+234,
+128
+]
+},
+"Green Ranger/Effects/green_hit_large_01_01.png": {
+"x": 2,
+"y": 2296,
+"box": [
+3,
+4,
+269,
+288
+],
+"size": [
+288,
+288
+]
+},
+"Green Ranger/Effects/green_hit_large_01_02.png": {
+"x": 272,
+"y": 2296,
+"box": [
+3,
+4,
+269,
+288
+],
+"size": [
+288,
+288
+]
+},
+"Green Ranger/Effects/green_hit_large_01_03.png": {
+"x": 542,
+"y": 2296,
+"box": [
+3,
+4,
+269,
+288
+],
+"size": [
+288,
+288
+]
+},
+"Green Ranger/Effects/green_hit_large_01_04.png": {
+"x": 812,
+"y": 2296,
+"box": [
+3,
+4,
+269,
+288
+],
+"size": [
+288,
+288
+]
+},
+"Green Ranger/Effects/green_hit_large_01_05.png": {
+"x": 1082,
+"y": 2296,
+"box": [
+3,
+4,
+269,
+288
+],
+"size": [
+288,
+288
+]
+},
+"Green Ranger/Effects/green_hit_small_01_01.png": {
+"x": 1368,
+"y": 2296,
+"box": [
+16,
+7,
+164,
+163
+],
+"size": [
+184,
+176
+]
+},
+"Green Ranger/Effects/green_hit_small_01_02.png": {
+"x": 1520,
+"y": 2296,
+"box": [
+16,
+7,
+164,
+163
+],
+"size": [
+184,
+176
+]
+},
+"Green Ranger/Effects/green_hit_small_01_03.png": {
+"x": 1672,
+"y": 2296,
+"box": [
+16,
+7,
+164,
+163
+],
+"size": [
+184,
+176
+]
+},
+"Green Ranger/Effects/green_hit_small_01_04.png": {
+"x": 1824,
+"y": 2296,
+"box": [
+16,
+7,
+164,
+163
+],
+"size": [
+184,
+176
+]
+},
+"Green Ranger/Effects/green_hit_small_01_05.png": {
+"x": 1976,
+"y": 2296,
+"box": [
+16,
+7,
+164,
+163
+],
+"size": [
+184,
+176
+]
+},
+"Green Ranger/Effects/green_hit_small_02_01.png": {
+"x": 2,
+"y": 2600,
+"box": [
+5,
+0,
+181,
+159
+],
+"size": [
+192,
+159
+]
+},
+"Green Ranger/Effects/green_hit_small_02_02.png": {
+"x": 182,
+"y": 2600,
+"box": [
+5,
+0,
+181,
+159
+],
+"size": [
+192,
+159
+]
+},
+"Green Ranger/Effects/green_hit_small_02_03.png": {
+"x": 362,
+"y": 2600,
+"box": [
+5,
+0,
+181,
+159
+],
+"size": [
+192,
+159
+]
+},
+"Green Ranger/Effects/green_hit_small_02_04.png": {
+"x": 542,
+"y": 2600,
+"box": [
+5,
+0,
+181,
+159
+],
+"size": [
+192,
+159
+]
+},
+"Green Ranger/Effects/green_hit_small_02_05.png": {
+"x": 722,
+"y": 2600,
+"box": [
+5,
+0,
+181,
+159
+],
+"size": [
+192,
+159
+]
+},
+"Green Ranger/Effects/green_hit_small_03_01.png": {
+"x": 918,
+"y": 2600,
+"box": [
+3,
+5,
+176,
+128
+],
+"size": [
+176,
+128
+]
+},
+"Green Ranger/Effects/green_hit_small_03_02.png": {
+"x": 1095,
+"y": 2600,
+"box": [
+3,
+5,
+176,
+128
+],
+"size": [
+176,
+128
+]
+},
+"Green Ranger/Effects/green_hit_small_03_03.png": {
+"x": 1272,
+"y": 2600,
+"box": [
+3,
+5,
+176,
+128
+],
+"size": [
+176,
+128
+]
+},
+"Green Ranger/Effects/green_hit_small_03_04.png": {
+"x": 1449,
+"y": 2600,
+"box": [
+3,
+5,
+176,
+128
+],
+"size": [
+176,
+128
+]
+},
+"Green Ranger/Effects/green_hit_small_03_05.png": {
+"x": 1626,
+"y": 2600,
+"box": [
+3,
+5,
+176,
+128
+],
+"size": [
+176,
+128
+]
+},
+"Green Ranger/Effects/green_hit_small_03_06.png": {
+"x": 1803,
+"y": 2600,
+"box": [
+3,
+5,
+176,
+128
+],
+"size": [
+176,
+128
+]
+},
+"Green Ranger/Effects/green_hit_small_04_01.png": {
+"x": 1996,
+"y": 2600,
+"box": [
+16,
+7,
+164,
+163
+],
+"size": [
+184,
+176
+]
+},
+"Green Ranger/Effects/green_hit_small_04_02.png": {
+"x": 2148,
+"y": 2600,
+"box": [
+16,
+7,
+164,
+163
+],
+"size": [
+184,
+176
+]
+},
+"Green Ranger/Effects/green_hit_small_04_03.png": {
+"x": 2300,
+"y": 2600,
+"box": [
+16,
+7,
+164,
+163
+],
+"size": [
+184,
+176
+]
+},
+"Green Ranger/Effects/green_hit_small_04_04.png": {
+"x": 2452,
+"y": 2600,
+"box": [
+16,
+7,
+164,
+163
+],
+"size": [
+184,
+176
+]
+},
+"Green Ranger/Effects/green_hit_small_04_05.png": {
+"x": 2604,
+"y": 2600,
+"box": [
+16,
+7,
+164,
+163
+],
+"size": [
+184,
+176
+]
+},
+"Green Ranger/Effects/missile_01.png": {
+"x": 2,
+"y": 2779,
+"box": [
+0,
+0,
+64,
+24
+],
+"size": [
+64,
+24
+]
+},
+"Green Ranger/Effects/missile_02.png": {
+"x": 70,
+"y": 2779,
+"box": [
+0,
+0,
+64,
+24
+],
+"size": [
+64,
+24
+]
+},
+"Green Ranger/Effects/missile_03.png": {
+"x": 138,
+"y": 2779,
+"box": [
+0,
+0,
+64,
+24
+],
+"size": [
+64,
+24
+]
+},
+"Green Ranger/Effects/missile_04.png": {
+"x": 206,
+"y": 2779,
+"box": [
+0,
+0,
+64,
+24
+],
+"size": [
+64,
+24
+]
+},
+"Green Ranger/Effects/particle_green_01.png": {
+"x": 290,
+"y": 2779,
+"box": [
+0,
+0,
+64,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/particle_green_02.png": {
+"x": 358,
+"y": 2779,
+"box": [
+0,
+0,
+64,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/particle_green_03.png": {
+"x": 426,
+"y": 2779,
+"box": [
+0,
+0,
+64,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/particle_green_04.png": {
+"x": 494,
+"y": 2779,
+"box": [
+0,
+0,
+64,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/particle_green_05.png": {
+"x": 562,
+"y": 2779,
+"box": [
+0,
+0,
+64,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/particle_green_06.png": {
+"x": 630,
+"y": 2779,
+"box": [
+0,
+0,
+64,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/particle_green_07.png": {
+"x": 698,
+"y": 2779,
+"box": [
+0,
+0,
+64,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/particle_green_08.png": {
+"x": 766,
+"y": 2779,
+"box": [
+0,
+0,
+64,
+48
+],
+"size": [
+64,
+48
+]
+},
+"Green Ranger/Effects/raw_badge_green.png": {
+"x": 850,
+"y": 2779,
+"box": [
+3,
+0,
+125,
+127
+],
+"size": [
+128,
+128
+]
+},
+"Green Ranger/Effects/warp_01.png": {
+"x": 992,
+"y": 2779,
+"box": [
+11,
+0,
+81,
+269
+],
+"size": [
+96,
+270
+]
+},
+"Green Ranger/Effects/warp_02.png": {
+"x": 1066,
+"y": 2779,
+"box": [
+11,
+0,
+81,
+269
+],
+"size": [
+96,
+270
+]
+},
+"Green Ranger/Effects/warp_03.png": {
+"x": 1140,
+"y": 2779,
+"box": [
+11,
+0,
+81,
+269
+],
+"size": [
+96,
+270
+]
+},
+"Green Ranger/Effects/warp_04.png": {
+"x": 1214,
+"y": 2779,
+"box": [
+11,
+0,
+81,
+269
+],
+"size": [
+96,
+270
+]
+},
+"Green Ranger/Effects/warp_05.png": {
+"x": 1288,
+"y": 2779,
+"box": [
+11,
+0,
+81,
+269
+],
+"size": [
+96,
+270
+]
+},
+"Green Ranger/Effects/warp_06.png": {
+"x": 1362,
+"y": 2779,
+"box": [
+11,
+0,
+81,
+269
+],
+"size": [
+96,
+270
+]
+},
+"Green Ranger/Effects/warp_07.png": {
+"x": 1436,
+"y": 2779,
+"box": [
+11,
+0,
+81,
+269
+],
+"size": [
+96,
+270
+]
+},
+"Green Ranger/Effects/warp_08.png": {
+"x": 1510,
+"y": 2779,
+"box": [
+11,
+0,
+81,
+269
+],
+"size": [
+96,
+270
+]
+},
+"Green Ranger/Effects/warp_09.png": {
+"x": 1584,
+"y": 2779,
+"box": [
+11,
+0,
+81,
+269
+],
+"size": [
+96,
+270
+]
+},
+"Green Ranger/Effects/warp_10.png": {
+"x": 1658,
+"y": 2779,
+"box": [
+11,
+0,
+81,
+269
+],
+"size": [
+96,
+270
+]
+},
+"Green Ranger/Effects/warp_11.png": {
+"x": 1732,
+"y": 2779,
+"box": [
+11,
+0,
+81,
+269
+],
+"size": [
+96,
+270
+]
+},
+"Green Ranger/Effects/warp_12.png": {
+"x": 2,
+"y": 3068,
+"box": [
+8,
+0,
+186,
+94
+],
+"size": [
+191,
+94
+]
+},
+"Green Ranger/Effects/warp_13.png": {
+"x": 184,
+"y": 3068,
+"box": [
+8,
+0,
+186,
+94
+],
+"size": [
+191,
+94
+]
+},
+"Green Ranger/Effects/warp_14.png": {
+"x": 366,
+"y": 3068,
+"box": [
+8,
+0,
+186,
+94
+],
+"size": [
+191,
+94
+]
+},
+"Green Ranger/Effects/warp_15.png": {
+"x": 548,
+"y": 3068,
+"box": [
+8,
+0,
+186,
+94
+],
+"size": [
+191,
+94
+]
+},
+"Green Ranger/Effects/warp_16.png": {
+"x": 730,
+"y": 3068,
+"box": [
+8,
+0,
+186,
+94
+],
+"size": [
+191,
+94
+]
+},
+"Green Ranger/Effects/warp_17.png": {
+"x": 912,
+"y": 3068,
+"box": [
+8,
+0,
+186,
+94
+],
+"size": [
+191,
+94
+]
+},
+"Green Ranger/Effects/warp_18.png": {
+"x": 1094,
+"y": 3068,
+"box": [
+8,
+0,
+186,
+94
+],
+"size": [
+191,
+94
+]
+},
+"Green Ranger/Effects/warp_19.png": {
+"x": 1276,
+"y": 3068,
+"box": [
+8,
+0,
+186,
+94
+],
+"size": [
+191,
+94
+]
+},
+"Green Ranger/Effects/warp_20.png": {
+"x": 1458,
+"y": 3068,
+"box": [
+8,
+0,
+186,
+94
+],
+"size": [
+191,
+94
+]
+}
+}
+}

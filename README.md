@@ -84,9 +84,13 @@ Atalhos globais: `M` deixa o jogo mudo, `F2` ativa a tela cheia e `F3` mostra o 
 - **Para comparar com a arte antiga:** use `?noart=1`.
 
 ## Rangers (sprites)
-- **Pasta:** `art/Rangers/Mighty Morphin/<Nome> _ <Cor> Ranger/`, com os mesmos nomes de arquivo do modelo do Jason (`idle_01.png`, `combo_1_01.png`, `Effects/...`). Cores: Red, Blue, Yellow, Pink, Black, Green.
-- **Empacotar:** rode `python tools/pack_rangers.py`. Ele gera o `art/rangers.js` e avisa quais animações estão faltando. Uma cor sem pasta usa os sprites do vermelho com a cor trocada.
-- **Skin:** uma pasta com o nome da skin dentro de `skins/`, na pasta do ranger (ex.: `Jason _ Red Ranger/skins/DOURADO/`). Só precisa ter os quadros que mudam. Na seleção, Pulo (LB no controle) ou um clique na linha abaixo do nome troca a skin. Para pintar todos os quadros em uma imagem só, use `python tools/skin_sheet.py export "Jason _ Red Ranger" "NOME DA SKIN"`, edite o `_folha.png` e aperte F5 no jogo aberto pelo `start.bat` (ou dê dois cliques em `ATUALIZAR_SKINS.bat`, se abrir o `index.html` direto).
+- **Pastas:** `art/Rangers/<Time>/<Nome> _ <Cor> Ranger/`. Cada ranger é identificado por time + nome. Os seis primeiros da Mighty Morphin são quadros soltos (`idle_01.png`, `Effects/...`); os outros usam uma folha só, `_folha.png`.
+- **Templates:** `art/Rangers/templates/<Cor>/` tem a folha de cada cor e a `_guia.png` (nomes e caixas, para pôr atrás da folha). Pasta de ranger vazia recebe a folha da sua cor; enquanto ninguém editar essa folha, ela acompanha o template.
+- **Editar um ranger:** pinte a `_folha.png` dele, sem mudar o tamanho nem a posição dos quadros.
+- **Skin:** crie uma pasta com o nome dela dentro de `skins/`. Ela recebe uma cópia da folha do ranger para pintar.
+- **Atualizar:** pelo `start.bat` é automático ao apertar F5. Abrindo o `index.html` direto, dê dois cliques em `ATUALIZAR_SKINS.bat` antes (ou rode `python tools/pack_rangers.py`). O resultado fica em `art/rangers.js` (lista) e `art/packs/` (sprites, carregados por time).
+- **Cores, títulos e times novos:** `tools/ranger_table.py`.
+- **Na seleção:** direcional escolhe o ranger (passar da borda de cima ou de baixo troca o time), Especial/RB troca o time e Pulo/LB troca a skin. No mouse, clique nas setas.
 - **Formato:** tela de 256x256, personagem com cerca de 62 px, olhando para a direita, pés em x=128 e y=190, fundo transparente.
 - **Tempos, dano e alcance dos golpes:** `js/rangers.js`.
 

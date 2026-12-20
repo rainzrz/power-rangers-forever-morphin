@@ -32,7 +32,7 @@
   };
   G.drawIcon = icon;
   // the dinosaur badge belongs to the red ranger; borrowed-art rangers get the blank one
-  G.badgeOf = (def) => (def.own ? 'badge' : 'badge_blank');
+  G.badgeOf = (def) => (def.mmpr ? 'badge' : 'badge_blank');
   // rangers locked in crystal (continue / game over)
   G.drawFrozen = (ctx, t) => {
     const ps = G.lastSquad || [];
@@ -109,7 +109,7 @@
       logo(ctx, 28, this.t);
       if (painted) { ctx.fillStyle = 'rgba(12,6,24,0.62)'; ctx.fillRect(G.W / 2 - 80, 122, 160, 54); }
       // heroes line-up (the painted title art already shows the squad)
-      const hs = painted ? [] : G.HEROES;
+      const hs = painted ? [] : G.HEROES.slice(0, 6);
       hs.forEach((h, i) => {
         const x = 72 + i * 67, y = 238 + (i % 2) * 8;
         ctx.fillStyle = 'rgba(20,8,30,0.45)'; ctx.beginPath(); ctx.ellipse(x, y, 14, 3.5, 0, 0, Math.PI * 2); ctx.fill();

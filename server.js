@@ -13,11 +13,12 @@ const stamp = (f) => { try { const s = fs.statSync(f); return Math.max(s.mtimeMs
 function newest(dir) {
   let list, t = 0;
   try { list = fs.readdirSync(dir, { withFileTypes: true }); } catch { return 0; }
-  if (list.some((e) => e.name === '_mapa.json')) return stamp(path.join(dir, '_folha.png')); // painted on a sheet
+  const sheet = list.some((e) => e.name === '_folha.png'); // painted on a sheet: no other image of the folder counts
+  try { t = fs.statSync(dir).mtimeMs; } catch { return 0; } // something was added or removed
   for (const e of list) {
     const f = path.join(dir, e.name);
     if (e.isDirectory()) t = Math.max(t, newest(f));
-    else if (/\.png$/i.test(e.name)) t = Math.max(t, stamp(f));
+    else if (sheet ? e.name === '_folha.png' : /\.png$/i.test(e.name)) t = Math.max(t, stamp(f));
   }
   return t;
 }
@@ -28,7 +29,7 @@ function checkArt() { // true while the sprites are being packed
   if (t <= Math.max(done, stamp(PACK))) return false;
   busy = true;
   console.log('Sprites alterados: atualizando...');
-  execFile('python', [path.join('tools', 'skin_sheet.py'), 'update'], { cwd: root }, (err, out, errOut) => {
+  execFile('python', [path.join('tools', 'pack_rangers.py')], { cwd: root }, (err, out, errOut) => {
     busy = false; done = t;
     const warn = out.split(/\r?\n/).filter((l) => l.startsWith('!!')).join('\n');
     notice = err ? 'Nao consegui atualizar os sprites:\n' + (err.code === 'ENOENT' ? 'Python nao encontrado' : errOut.trim().split(/\r?\n/).pop()) : warn && 'Sprites atualizados, com avisos:\n' + warn;

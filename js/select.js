@@ -1,10 +1,11 @@
 'use strict';
-// Character select: one card per player. A player joins, picks a colour (= ranger) on the card's own panel and confirms.
+// Character select: one card per player. A player joins, picks a team, a ranger and a skin on the card and confirms.
 // Everything is drawn by code; the busts come from art/raw/portrait_<colour>.png (until then: a close-up of the sprite).
 (function () {
   const I = () => G.Input;
   const INK = '#15112a', CREAM = '#fce6c0', GOLD = '#f0b840', LINE = '#3c3868', OFF = '#8c7c98', OFF_DARK = '#5c5078';
-  const COLOR_NAME = { RED: 'VERMELHO', BLUE: 'AZUL', YELLOW: 'AMARELO', PINK: 'ROSA', BLACK: 'PRETO', GREEN: 'VERDE' };
+  const TITLE_PT = { RED: 'VERMELHO', BLUE: 'AZUL', YELLOW: 'AMARELO', PINK: 'ROSA', BLACK: 'PRETO', GREEN: 'VERDE', WHITE: 'BRANCO', GOLD: 'DOURADO', SILVER: 'PRATA', ORANGE: 'LARANJA', PURPLE: 'ROXO', GRAPHITE: 'GRAFITE', NAVY: 'MARINHO', CRIMSON: 'CARMESIM', 'GREEN SAMURAI': 'VERDE', 'LUNAR WOLF': 'LUNAR', 'MAGNA DEFENDER': 'MAGNA D.', 'SOLARIS KNIGHT': 'SOLARIS', 'WOLF WARRIOR': 'WOLF W.' };
+  const cut9 = (t) => (t.length > 9 ? t.slice(0, 8) + '.' : t);
   // player number badges
   const PNUM = [['#fff0c0', '#e08820'], ['#e0f0ff', '#4a8ae8'], ['#fff6a0', '#e8a810'], ['#e0ffd8', '#30a850'], ['#ffe0f0', '#f060a0'], ['#f0e8ff', '#9070d0']];
 
@@ -13,14 +14,18 @@
   const cardX = (i) => CX0 + i * (CW + GAP);
   const WIN = { x: 7, y: 39, w: CW - 14, h: 88 }, HEAD_H = 34;          // portrait window, relative to the card
   const PANEL = { x: 1, y: WIN.y + HEAD_H + 1, w: CW - 2, h: 55 };      // colour panel (covers the lower part of the window)
-  const CELL = { w: 21, h: 19, x: PANEL.x + 2, y: PANEL.y + 13, cols: 3 };
+  // ranger icons in the panel: big up to 6, small for the larger teams
+  const cells = (n) => (n <= 6 ? { w: 21, h: 19, x: PANEL.x + 2, y: PANEL.y + 13, cols: 3, rows: 2, icon: 20 } : { w: 16, h: 14, x: PANEL.x + 1, y: PANEL.y + 12, cols: 4, rows: 3, icon: 14 });
   const BACK = { x: 16, y: 15, w: 58, h: 15 };
   const PLATE = { x: (G.W - 222) / 2, y: 25, w: 222, h: 26 };           // title; becomes the start button when everybody is ready
 
-  const SKIN = { y: 26, h: 12 };                                        // skin selector: the line under the name
-  const heroOf = (s) => { const L = G.HEROES[s.cursor].skins; return L[s.skin % L.length]; };
+  const TEAM = { y: 26, h: 12 }, SKIN = { y: WIN.y + HEAD_H - 10, h: 10 }; // pickers: the line under the name / the foot of the portrait
+  const defsOf = (s) => G.RANGERTEAMS[s.team].defs;
+  const heroOf = (s) => { const L = defsOf(s)[s.cursor].skins; return L[s.skin % L.length]; };
   // "ARMORED RED RANGER" -> "ARMORED": the card already says which ranger it is
-  const skinLabel = (def) => { const t = def.skinName.split(' ').filter((w) => w !== def.id && w !== 'RANGER').join(' ') || def.skinName; return t.length > 9 ? t.slice(0, 8) + '.' : t; };
+  const skinLabel = (def) => cut9(def.skinName.split(' ').filter((w) => w !== def.title && w !== 'RANGER').join(' ') || def.skinName);
+  // "BLUE SENTURION" -> "B.SENTURION"
+  const cardName = (n) => { const w = n.split(' '); return n.length > 10 && w.length > 1 ? w[0][0] + '.' + w.slice(1).join(' ') : n; };
 
   const px = (ctx, c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
   // rectangle with a stair-stepped cut corner at the top right
@@ -40,13 +45,13 @@
   // taller letters for names that would not fit at double size
   function name(ctx, str, x, y, maxW, c) {
     if (G.textW(str, 2) <= maxW) { G.text(ctx, str, x, y, { c, s: 2, a: 'c' }); return; }
-    const t = G.textCanvas(str, { c });
-    ctx.drawImage(t, Math.round(x - t.width / 2), y, t.width, 14);
+    const t = G.textCanvas(str, { c }), w = Math.min(t.width, maxW);
+    ctx.drawImage(t, Math.round(x - w / 2), y, w, 14);
   }
 
   // Bust for the window: painted portrait, or a 2x close-up of the idle sprite. `h` = visible height, from the top of the head.
   function bust(ctx, def, x, y, w, h) {
-    const art = def === G.HEROES.find((q) => q.id === def.id) && G.Art.cv['portrait_' + def.id.toLowerCase()]; // skins: always the sprite
+    const art = def.drawn && def === def.skins[0] && G.Art.cv['portrait_' + def.id.toLowerCase()]; // skins: always the sprite
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
     if (art) {
       const small = h < WIN.h, k = Math.max(w / art.width, WIN.h / art.height) * (small ? 0.6 : 1); // small: just the head
@@ -75,30 +80,31 @@
   G.scenes.select = {
     enter() {
       this.t = 0;
-      this.slots = []; // {dev, cursor: hero index, skin, locked, lockT, slot}
+      this.slots = []; // {dev, team, cursor: ranger index in the team, skin, locked, lockT, slot, want: team being loaded}
       G.Audio.play('select', { fade: 0.6 });
       G.Audio.preload('stage1');
     },
-    lockedBy(i) { return this.slots.find((s) => s.locked && s.cursor === i); },
-    freeIndex(from, dir) {
-      for (let k = 0; k < N; k++) {
-        const i = (from + dir * k + N * N) % N;
-        if (!this.lockedBy(i)) return i;
+    lockedBy(team, i) { return this.slots.find((s) => s.locked && s.team === team && s.cursor === i); },
+    freeIndex(team, from, dir) {
+      const n = G.RANGERTEAMS[team].defs.length;
+      for (let k = 0; k < n; k++) {
+        const i = (((from + dir * k) % n) + n) % n;
+        if (!this.lockedBy(team, i)) return i;
       }
-      return from;
+      return -1; // the whole team is taken
     },
     join(dev) {
       if (this.slots.length >= N) return null;
-      const s = { dev, cursor: this.freeIndex(this.slots.length, 1), skin: 0, locked: false, lockT: 0, slot: this.slots.length };
+      const s = { dev, team: 0, cursor: this.freeIndex(0, this.slots.length, 1), skin: 0, locked: false, lockT: 0, slot: this.slots.length, want: -1 };
       this.slots.push(s);
       G.Audio.sfx('coin');
       return s;
     },
     lock(s) {
-      if (this.lockedBy(s.cursor)) { G.Audio.sfx('back'); return; }
+      if (s.want >= 0 || this.lockedBy(s.team, s.cursor)) { G.Audio.sfx('back'); return; }
       s.locked = true; s.lockT = 0; G.Audio.sfx('morph');
       // push the other players' cursors off this ranger
-      for (const o of this.slots) if (o !== s && !o.locked && o.cursor === s.cursor) { o.cursor = this.freeIndex(o.cursor, 1); o.skin = 0; }
+      for (const o of this.slots) if (o !== s && !o.locked && o.team === s.team && o.cursor === s.cursor) { const i = this.freeIndex(o.team, o.cursor, 1); if (i >= 0) o.cursor = i; o.skin = 0; }
     },
     // one step back: confirmed -> choosing -> out
     back(s) {
@@ -114,10 +120,25 @@
       G.Audio.sfx('go');
       G.transition(() => G.setScene('game', sel));
     },
-    move(s, i) { if (i !== s.cursor && !this.lockedBy(i)) { s.cursor = i; s.skin = 0; G.Audio.sfx('select'); } },
+    move(s, i) { if (i >= 0 && i !== s.cursor && !this.lockedBy(s.team, i)) { s.cursor = i; s.skin = 0; G.Audio.sfx('select'); } },
     nextSkin(s, dir) {
-      const n = G.HEROES[s.cursor].skins.length;
+      const n = defsOf(s)[s.cursor].skins.length;
       if (n > 1) { s.skin = (s.skin + dir + n) % n; G.Audio.sfx('select'); }
+    },
+    // the sprites of a team are loaded the first time somebody looks at it; until then the card keeps the old one
+    nextTeam(s, dir) {
+      const n = G.RANGERTEAMS.length, t = s.want = ((s.want >= 0 ? s.want : s.team) + dir + n) % n;
+      G.Audio.sfx('select');
+      const show = () => { if (s.want !== t) return; s.want = -1; s.team = t; s.skin = 0; s.cursor = Math.max(0, this.freeIndex(t, 0, 1)); };
+      if (G.RANGERTEAMS[t].defs) show();
+      else G.Rangers.loadTeam(t).then(show, (e) => { console.error(e); if (s.want === t) s.want = -1; G.Audio.sfx('back'); });
+    },
+    // up/down inside the panel; past its edge = previous/next team
+    step(s, dir) {
+      const n = defsOf(s).length, i = s.cursor + dir * cells(n).cols, last = Math.floor((n - 1) / cells(n).cols);
+      if (s.want >= 0 || i < 0 || Math.floor(i / cells(n).cols) > last) return this.nextTeam(s, dir);
+      const j = this.freeIndex(s.team, Math.min(i, n - 1), dir);
+      if (j >= 0 && (j - s.cursor) * dir > 0) this.move(s, j); else this.nextTeam(s, dir);
     },
     // the mouse belongs to the KEYBOARD 1 player; right click = one step back
     updateMouse() {
@@ -129,12 +150,14 @@
       if (!s) { if (i >= this.slots.length && m.click) this.join(dev); return; }
       if (i !== s.slot) return;
       if (s.locked) { if (m.click) this.back(s); return; }
-      const x = cardX(i), col = Math.floor((m.x - x - CELL.x) / CELL.w), row = Math.floor((m.y - CY - CELL.y) / CELL.h);
-      if (m.over(x, CY + SKIN.y, CW, SKIN.h) && G.HEROES[s.cursor].skins.length > 1) { if (m.click) this.nextSkin(s, m.x < x + CW / 2 ? -1 : 1); return; }
-      if (col >= 0 && col < CELL.cols && row >= 0 && row < 2) {
-        const h = row * CELL.cols + col;
+      const x = cardX(i), side = m.x < x + CW / 2 ? -1 : 1, L = defsOf(s), C = cells(L.length);
+      const col = Math.floor((m.x - x - C.x) / C.w), row = Math.floor((m.y - CY - C.y) / C.h);
+      if (m.over(x, CY + TEAM.y, CW, TEAM.h)) { if (m.click) this.nextTeam(s, side); return; }
+      if (m.over(x, CY + SKIN.y, CW, SKIN.h) && L[s.cursor].skins.length > 1) { if (m.click) this.nextSkin(s, side); return; }
+      const h = row * C.cols + col;
+      if (col >= 0 && col < C.cols && row >= 0 && h < L.length) {
         if (m.moved || m.click) this.move(s, h);
-        if (m.click) { if (this.lockedBy(h)) G.Audio.sfx('back'); else this.lock(s); }
+        if (m.click) { if (this.lockedBy(s.team, h)) G.Audio.sfx('back'); else this.lock(s); }
       } else if (m.click && m.y < CY + PANEL.y) this.lock(s); // the portrait confirms the shown ranger
     },
     update() {
@@ -152,10 +175,12 @@
         if (s.locked) s.lockT++;
         if (d.p.cancel) { this.back(s); continue; }
         if (s.locked) { if (d.p.confirm && this.ready()) return this.start(); continue; }
-        if (d.p.left) this.move(s, this.freeIndex(s.cursor - 1, -1));
-        if (d.p.right) this.move(s, this.freeIndex(s.cursor + 1, 1));
-        if (d.p.up || d.p.down) this.move(s, this.freeIndex(s.cursor + CELL.cols, 1));
-        if (d.p.run || d.p.morph || (d.type !== 'gp' && d.p.jump)) this.nextSkin(s, 1);
+        if (d.p.left) this.move(s, this.freeIndex(s.team, s.cursor - 1, -1));
+        if (d.p.right) this.move(s, this.freeIndex(s.team, s.cursor + 1, 1));
+        if (d.p.up) this.step(s, -1);
+        if (d.p.down) this.step(s, 1);
+        if (d.p.run || (d.type !== 'gp' && d.p.special)) this.nextTeam(s, 1);
+        if (d.p.morph || (d.type !== 'gp' && d.p.jump)) this.nextSkin(s, 1);
         if (d.p.confirm) this.lock(s);
       }
     },
@@ -185,7 +210,7 @@
       G.text(ctx, go ? 'INICIAR JOGO' : 'ESCOLHA SEU HEROI', G.W / 2, ty + 6, { grad: go ? ['#fff8d0', '#ff9020'] : ['#fff8e0', '#f4cf90'], s: 2, a: 'c', sh: '#6a4818' });
       const on = I().mouse.over(BACK.x, BACK.y, BACK.w, BACK.h);
       G.text(ctx, '< VOLTAR', BACK.x + 5, BACK.y + 4, { c: on ? GOLD : CREAM });
-      G.text(ctx, G.HEROES.length + ' RANGERS', G.W - 21, BACK.y + 4, { c: CREAM, a: 'r' });
+      G.text(ctx, G.RANGERTEAMS.reduce((n, t) => n + t.rangers.length, 0) + ' RANGERS', G.W - 21, BACK.y + 4, { c: CREAM, a: 'r' });
     },
     drawNumber(ctx, i, x, off) {
       const w = 31, bx = Math.round(x + CW / 2 - w / 2), by = CY - 9, s = i + 1 + 'P';
@@ -217,13 +242,15 @@
       // folded corner and edge notches
       for (let k = 0; k < 7; k++) px(ctx, edge, x + CW - 13, y + 6 + k, k + 1, 1);
       for (let k = 0; k < 3; k++) { px(ctx, edge, x + 10 + k, y + 2, 5 - 2 * k, k + 1); px(ctx, edge, x + CW - 5 + k, y + 62 + k, 3 - k, 7 - 2 * k); px(ctx, edge, x + 2, y + 128 + k, 3 - k, 7 - 2 * k); }
-      name(ctx, h.name, mid, y + 14, CW - 8, INK);
-      const many = h.skins.length > 1, choose = many && !s.locked;
-      if (choose) {
-        px(ctx, I().mouse.over(x, y + SKIN.y, CW, SKIN.h) && s.dev === I().byId.kb1 ? '#4a3468' : INK, x + 4, y + 28, CW - 8, 9);
-        arrow(ctx, GOLD, x + 6, y + 29, -1); arrow(ctx, GOLD, x + CW - 10, y + 29, 1);
-      }
-      G.text(ctx, many && (choose || s.skin) ? skinLabel(h) : 'MMPR', mid, y + 29, { c: choose ? CREAM : INK, a: 'c' });
+      name(ctx, cardName(h.name), mid, y + 14, CW - 8, INK);
+      const mine = s.dev === I().byId.kb1, T = G.RANGERTEAMS[s.want >= 0 ? s.want : s.team];
+      // a line with arrows at both sides
+      const picker = (label, py) => {
+        px(ctx, mine && I().mouse.over(x, py - 2, CW, 11) ? '#4a3468' : INK, x + 4, py - 1, CW - 8, 9);
+        arrow(ctx, GOLD, x + 6, py, -1); arrow(ctx, GOLD, x + CW - 10, py, 1);
+        G.text(ctx, label, mid, py, { c: CREAM, a: 'c' });
+      };
+      if (s.locked) G.text(ctx, s.skin ? skinLabel(h) : T.short, mid, y + 29, { c: INK, a: 'c' }); else picker(T.short, y + 29);
       // portrait window
       px(ctx, INK, wx - 2, wy - 2, WIN.w + 4, WIN.h + 4); px(ctx, CREAM, wx, wy, WIN.w, WIN.h);
       const A = h.anims.morph, morph = s.locked && h.teen && s.lockT < G.animLen(h, 'morph');
@@ -234,7 +261,11 @@
         G.drawFigure(ctx, h, G.animPose(h, 'morph', s.lockT), mid, wy + WIN.h - 10, 1);
         ctx.restore();
       } else bust(ctx, h, wx, wy, WIN.w, s.locked ? WIN.h : HEAD_H);
-      if (!s.locked) this.drawColors(ctx, s, x, y);
+      if (!s.locked) {
+        if (s.want >= 0) { ctx.fillStyle = 'rgba(21,17,42,0.75)'; ctx.fillRect(wx, wy, WIN.w, HEAD_H); G.text(ctx, '...', mid, wy + 14, { c: CREAM, a: 'c' }); }
+        else if (h.skins.length > 1) picker(skinLabel(h), y + SKIN.y + 2);
+        this.drawColors(ctx, s, x, y);
+      }
       else if (!morph) { px(ctx, h.color, wx, wy + WIN.h - 12, WIN.w, 12); px(ctx, INK, wx, wy + WIN.h - 13, WIN.w, 1); G.text(ctx, 'PRONTO!', mid, wy + WIN.h - 9, { c: '#ffffff', a: 'c', ol: INK }); }
       // stats
       [['POW', 'POWER'], ['SPD', 'SPEED'], ['RNG', 'RANGE']].forEach(([l, k], r) => {
@@ -256,25 +287,25 @@
       const p = { x: x + PANEL.x, y: y + PANEL.y }, mx = x + CW / 2;
       px(ctx, INK, p.x, p.y, PANEL.w, PANEL.h); frame(ctx, GOLD, p.x, p.y, PANEL.w, PANEL.h);
       for (const [cx, cy] of [[p.x, p.y], [p.x + PANEL.w - 3, p.y], [p.x, p.y + PANEL.h - 3], [p.x + PANEL.w - 3, p.y + PANEL.h - 3]]) px(ctx, GOLD, cx, cy, 3, 3);
-      const label = COLOR_NAME[G.HEROES[s.cursor].id], lw = G.textW(label);
+      const L = defsOf(s), C = cells(L.length), t = L[s.cursor].title, label = cut9(TITLE_PT[t] || t), lw = G.textW(label);
       G.text(ctx, label, mx, p.y + 4, { c: CREAM, a: 'c' });
       arrow(ctx, GOLD, Math.round(mx - lw / 2) - 6, p.y + 4, -1); arrow(ctx, GOLD, Math.round(mx + lw / 2) + 2, p.y + 4, 1);
-      G.HEROES.forEach((h, k) => {
-        const cx = x + CELL.x + (k % CELL.cols) * CELL.w, cy = y + CELL.y + Math.floor(k / CELL.cols) * CELL.h;
-        const taken = this.lockedBy(k), on = k === s.cursor;
-        px(ctx, on ? G.shade(h.color, 0.6) : '#241e40', cx + 1, cy + 1, CELL.w - 2, CELL.h - 2);
-        ctx.save(); ctx.beginPath(); ctx.rect(cx + 1, cy + 1, CELL.w - 2, CELL.h - 2); ctx.clip();
+      L.forEach((h, k) => {
+        const cx = x + C.x + (k % C.cols) * C.w, cy = y + C.y + Math.floor(k / C.cols) * C.h;
+        const taken = this.lockedBy(s.team, k), on = k === s.cursor;
+        px(ctx, on ? G.shade(h.color, 0.6) : '#241e40', cx + 1, cy + 1, C.w - 2, C.h - 2);
+        ctx.save(); ctx.beginPath(); ctx.rect(cx + 1, cy + 1, C.w - 2, C.h - 2); ctx.clip();
         if (taken) ctx.globalAlpha = 0.25;
-        G.drawArt(ctx, h.portrait, cx + 1, cy + 1, 20, 20);
+        G.drawArt(ctx, h.portrait, cx + 1, cy + 1, C.icon, C.icon);
         ctx.restore();
-        if (taken) G.text(ctx, taken.slot + 1 + 'P', cx + CELL.w / 2, cy + 6, { c: CREAM, a: 'c', ol: INK });
-        if (on && (this.t >> 3) % 4) frame(ctx, '#ffe070', cx, cy, CELL.w, CELL.h);
+        if (taken) G.text(ctx, taken.slot + 1 + 'P', cx + C.w / 2, cy + (C.h >> 1) - 3, { c: CREAM, a: 'c', ol: INK });
+        if (on && (this.t >> 3) % 4) frame(ctx, '#ffe070', cx, cy, C.w, C.h);
       });
     },
     draw(ctx) {
       this.drawBack(ctx);
       for (let i = 0; i < N; i++) this.drawCard(ctx, i);
-      G.text(ctx, this.ready() ? 'SOCO / START OU CLIQUE EM INICIAR: COMECAR    ESC / B: MUDAR' : 'DIRECIONAL: COR   PULO / LB: SKIN   SOCO: CONFIRMAR   ESC / B: VOLTAR', G.W / 2, 252, { c: '#8a80b8', a: 'c' });
+      G.text(ctx, this.ready() ? 'SOCO / START OU CLIQUE EM INICIAR: COMECAR    ESC / B: MUDAR' : 'DIRECIONAL: RANGER   ESPECIAL/RB: TIME   PULO/LB: SKIN   SOCO: OK', G.W / 2, 252, { c: '#8a80b8', a: 'c' });
     },
   };
 })();

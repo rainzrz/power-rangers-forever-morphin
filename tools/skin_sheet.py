@@ -1,47 +1,44 @@
-"""One editable sheet with every frame of a ranger, to paint a skin in Photoshop.
+"""Sheets: every frame of a ranger in one image, to paint in an image editor. Used by pack_rangers.py.
 
-    python tools/skin_sheet.py export "Jason _ Red Ranger" "Armored Red Ranger"
-    python tools/skin_sheet.py import "Jason _ Red Ranger" "Armored Red Ranger"
-    python tools/skin_sheet.py update        (import every sheet + pack_rangers.py; same as ATUALIZAR_SKINS.bat)
-
-export writes into skins/<skin>/: _folha.png (the frames, transparent), _guia.png (same size: boxes and names, to put
-behind the sheet) and _mapa.json (where each frame sits). import cuts the edited _folha.png back into frames, saving only
-the ones that changed. Then run tools/pack_rangers.py. Rollercoaster/ and Thunderbike/ are left out.
+A sheet is _folha.png (the frames, transparent), _guia.png (same size: boxes and names, to put behind the sheet) and
+_mapa.json (where each frame sits). Rollercoaster/ and Thunderbike/ are left out.
 """
-import json, os, re, shutil, sys
+import json, os, re
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TEAM = os.path.join(ROOT, 'art', 'Rangers', 'Mighty Morphin')
 SKIP = ('rollercoaster', 'thunderbike', 'skins')
 WIDTH, MARGIN, GAP, LABEL = 3000, 14, 4, 16
 
 
-def frames(base):
-    """relative path -> image"""
+class SheetError(Exception):
+    pass
+
+
+def frames(base, skip=SKIP):
+    """relative path -> image, for every frame under a folder"""
     out = {}
     for d, subs, files in os.walk(base):
-        subs[:] = sorted(s for s in subs if s.lower() not in SKIP)
+        subs[:] = sorted(s for s in subs if s.lower() not in skip)
         for f in sorted(files):
-            if f.lower().endswith('.png'):
+            if f.lower().endswith('.png') and not f.startswith('_'):
                 p = os.path.join(d, f)
                 out[os.path.relpath(p, base).replace(os.sep, '/')] = Image.open(p).convert('RGBA')
     return out
 
 
-def export(base, out):
-    if os.path.exists(os.path.join(out, '_folha.png')):
-        sys.exit('_folha.png already exists in %s: move or rename it first (it may hold edits)' % out)
-    imgs, groups = frames(base), {}
+def export(imgs, out):
+    """lay the frames out and write the three files"""
+    groups = {}
     for p, im in imgs.items():
         folder, f = os.path.split(p)
         groups.setdefault((folder, re.sub(r'_\d+(-\d+)?$', '', f[:-4]), im.size), []).append(p)
     cells, labels, heads = {}, [], []
     x = y = rowh = 0
     section = None
-    for (folder, anim, size), paths in sorted(groups.items(), key=lambda g: (g[0][0].lower().endswith('effects'), 'teen' in g[0][1], g[0])):
-        sec = 'EFEITOS' if folder.lower().endswith('effects') else 'SEM UNIFORME / TRANSFORMACAO' if 'teen' in anim else 'PERSONAGEM'
+    fx = lambda folder: folder.lower().endswith(('effects', 'boss'))
+    for (folder, anim, size), paths in sorted(groups.items(), key=lambda g: (fx(g[0][0]), 'teen' in g[0][1], g[0])):
+        sec = 'EFEITOS' if fx(folder) else 'SEM UNIFORME / TRANSFORMACAO' if 'teen' in anim else 'PERSONAGEM'
         if sec != section:
             y += rowh + (20 if section else 0)
             heads.append((y, sec)); section = sec
@@ -78,57 +75,37 @@ def export(base, out):
     guide.save(os.path.join(out, '_guia.png'), optimize=True)
     with open(os.path.join(out, '_mapa.json'), 'w', encoding='utf-8') as f:
         json.dump({'size': [W, H], 'cells': cells}, f, indent=0)
-    print('%d frames, %dx%d -> %s' % (len(cells), W, H, out))
 
 
-def import_(base, out):
-    with open(os.path.join(out, '_mapa.json'), encoding='utf-8') as f:
+def cut(sheet_file, map_file, base, label):
+    """frames of a sheet that differ from `base` (relative path -> image)"""
+    with open(map_file, encoding='utf-8') as f:
         m = json.load(f)
-    sheet = Image.open(os.path.join(out, '_folha.png')).convert('RGBA')
+    try:
+        sheet = Image.open(sheet_file).convert('RGBA')
+    except Exception as e:
+        raise SheetError('nao consegui abrir a _folha.png (%s)' % e)
     if list(sheet.size) != m['size']:
-        sys.exit('a _folha.png esta com %dx%d, mas precisa ter %dx%d (nao corte nem redimensione)' % (*sheet.size, *m['size']))
-    imgs, outside, changed, soft = frames(base), np.array(sheet)[..., 3] > 0, {}, 0
+        raise SheetError('a _folha.png esta com %dx%d, mas precisa ter %dx%d (nao corte nem redimensione)' % (*sheet.size, *m['size']))
+    outside, changed, soft = np.array(sheet)[..., 3] > 0, {}, 0
     if outside.mean() > 0.9:
-        sys.exit('a _folha.png esta sem transparencia: esconda a guia/fundo antes de exportar')
+        raise SheetError('a _folha.png esta sem transparencia: esconda a guia/fundo antes de exportar')
+    semi = lambda a: ((a[..., 3] > 0) & (a[..., 3] < 255)).sum()
     for p, c in m['cells'].items():
         x0, y0, x1, y1 = c['box']
-        cut = sheet.crop((c['x'], c['y'], c['x'] + x1 - x0, c['y'] + y1 - y0))
-        outside[c['y']:c['y'] + cut.height, c['x']:c['x'] + cut.width] = False
+        part = sheet.crop((c['x'], c['y'], c['x'] + x1 - x0, c['y'] + y1 - y0))
+        outside[c['y']:c['y'] + part.height, c['x']:c['x'] + part.width] = False
         new = Image.new('RGBA', tuple(c['size']))
-        new.paste(cut, (x0, y0))
-        a, b = np.array(new), np.array(imgs[p])
+        new.paste(part, (x0, y0))
+        a = np.array(new)
+        b = np.array(base[p]) if p in base else np.zeros_like(a)
         a[a[..., 3] == 0] = 0; b[b[..., 3] == 0] = 0  # the colour under transparent pixels does not matter
         if not np.array_equal(a, b):
             changed[p] = Image.fromarray(a)
-            soft += int(((a[..., 3] > 0) & (a[..., 3] < 255)).sum() > ((b[..., 3] > 0) & (b[..., 3] < 255)).sum())
+            soft += int(semi(a) > semi(b))
     if outside.any():
         ys, xs = np.nonzero(outside)
-        print('!! %d pixels pintados fora das caixas foram ignorados (o primeiro em x=%d, y=%d)' % (len(xs), xs[0], ys[0]))
+        print('!! %s: %d pixels pintados fora das caixas foram ignorados (o primeiro em x=%d, y=%d)' % (label, len(xs), xs[0], ys[0]))
     if soft:
-        print('!! %d quadros com pixels meio transparentes (pincel suave?)' % soft)
-    shutil.rmtree(os.path.join(out, 'frames'), ignore_errors=True)  # from an earlier import
-    for p, im in changed.items():
-        q = os.path.join(out, 'frames', p)
-        os.makedirs(os.path.dirname(q), exist_ok=True)
-        im.save(q, optimize=True)
-    print('%d of %d frames changed' % (len(changed), len(m['cells'])))
-
-
-def update():
-    for ranger in sorted(os.listdir(TEAM)):
-        skins = os.path.join(TEAM, ranger, 'skins')
-        for s in sorted(os.listdir(skins)) if os.path.isdir(skins) else []:
-            if os.path.exists(os.path.join(skins, s, '_mapa.json')) and os.path.exists(os.path.join(skins, s, '_folha.png')):
-                print('%s / %s' % (ranger, s))
-                import_(os.path.join(TEAM, ranger), os.path.join(skins, s))
-    import pack_rangers
-    pack_rangers.main()
-
-
-if __name__ == '__main__':
-    if sys.argv[1:] == ['update']:
-        sys.exit(update())
-    if len(sys.argv) != 4 or sys.argv[1] not in ('export', 'import'):
-        sys.exit(__doc__)
-    b = os.path.join(TEAM, sys.argv[2])
-    (export if sys.argv[1] == 'export' else import_)(b, os.path.join(b, 'skins', sys.argv[3]))
+        print('!! %s: %d quadros com pixels meio transparentes (pincel suave?)' % (label, soft))
+    return changed

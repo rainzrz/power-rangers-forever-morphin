@@ -1,0 +1,90 @@
+{
+"body-black": {
+"empty": false,
+"key": "774f6205db490d7edfd984f8affe928cb7307023"
+},
+"body-blue": {
+"empty": false,
+"key": "d6beac60174e1f9ca4c175ff14f93c765eca3e4a"
+},
+"body-green": {
+"empty": false,
+"key": "aab938f8821abf34f9beafa21412c83cb22ded80"
+},
+"body-pink": {
+"empty": false,
+"key": "db772a5eb52e7045ace274b5223185795d4ac0e9"
+},
+"body-red": {
+"empty": false,
+"key": "001f9680c72e5bb0be7e655ddebcb6aa3e49202c"
+},
+"body-yellow": {
+"empty": false,
+"key": "5b14f8392b559b9860c298c796ca7ab8f2ec9be0"
+},
+"mighty-morphin-jason-red-ranger--armored-red-ranger": {
+"empty": false,
+"key": "1e4cf7d3e35227f2f50a96365f1ed6f3a852388d"
+},
+"template-aqua": {
+"empty": false,
+"key": "b3f79cecd6a875bf76fd772c4eb1c97f261b7696"
+},
+"template-black": {
+"empty": true,
+"key": "94d816681678c94beb9ec671c6c0a108e7f448b9"
+},
+"template-blue": {
+"empty": true,
+"key": "507acdeb66df157d108184cb750d8c5efc1521a9"
+},
+"template-crimson": {
+"empty": false,
+"key": "f7df28bf54e641377271b5cd836c7d3913d53ba7"
+},
+"template-gold": {
+"empty": false,
+"key": "a26a860579a7bd4f42f61ba57a2475cab33408a9"
+},
+"template-graphite": {
+"empty": false,
+"key": "2e7646873b6add769930ac82bf37751431a72ffa"
+},
+"template-green": {
+"empty": true,
+"key": "a16382d60a5b713196f0cf02d95c875ecbf5e078"
+},
+"template-navy": {
+"empty": false,
+"key": "53fb6a6f82630f8e00b95a8c44cdff5c4f91cb75"
+},
+"template-orange": {
+"empty": false,
+"key": "3c47c160406ccbdfb214267a3a2c6142705a746d"
+},
+"template-pink": {
+"empty": true,
+"key": "cdc404e4f2330b487bcb117b6322ff9e1de0266b"
+},
+"template-purple": {
+"empty": false,
+"key": "a5fa4f763cd2fef8387f01410dfe7ed11e5554e6"
+},
+"template-red": {
+"empty": true,
+"key": "6b3a30e27659d27e44596b6afdec6e0e680a61a1"
+},
+"template-silver": {
+"empty": false,
+"key": "6a7a9f3efe58a4b0b31b78977408f0a5b2bb0d48"
+},
+"template-white": {
+"empty": false,
+"key": "c47e7a1b27b6b9064c2c367678527b53a75511ce"
+},
+"template-yellow": {
+"empty": true,
+"key": "c7daa9f5bad3461a340ae91a627b66578e037ced"
+}
+}

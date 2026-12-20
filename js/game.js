@@ -186,8 +186,8 @@
         for (const d of I.devices) {
           if (this.players.some((p) => p.dev === d)) continue;
           if (d.p.start || (d.type === 'gp' && d.p.confirm)) {
-            const used = new Set(this.players.map((p) => p.def.id));
-            const hero = G.HEROES.find((h) => !used.has(h.id)) || G.HEROES[0];
+            const used = new Set(this.players.map((p) => p.def.key));
+            const hero = G.HEROES.find((h) => !used.has(h.key)) || G.HEROES[0];
             let slot = 0; while (this.players.some((p) => p.slot === slot)) slot++;
             this.addPlayer(slot, d, hero);
             G.Audio.sfx('coin');

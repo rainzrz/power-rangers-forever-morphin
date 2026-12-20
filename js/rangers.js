@@ -1,6 +1,7 @@
 'use strict';
-// Playable rangers: sprites come from art/rangers.js (built by tools/pack_rangers.py from art/Rangers/Mighty Morphin/<Name> _ <Color> Ranger/
-// folders). A colour without its own folder borrows the red template, palette-swapped, until its art arrives.
+// Playable rangers. art/rangers.js lists every team and ranger; the sprites are in art/packs/ and are loaded per team, on
+// demand (all built by tools/pack_rangers.py). A ranger is identified by def.key (team + name); def.body (one of the six
+// drawn rangers) gives its moves and def.color its look.
 (function () {
   const RS = {};
   G.Rangers = RS;
@@ -215,7 +216,7 @@
     const sc = p.scene, D = p.def, f = p.facing, n = p.atk.nEv = (p.atk.nEv || 0) + 1;
     const fx = (name, x, y, z, o) => RS.fx(sc, D, name, x, y, z, f, o);
     const fan = (g) => { for (const k of [-84, 84, 0]) g(p.x + k, p.y - (k ? 5 : 0), k === 0); };
-    switch (D.id + ':' + ev) {
+    switch (D.body + ':' + ev) {
       case 'BLUE:strike': {
         const [x, y] = spot(p, n);
         fx('bolt', x, y, 0, { light: 3, front: 2 }); G.Audio.sfx('zap'); sc.shake(4);
@@ -256,55 +257,34 @@
     }
   };
 
-  // ---------- roster ----------
-  // ramp: replaces the 5 reds of the template (outline, dark, base, light, pale); fx: same for flames and beams
-  const ROSTER = [
-    { id: 'red', color: '#e12222', glow: '#ff8030', speed: 1, power: 1, stats: { POWER: 4, SPEED: 3, RANGE: 4 } },
-    { id: 'blue', label: 'AZUL', color: '#2a62f0', glow: '#60b0ff', ramp: ['#0a1450', '#1a34a4', '#2a62f0', '#7aa8ff', '#cfe0ff'], speed: 1.05, power: 0.95, stats: { POWER: 3, SPEED: 4, RANGE: 4 } },
-    { id: 'yellow', label: 'AMARELO', color: '#e8b010', glow: '#ffe060', ramp: ['#5a3000', '#b07408', '#f6c418', '#ffe27a', '#fff4c8'], speed: 1.15, power: 0.9, stats: { POWER: 3, SPEED: 5, RANGE: 4 } },
-    { id: 'pink', label: 'ROSA', color: '#f060a8', glow: '#ff90d0', ramp: ['#5a0a48', '#bc3080', '#f868b0', '#ffa8d4', '#ffe0f0'], speed: 1.12, power: 0.92, stats: { POWER: 3, SPEED: 4, RANGE: 4 } },
-    { id: 'black', label: 'PRETO', color: '#62627c', glow: '#b8a0ff', ramp: ['#08080e', '#20202c', '#40404f', '#74748a', '#c0c0cc'], fx: ['#1a1030', '#40306a', '#7a60c0', '#b8a0ff', '#ece4ff'], speed: 0.92, power: 1.15, stats: { POWER: 5, SPEED: 2, RANGE: 4 } },
-    { id: 'green', label: 'VERDE', color: '#20b450', glow: '#80ff90', ramp: ['#04301c', '#0a7440', '#20b450', '#78e090', '#d0f8d8'], speed: 1, power: 1.05, stats: { POWER: 4, SPEED: 3, RANGE: 4 } },
-  ];
-
-  // ---------- palette swap ----------
-  const STOPS = [27, 51, 91, 148, 214]; // luminance of the template's reds
-  function recolor(c, ramp, fire) {
-    const x = c.getContext('2d'), im = x.getImageData(0, 0, c.width, c.height), px = new Uint32Array(im.data.buffer), d = im.data;
-    const R = ramp.map(G.hexToRgb), memo = new Map();
-    for (let i = 0; i < px.length; i++) {
-      const k = px[i];
-      if (!(k >>> 24)) continue;
-      let v = memo.get(k);
-      if (v === undefined) {
-        const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], mx = Math.max(r, g, b), df = mx - Math.min(r, g, b);
-        const hue = df ? (g - b) / df : 0; // 0 = red, 1 = yellow, -1 = magenta
-        v = k;
-        if (r === mx && df / mx > (Math.abs(hue) < 0.05 ? 0.12 : 0.35) && hue > -0.8 && hue < (fire ? 1.01 : 0.25)) {
-          const l = 0.3 * r + 0.59 * g + 0.11 * b;
-          let s = 0; while (s < 3 && l > STOPS[s + 1]) s++;
-          const t = G.clamp((l - STOPS[s]) / (STOPS[s + 1] - STOPS[s]), 0, 1), A = R[s], B = R[s + 1];
-          v = ((k & 0xff000000) | (Math.round(G.lerp(A[2], B[2], t)) << 16) | (Math.round(G.lerp(A[1], B[1], t)) << 8) | Math.round(G.lerp(A[0], B[0], t))) >>> 0;
-        }
-        memo.set(k, v);
-      }
-      px[i] = v;
-    }
-    x.putImageData(im, 0, 0);
-  }
+  // ---------- colours ----------
+  const st = (POWER, SPEED, RANGE) => ({ POWER, SPEED, RANGE });
+  const COLORS = {
+    red: { color: '#e12222', glow: '#ff8030', speed: 1, power: 1, stats: st(4, 3, 4) },
+    blue: { color: '#2a62f0', glow: '#60b0ff', speed: 1.05, power: 0.95, stats: st(3, 4, 4) },
+    yellow: { color: '#e8b010', glow: '#ffe060', speed: 1.15, power: 0.9, stats: st(3, 5, 4) },
+    pink: { color: '#f060a8', glow: '#ff90d0', speed: 1.12, power: 0.92, stats: st(3, 4, 4) },
+    black: { color: '#62627c', glow: '#b8a0ff', speed: 0.92, power: 1.15, stats: st(5, 2, 4) },
+    green: { color: '#20b450', glow: '#80ff90', speed: 1, power: 1.05, stats: st(4, 3, 4) },
+    white: { color: '#a8b2d0', glow: '#e0e8ff', speed: 1.05, power: 1.05, stats: st(4, 4, 4) },
+    silver: { color: '#7c8ca4', glow: '#c8e0ff', speed: 1, power: 1.05, stats: st(4, 3, 4) },
+    gold: { color: '#d09010', glow: '#ffd860', speed: 1, power: 1.1, stats: st(5, 3, 4) },
+    orange: { color: '#f07818', glow: '#ffb050', speed: 1, power: 1, stats: st(4, 3, 4) },
+    purple: { color: '#8040d0', glow: '#c090ff', speed: 1.05, power: 1, stats: st(4, 4, 4) },
+    graphite: { color: '#5c646e', glow: '#c0d0e0', speed: 0.95, power: 1.1, stats: st(5, 2, 4) },
+    aqua: { color: '#10a8ac', glow: '#70fff0', speed: 1.1, power: 0.95, stats: st(3, 4, 4) },
+    navy: { color: '#2c449c', glow: '#80a0ff', speed: 1, power: 1.05, stats: st(4, 3, 4) },
+    crimson: { color: '#981028', glow: '#ff6070', speed: 1, power: 1.05, stats: st(4, 3, 4) },
+  };
 
   // ---------- frames: cut from the atlas the first time they are used ----------
   class Frame {
-    constructor(sheet, m, name, ro) { this.s = sheet; this.m = m; this.n = name; this.ro = ro; this.w = m[2]; this.h = m[3]; this.ox = m[4]; this.oy = m[5]; }
+    constructor(sheet, m) { this.s = sheet; this.m = m; this.w = m[2]; this.h = m[3]; this.ox = m[4]; this.oy = m[5]; }
     get c() {
       if (!this._c) {
         const [sx, sy, w, h] = this.m, c = this._c = G.makeCanvas(w, h);
         c.getContext('2d', { willReadFrequently: true }).drawImage(this.s, sx, sy, w, h, 0, 0, w, h);
         c._px = true;
-        if (this.ro.ramp) {
-          const fire = /^(desperation_0[4-8]|super_(base|flame|spiral)|combofx|divekick|warp|rc_)/.test(this.n);
-          recolor(c, fire && this.ro.fx ? this.ro.fx : this.ro.ramp, fire);
-        }
       }
       return this._c;
     }
@@ -331,52 +311,58 @@
     return c;
   }
 
-  function build(def, sheet, table, ro, base) {
-    const A = def.anims, M = def.moves;
-    const fr = def.frames = base ? Object.assign({}, base.frames) : {};
-    for (const n in table) fr[n] = new Frame(sheet, table[n], n, ro);
+  G.SheetFrame = Frame;
+  const loadImg = G.loadImg = (url) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('falha ao carregar os sprites')); im.src = url; });
+
+  // ---------- loading ----------
+  const packs = {}, sets = {};
+  // one file of art/packs (a script, so it also works from file://) -> {name: Frame}
+  const loadPack = (id) => packs[id] || (packs[id] = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'art/packs/' + id + '.js';
+    s.onload = res; s.onerror = () => { delete packs[id]; rej(new Error('art/packs/' + id + '.js nao encontrado')); };
+    document.head.appendChild(s);
+  }).then(() => loadImg(G.PACKS[id].img)).then((im) => {
+    const T = G.PACKS[id].frames, out = {};
+    for (const n in T) out[n] = new Frame(im, T[n]);
+    delete G.PACKS[id];
+    return out;
+  }));
+  // frames of a list of packs, each one over the previous; rangers with the same list share them
+  const loadSet = (ids) => sets[ids] || (sets[ids] = Promise.all(ids.map(loadPack)).then((L) => Object.assign({}, ...L), (e) => { delete sets[ids]; throw e; }));
+
+  function wear(def, fr) {
     // a pose without art shows the idle pose instead of vanishing
-    const need = Object.values(A).concat(Object.values(M));
-    for (const a of need) for (const [n] of a.f) if (!fr[n]) fr[n] = fr.idle_01;
-    Object.assign(fr, { idle0: fr.idle_01, idle1: fr.idle_04, walk0: fr.walk_01, win: fr[A.taunt.f[A.taunt.f.length - 2][0]], hurt: fr.hit_high_01 });
+    for (const a of Object.values(def.anims).concat(Object.values(def.moves))) for (const [n] of a.f) if (!fr[n]) fr[n] = fr.idle_01;
+    Object.assign(fr, { idle0: fr.idle_01, idle1: fr.idle_04, walk0: fr.walk_01, win: fr[def.anims.taunt.f[def.anims.taunt.f.length - 2][0]], hurt: fr.hit_high_01 });
+    def.frames = fr;
     def.portrait = portrait(fr.idle_01, 20, 20);
     def.portraitBig = portrait(fr.idle_01, 24, 48);
   }
 
-  function makeDef(r, entry, own) {
-    const O = own && OWN[r.id];
-    return {
-      id: r.id.toUpperCase(), name: own ? entry.name.toUpperCase() : r.label, kind: 'hero', ranger: true, own,
-      color: r.color, glowColor: r.glow, colors: { armor: r.color, glow: r.glow }, build: { s: 1 },
-      tagline: own ? 'RANGER ' + { red: 'VERMELHO', blue: 'AZUL', yellow: 'AMARELO', pink: 'ROSA', black: 'PRETO', green: 'VERDE' }[r.id] : 'ARTE PROVISORIA (TROCA DE COR DO VERMELHO)',
+  async function makeHero(team, r) {
+    const fr = await loadSet(r.packs), C = COLORS[r.color], O = OWN[r.body];
+    const def = {
+      id: r.color.toUpperCase(), key: r.id, body: r.body.toUpperCase(), name: r.name, title: r.title, team, kind: 'hero', ranger: true,
+      mmpr: team === G.RANGERTEAMS[0], drawn: r.packs.length === 1 && team === G.RANGERTEAMS[0],
+      color: C.color, glowColor: C.glow, colors: { armor: C.color, glow: C.glow }, build: { s: 1 },
       spName: O ? O.sp : 'GOLPE FLAMEJANTE', superName: O ? O.sup : 'PILARES DE FOGO',
-      speed: r.speed, power: r.power, stats: r.stats, anims: O ? ownAnims(entry.frames, O.anims) : ANIMS, moves: O ? ownMoves(O.moves) : MOVES, skinName: 'CLASSICO',
+      speed: C.speed, power: C.power, stats: C.stats, anims: O ? ownAnims(fr, O.anims) : ANIMS, moves: O ? ownMoves(O.moves) : MOVES, skinName: 'CLASSICO',
     };
+    def.teen = !!fr.teen_idle_01;
+    wear(def, fr);
+    def.skins = [def];
+    for (const k of r.skins) { const v = Object.create(def); v.skinName = k.name; wear(v, await loadSet(k.packs)); def.skins.push(v); }
+    return def;
   }
-
-  G.SheetFrame = Frame;
-  const loadImg = G.loadImg = (url) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('falha ao carregar os sprites')); im.src = url; });
-
+  // rangers of the i-th team (team.defs is set once they are ready)
+  RS.loadTeam = (i) => {
+    const T = G.RANGERTEAMS[i];
+    return T.load || (T.load = Promise.all(T.rangers.map((r) => makeHero(T, r))).then((L) => (T.defs = L), (e) => { T.load = null; throw e; }));
+  };
   RS.load = async () => {
-    const PK = G.RANGERPACK;
-    if (!PK || !PK.red) throw new Error('art/rangers.js nao encontrado: rode python tools/pack_rangers.py');
-    const sheets = {};
-    await Promise.all(Object.keys(PK).map(async (k) => { sheets[k] = await loadImg(PK[k].img); }));
-    G.HEROES = ROSTER.map((r) => {
-      const own = !!PK[r.id], src = own ? r.id : 'red';
-      const def = makeDef(r, PK[src], own);
-      build(def, sheets[src], PK[src].frames, own ? {} : r);
-      def.teen = own && !!PK[src].frames.teen_idle_01;
-      def.skins = [def];
-      for (const k in PK) {
-        if (!own || !k.startsWith(r.id + '#')) continue;
-        const v = Object.create(def);
-        build(v, sheets[k], PK[k].frames, {}, def);
-        v.skinName = k.slice(r.id.length + 1);
-        def.skins.push(v);
-      }
-      return def;
-    });
+    if (!G.RANGERTEAMS) throw new Error('art/rangers.js nao encontrado: rode python tools/pack_rangers.py');
+    G.HEROES = await RS.loadTeam(0);
   };
 
   // pose of an animation at tick t (menus)
