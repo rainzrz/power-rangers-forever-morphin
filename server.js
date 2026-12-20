@@ -8,7 +8,7 @@ const types = {
 };
 
 // ---------- sprites edited since the last pack: rebuild art/rangers.js when the game page is opened ----------
-const ART = path.join(root, 'art', 'Rangers'), PACK = path.join(root, 'art', 'rangers.js');
+const ART = [path.join(root, 'art', 'Rangers'), path.join(root, 'art', 'Menu')], PACK = path.join(root, 'art', 'rangers.js');
 const stamp = (f) => { try { const s = fs.statSync(f); return Math.max(s.mtimeMs, s.ctimeMs); } catch { return 0; } };
 function newest(dir) {
   let list, t = 0;
@@ -18,14 +18,14 @@ function newest(dir) {
   for (const e of list) {
     const f = path.join(dir, e.name);
     if (e.isDirectory()) t = Math.max(t, newest(f));
-    else if (panel(e.name) || (sheet ? e.name === '_folha.png' : /\.png$/i.test(e.name))) t = Math.max(t, stamp(f));
+    else if (panel(e.name) || (sheet ? e.name === '_folha.png' : /\.(png|jpe?g|webp)$/i.test(e.name))) t = Math.max(t, stamp(f));
   }
   return t;
 }
 let busy = false, done = 0, notice = ''; // done: newest art already handled (a failed version is not retried until it is saved again)
 function checkArt() { // true while the sprites are being packed
   if (busy) return true;
-  const t = newest(ART);
+  const t = Math.max(...ART.map(newest));
   if (t <= Math.max(done, stamp(PACK))) return false;
   busy = true;
   console.log('Sprites alterados: atualizando...');

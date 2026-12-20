@@ -18,6 +18,8 @@
     ['crate', 2760, 200, 'core'], ['crate', 2980, 250, 'food'], ['barrel', 3500, 200, 'food'], ['crate', 3540, 248, 'core'],
   ];
 
+  const PAUSE = ['CONTINUAR', 'OPCOES', 'GOLPES', 'SAIR'], PX = 70, PY0 = 114, PSTEP = 22;
+
   const S = {
     enter(sel) {
       G.Stage.build();
@@ -30,7 +32,7 @@
       this.banner = { title: 'FASE 1', sub: 'NEON HARBOR - PORTO NEON', t: 0, dur: 150 };
       this.cutIn = null; this.talk = null;
       this.state = 'play';
-      this.paused = false; this.pauseSel = 0; this.settingsOpen = false;
+      this.paused = false; this.pauseSel = 0; this.settingsOpen = false; this.movesOpen = false;
       this.bossActive = false; this.boss = null; this.bossDone = false;
       this.spawnQueue = [];
       this.cont = 0; this.clearT = 0; this.goT = 0; this.goShown = false;
@@ -59,7 +61,7 @@
     },
     updateTokens() {
       const n = this.players.filter((p) => !p.out).length;
-      this.maxTokens = 1 + n;
+      this.maxTokens = (1 + n) * (G.mod('swarm') ? 3 : 1);
       this.enemySpeedMul = 1;
     },
     canJoin() { return this.players.length < 6 && G.Input.devices.some((d) => d.connected && !this.players.some((p) => p.dev === d)); },
@@ -196,6 +198,7 @@
       }
       if (this.state === 'over') { this.updateContinue(); }
       this.t++;
+      if (this.state === 'play') G.Save.tick();
       if (this.slowmo > 0) { this.slowmo--; if (this.slowmo % 3 !== 0) { this.updateFx(); return; } }
       this.updateWorld();
     },
@@ -205,15 +208,18 @@
         if (G.Settings.update()) { this.settingsOpen = false; G.Audio.setPaused(true); }
         return;
       }
-      const mv = (I.any('down') ? 1 : 0) - (I.any('up') ? 1 : 0);
-      if (mv) { this.pauseSel = (this.pauseSel + mv + 3) % 3; G.Audio.sfx('select'); }
-      const m = I.mouse, over = m.row(G.W / 2 - 80, 127, 160, 16, 3);
+      if (this.movesOpen) { if (I.any('confirm') || I.any('cancel') || I.mouse.click || I.mouse.right) { this.movesOpen = false; G.Audio.sfx('back'); } return; }
+      const mv = (I.any('down') ? 1 : 0) - (I.any('up') ? 1 : 0), n = PAUSE.length;
+      if (mv) { this.pauseSel = (this.pauseSel + mv + n) % n; G.Audio.sfx('select'); }
+      const m = I.mouse, over = m.row(PX + 20, PY0 - 4, 170, PSTEP, n);
+      if (over >= 0) m.hot = true;
       if (over >= 0 && (m.moved || m.click) && over !== this.pauseSel) { this.pauseSel = over; if (!m.click) G.Audio.sfx('select'); }
       if (I.any('start') && this.pauseSel === 0 || I.any('cancel') || m.right) { this.paused = false; G.Audio.setPaused(false); G.Audio.sfx('pause'); return; }
       if (I.any('confirm') || (m.click && over >= 0)) {
         if (this.pauseSel === 0) { this.paused = false; G.Audio.setPaused(false); G.Audio.sfx('pause'); }
         else if (this.pauseSel === 1) { this.settingsOpen = true; G.Settings.open(); G.Audio.setPaused(false); G.Audio.sfx('confirm'); }
-        else { G.Audio.sfx('back'); G.transition(() => G.setScene('title')); }
+        else if (this.pauseSel === 2) { this.movesOpen = true; G.Audio.sfx('confirm'); }
+        else { G.Audio.sfx('back'); G.Save.finish(false); G.transition(() => G.setScene('title')); }
       }
     },
     updateContinue() {
@@ -227,7 +233,7 @@
         return;
       }
       if (this.cont % 60 === 0) G.Audio.sfx('select');
-      if (this.cont <= 0) G.transition(() => G.setScene('gameover'));
+      if (this.cont <= 0) { G.Save.finish(false); G.transition(() => G.setScene('gameover')); }
     },
     updateFx() {
       for (const p of this.particles) p.update();
@@ -284,8 +290,25 @@
       if (this.state === 'clear') {
         this.clearT++;
         for (const p of this.players) if (!p.out && (p.state === 'idle' || p.state === 'walk')) { p.state = 'win'; p.setAnim(p.teen ? 'teen_idle' : 'win'); }
-        if (this.clearT === 260) G.transition(() => G.setScene('victory', this.players));
+        if (this.clearT === 260) { G.Save.finish(true); G.transition(() => G.setScene('victory', this.players)); }
       }
+    },
+    // pause panel: slanted right edge, title on a lighter band, play time, the options
+    drawPause(ctx) {
+      ctx.fillStyle = 'rgba(8,4,16,0.45)'; ctx.fillRect(0, 0, G.W, G.H);
+      const x = PX, y = 46, w = 200, h = 190, sl = 44, U = G.UI;
+      const shape = (o) => { ctx.beginPath(); ctx.moveTo(x - o, y - o); ctx.lineTo(x + w + sl + o, y - o); ctx.lineTo(x + w + o * 0.6, y + h + o); ctx.lineTo(x - o, y + h + o); ctx.closePath(); };
+      shape(2); ctx.fillStyle = '#f4f0ff'; ctx.fill();
+      shape(0); ctx.fillStyle = '#3a1a68'; ctx.fill();
+      ctx.save(); shape(0); ctx.clip(); ctx.fillStyle = '#6a2cc0'; ctx.fillRect(x, y, w + sl, 34); ctx.restore();
+      G.text(ctx, 'PAUSADO', x + w / 2, y + 7, { grad: ['#ffe95a', '#f0a818'], s: 3, a: 'c', ol: '#1a0e08', sh: '#5a2a08' });
+      G.text(ctx, 'TEMPO: ' + G.Save.clock(this.t), x + w / 2, y + 38, { c: '#9a88c0', a: 'c', ol: '#140a24' });
+      PAUSE.forEach((it, i) => {
+        const on = i === this.pauseSel, ry = PY0 + i * PSTEP;
+        if (on) U.brush(ctx, x + w / 2, ry - 3, 160);
+        G.text(ctx, it, x + w / 2, ry, Object.assign({ a: 'c' }, on ? U.GOLD : U.WHITE));
+      });
+      U.hint(ctx, x + 22, y + h - 20, 'ENTER', 'ESCOLHER');
     },
     // ---------- draw ----------
     // 2D overlay on top of the three.js view: name tags, enemy HP bars, score pop-ups (projected from 3D)
@@ -358,14 +381,11 @@
       if (this.paused && this.settingsOpen) {
         ctx.fillStyle = 'rgba(12,6,24,0.8)'; ctx.fillRect(0, 0, G.W, G.H);
         G.Settings.draw(ctx);
-      } else if (this.paused) {
-        ctx.fillStyle = 'rgba(12,6,24,0.7)'; ctx.fillRect(0, 0, G.W, G.H);
-        G.text(ctx, 'PAUSA', G.W / 2, 80, { grad: ['#ffffff', '#fff27a'], s: 4, a: 'c', ol: '#120a1a' });
-        ['CONTINUAR', 'CONFIGURACOES', 'SAIR PARA O MENU'].forEach((it, i) => {
-          const on = i === this.pauseSel;
-          G.text(ctx, (on ? '> ' : '') + it, G.W / 2, 132 + i * 16, { c: on ? '#fff27a' : '#ffffff', a: 'c', ol: '#120a1a' });
-        });
-      }
+      } else if (this.paused && this.movesOpen) {
+        ctx.fillStyle = 'rgba(12,6,24,0.88)'; ctx.fillRect(0, 0, G.W, G.H);
+        G.drawControls(ctx);
+        G.text(ctx, 'APERTE QUALQUER BOTAO PARA VOLTAR', G.W / 2, 252, { c: '#8a7ab0', a: 'c' });
+      } else if (this.paused) this.drawPause(ctx);
       if (G.debug) {
         G.text(ctx, `CAM ${this.camX | 0} W${this.waveI} G${this.groupI} E${this.enemies.length} TK${this.tokens}/${this.maxTokens} Q${this.spawnQueue.length} L${this.locked}`, 4, 40, { c: '#0f0', ol: '#000' });
         this.enemies.forEach((e, i) => G.text(ctx, `${e.def.id} ${e.state} HP${e.hp} X${e.x | 0} Y${e.y | 0} Z${e.z | 0} ENT${e.entering} INV${e.inv}`, 4, 50 + i * 9, { c: '#0f0', ol: '#000' }));

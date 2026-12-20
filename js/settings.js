@@ -24,13 +24,13 @@
     { label: 'MUDO (M)', get: () => A.muted, toggle: () => A.toggleMute() },
     { label: 'TELA CHEIA (F2)', get: () => !!document.fullscreenElement, toggle: () => I.toggleFullscreen() },
     { label: 'FILTRO CRT', get: () => S.crt, toggle: () => G.showCrt(S.crt = !S.crt) },
-    { label: 'VIBRACAO DO CONTROLE', get: () => S.rumble, toggle: () => { S.rumble = !S.rumble; const d = I.lastDevice; if (S.rumble) I.rumble(d, 0.7, 200); } },
+    { label: 'VIBRACAO', get: () => S.rumble, toggle: () => { S.rumble = !S.rumble; const d = I.lastDevice; if (S.rumble) I.rumble(d, 0.7, 200); } },
     { label: 'RESTAURAR PADRAO', act: () => { A.setVolume('master', 100); A.setVolume('music', 50); A.setVolume('sfx', 50); if (A.muted) A.toggleMute(); S.rumble = true; G.showCrt(S.crt = true); } },
-    { label: 'VOLTAR', back: true },
   ];
 
-  const ROW_Y = 62, ROW_H = 20, BAR_X = 228, BAR_W = 120;
-  S.open = () => { S.sel = 0; S.hold = 0; S.drag = null; };
+  // panel like the other menus: labels end at CX, values start after it
+  const BOX = { x: 52, y: 6, w: 376, h: 258 }, CX = 276, ROW_Y = 52, ROW_H = 22;
+  S.open = () => { S.sel = 0; S.hold = 0; };
   function change(r, v) {
     v = G.clamp(v, 0, 100);
     if (v === A.vol[r.vol]) return;
@@ -39,46 +39,51 @@
   }
   // returns true when the player leaves the panel
   S.update = () => {
-    const M = I.mouse;
-    if (S.drag) {
-      if (M.down) { change(S.drag, Math.round((M.x - BAR_X) / BAR_W * 20) * 5); M.hot = true; return false; }
-      S.drag = null;
-    }
-    if (I.any('cancel') || M.right) { A.sfx('back'); return true; }
+    const M = I.mouse, U = G.UI;
+    if (U.hit(S.backR)) M.hot = true;
+    if (I.any('cancel') || M.right || (M.click && U.hit(S.backR))) { A.sfx('back'); return true; }
     const n = ROWS.length;
     if (I.any('up')) { S.sel = (S.sel + n - 1) % n; A.sfx('select'); }
     if (I.any('down')) { S.sel = (S.sel + 1) % n; A.sfx('select'); }
-    const over = M.row(76, ROW_Y - 7, 328, ROW_H, n);
+    const over = M.row(BOX.x + 16, ROW_Y - 5, BOX.w - 32, ROW_H, n);
+    if (over >= 0) M.hot = true;
     if (over >= 0 && (M.moved || M.click) && over !== S.sel) { S.sel = over; if (!M.click) A.sfx('select'); }
     const r = ROWS[S.sel], click = M.click && over >= 0;
     const held = (b) => I.devices.some((d) => d.s[b]);
     const dir = (held('right') ? 1 : 0) - (held('left') ? 1 : 0);
     if (r.vol) {
-      if (click && M.x >= BAR_X - 8 && M.x < BAR_X + BAR_W + 8) { S.drag = r; change(r, Math.round((M.x - BAR_X) / BAR_W * 20) * 5); return false; }
-      if (M.wheel && over === S.sel) change(r, A.vol[r.vol] - M.wheel * 5);
+      if (click && M.x > CX) change(r, A.vol[r.vol] + (M.x < CX + 26 ? -10 : 10)); // left arrow / right arrow
+      if (M.wheel && over === S.sel) change(r, A.vol[r.vol] - Math.sign(M.wheel) * 10);
       // one step per press, then auto-repeat while held
       S.hold = dir ? S.hold + 1 : 0;
-      if (dir && (S.hold === 1 || (S.hold > 20 && S.hold % 5 === 0))) change(r, A.vol[r.vol] + dir * 5);
+      if (dir && (S.hold === 1 || (S.hold > 20 && S.hold % 6 === 0))) change(r, Math.round(A.vol[r.vol] / 10) * 10 + dir * 10);
       return false;
     }
-    const ok = I.any('confirm') || click;
-    if (r.back) { if (ok) { A.sfx('back'); return true; } return false; }
-    if (ok || (r.toggle && (I.any('left') || I.any('right')))) { (r.toggle || r.act)(); S.save(); A.sfx('confirm'); }
+    if (I.any('confirm') || click || (r.toggle && (I.any('left') || I.any('right')))) { (r.toggle || r.act)(); S.save(); A.sfx('confirm'); }
     return false;
   };
   S.draw = (ctx) => {
-    G.text(ctx, 'CONFIGURACOES', G.W / 2, 18, { grad: ['#ffffff', '#fff27a'], s: 3, a: 'c', ol: '#120a1a' });
+    const U = G.UI;
+    U.box(ctx, BOX.x, BOX.y, BOX.w, BOX.h);
+    U.title(ctx, 'OPCOES', BOX.y + 10);
     ROWS.forEach((r, i) => {
-      const y = ROW_Y + i * ROW_H, on = i === S.sel, c = on ? '#fff27a' : '#ffffff';
-      if (on) { ctx.fillStyle = 'rgba(255,64,128,0.35)'; ctx.fillRect(76, y - 5, 328, 17); }
-      if (!r.vol && !r.get) { G.text(ctx, r.label, G.W / 2, y, { c, a: 'c', ol: '#120a1a' }); return; }
-      G.text(ctx, r.label, 88, y, { c, ol: '#120a1a' });
+      const y = ROW_Y + i * ROW_H, on = i === S.sel, st = (a) => Object.assign({ a }, on ? U.GOLD : U.WHITE);
+      if (on) U.brush(ctx, G.W / 2, y - 3, 330);
+      if (!r.vol && !r.get) { G.text(ctx, r.label, G.W / 2, y, st('c')); return; }
+      G.text(ctx, r.label + ':', CX - 6, y, st('r'));
       if (r.vol) {
-        const v = A.vol[r.vol], off = A.muted || v === 0;
-        for (let k = 0; k < 20; k++) { ctx.fillStyle = k * 5 < v ? (off ? '#6a5a80' : on ? '#ff4080' : '#80e8ff') : '#2a1a40'; ctx.fillRect(BAR_X + k * 6, y - 1, 5, 9); }
-        G.text(ctx, v + '%', 392, y, { c, a: 'r', ol: '#120a1a' });
-      } else G.text(ctx, r.get() ? 'SIM' : 'NAO', 392, y, { c: r.get() ? '#80ff90' : '#c8b8e8', a: 'r', ol: '#120a1a' });
+        const v = Math.round(A.vol[r.vol] / 10), c = A.muted ? '#8a7aa8' : on ? '#fff27a' : '#ecebf4';
+        if (on) G.text(ctx, '<', CX + 10, y, { c, s: 2, ol: '#140a24' });
+        G.text(ctx, String(v), CX + 34, y, { c, s: 2, a: 'c', ol: '#140a24', sh: '#4a4468' });
+        if (on) G.text(ctx, '>', CX + 48, y, { c, s: 2, ol: '#140a24' });
+      } else { // check box
+        ctx.fillStyle = '#140a24'; ctx.fillRect(CX + 9, y - 2, 15, 15);
+        ctx.fillStyle = on ? '#fff27a' : '#ecebf4'; ctx.fillRect(CX + 10, y - 1, 13, 13);
+        ctx.fillStyle = '#140a24'; ctx.fillRect(CX + 12, y + 1, 9, 9);
+        if (r.get()) { ctx.fillStyle = '#ffd030'; for (let k = 0; k < 4; k++) ctx.fillRect(CX + 12 + k, y + 5 + k, 2, 2); for (let k = 0; k < 7; k++) ctx.fillRect(CX + 15 + k, y + 8 - k * 1.4, 2, 2); }
+      }
     });
-    G.text(ctx, 'MOUSE OU SETAS: ESCOLHER E AJUSTAR   ESC: VOLTAR', G.W / 2, 252, { c: '#8a7ab0', a: 'c' });
+    U.hint(ctx, BOX.x + 18, BOX.y + BOX.h - 22, '< >', 'AJUSTAR');
+    S.backR = U.hint(ctx, BOX.x + BOX.w - 18, BOX.y + BOX.h - 22, 'ESC', 'VOLTAR', true);
   };
 })();

@@ -121,7 +121,7 @@
     }
     // h: {dmg, dir, knock, kbx, kbz, kb, stun, heavy}
     takeHit(h, attacker) {
-      this.hp -= h.dmg;
+      this.hp -= G.mod({ hero: 'onehitRangers', enemy: 'onehitEnemies' }[this.team]) ? this.hp : h.dmg;
       this.flash = 6;
       this.lastHitBy = attacker;
       const airborne = this.z > 1 || this.state === 'fall';
@@ -153,7 +153,7 @@
     superArmor() { return false; }
     physicsAir() {
       this.z += this.vz;
-      this.vz -= GRAV;
+      this.vz -= G.mod('moon') ? GRAV * 0.45 : GRAV;
       this.x += this.vx;
       this.y += this.vy;
     }
@@ -279,7 +279,7 @@
     gainMeter(v) { this.meter = Math.min(100, this.meter + v); }
     addScore(v) { this.score += Math.round(v); }
     die() {
-      this.lives--;
+      if (!G.mod('infinite')) this.lives--;
       if (this.lives > 0) this.respawn();
       else { this.out = true; this.state = 'out'; this.scene.onPlayerOut(this); }
     }
@@ -554,7 +554,7 @@
     constructor(def, x, y) {
       super(def, x, y);
       const n = G.scene.players.filter((p) => !p.out).length;
-      this.hp = this.maxHp = Math.round(def.hp * (1 + 0.12 * (n - 1)));
+      this.hp = this.maxHp = Math.round(def.hp * (1 + 0.12 * (n - 1)) * (G.mod('tough') ? 1.5 : 1));
       this.cool = G.rndi(20, 60);
       this.mode = 'approach';
       this.target = null;
@@ -715,7 +715,7 @@
     constructor(def, x, y) {
       super(def, x, y);
       const n = G.scene.players.filter((p) => !p.out).length;
-      this.hp = this.maxHp = Math.round(def.hp * (1 + 0.45 * (n - 1)));
+      this.hp = this.maxHp = Math.round(def.hp * (1 + 0.45 * (n - 1)) * (G.mod('tough') ? 1.5 : 1));
       this.hw = 20; this.hh = 94; this.dr = 6;
       this.state = 'intro'; this.stateT = 0;
       this.z = 260;

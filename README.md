@@ -81,6 +81,8 @@ Atalhos globais: `M` deixa o jogo mudo, `F2` ativa a tela cheia e `F3` mostra o 
   - Ele remove o fundo magenta, separa as poses e os objetos e escala tudo.
   - O resultado é o `art/pack.js`, com as imagens embutidas, então funciona abrindo o `index.html` direto.
 - **O que ainda não tiver imagem** continua com a arte procedural, sem precisar de nenhum ajuste.
+- **Menu principal:** o fundo é `art/Menu/fundo.png` (16:9) e cada personagem que vai se alternando é uma imagem em `art/Menu/Personagens/` (fundo transparente, encaixada na altura da tela, a partir da esquerda; uma imagem de tela inteira também serve). O F5 atualiza. Sem imagens, aparecem um fundo desenhado e os sprites dos rangers.
+- **Saves:** 3 espaços no navegador (Modo História). Um save novo escolhe antes as opções da partida (vidas infinitas, gravidade da Lua etc.). Modos Bônus e Jogar Online ainda mostram "EM BREVE".
 - **Tela de abertura:** o fundo animado é o `art/title.gif` (640x360).
 - **Para comparar com a arte antiga:** use `?noart=1`.
 

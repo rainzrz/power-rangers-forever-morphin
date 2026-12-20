@@ -49,7 +49,6 @@
     ctx.imageSmoothingEnabled = sm;
   };
 
-  const artTitle = () => G.R3.ok && G.Art.ok && G.Art.bg.title;
   function logo(ctx, y, t) {
     // painted logo: shown as a crisp DOM image over the canvases (see main.js render)
     if (G.Art.ok && G.Art.cv.logo) { G.logoReq = { top: Math.max(4, y - 22), w: 0.7, bob: Math.sin(t * 0.05) * 2 }; return; }
@@ -85,49 +84,7 @@
   };
   window.addEventListener('mousedown', () => { if (G.sceneName === 'boot') SC.boot.clicked = true; });
 
-  // ---------------- Title ----------------
-  SC.title = {
-    items: ['INICIAR JOGO', 'CONTROLES', 'CONFIGURACOES'],
-    enter() { this.t = 0; this.sel = 0; G.Audio.play('title', { fade: 0.6 }); },
-    update() {
-      this.t++;
-      const up = I().any('up'), down = I().any('down');
-      if (up) { this.sel = (this.sel + this.items.length - 1) % this.items.length; G.Audio.sfx('select'); }
-      if (down) { this.sel = (this.sel + 1) % this.items.length; G.Audio.sfx('select'); }
-      const m = I().mouse, over = m.row(G.W / 2 - 80, 123, 160, 16, this.items.length);
-      if (over >= 0 && (m.moved || m.click) && over !== this.sel) { this.sel = over; if (!m.click) G.Audio.sfx('select'); }
-      if (I().any('confirm') || (m.click && over >= 0)) {
-        G.Audio.sfx('confirm');
-        if (this.sel === 0) G.transition(() => G.setScene('story'));
-        if (this.sel === 1) G.transition(() => G.setScene('controls'));
-        if (this.sel === 2) G.transition(() => G.setScene('settings'));
-      }
-    },
-    draw(ctx) {
-      const painted = artTitle();
-      drawBackdrop(ctx, this.t, this.t * 0.6, true);
-      dim(ctx, painted ? 0.12 : 0.35);
-      logo(ctx, 28, this.t);
-      if (painted) { ctx.fillStyle = 'rgba(12,6,24,0.62)'; ctx.fillRect(G.W / 2 - 80, 122, 160, 54); }
-      // heroes line-up (the painted title art already shows the squad)
-      const hs = painted ? [] : G.HEROES.slice(0, 6);
-      hs.forEach((h, i) => {
-        const x = 72 + i * 67, y = 238 + (i % 2) * 8;
-        ctx.fillStyle = 'rgba(20,8,30,0.45)'; ctx.beginPath(); ctx.ellipse(x, y, 14, 3.5, 0, 0, Math.PI * 2); ctx.fill();
-        const cyc = (this.t + i * 70) % 420, n = G.animLen(h, 'taunt');
-        const pose = cyc < n ? G.animPose(h, 'taunt', cyc) : G.animPose(h, 'idle', this.t + i * 9);
-        drawFigure(ctx, h, pose, x, y, 1, i >= 3);
-      });
-      // menu
-      this.items.forEach((it, i) => {
-        const y = 128 + i * 16, on = i === this.sel;
-        if (on) { ctx.fillStyle = 'rgba(255,64,128,0.35)'; ctx.fillRect(G.W / 2 - 70, y - 3, 140, 13); }
-        G.text(ctx, (on ? '> ' : '  ') + it + (on ? ' <' : '  '), G.W / 2, y, { c: on ? '#fff27a' : '#ffffff', a: 'c', ol: '#120a1a' });
-      });
-      if (G.Audio.muted) G.text(ctx, 'SOM DESLIGADO', 4, G.H - 9, { c: '#c8b8e8', ol: '#120a1a' });
-      G.text(ctx, 'MVP 2026', G.W - 4, G.H - 9, { c: '#c8b8e8', a: 'r', ol: '#120a1a' });
-    },
-  };
+  // Title (main menu): js/title.js
 
   // ---------------- Story ----------------
   SC.story = {
@@ -163,6 +120,13 @@
     draw(ctx) {
       drawBackdrop(ctx, this.t, 1400 + this.t * 0.4);
       dim(ctx, 0.75);
+      G.drawControls(ctx);
+      G.text(ctx, 'CLIQUE OU APERTE QUALQUER BOTAO PARA VOLTAR', G.W / 2, 252, { c: '#8a7ab0', a: 'c' });
+    },
+  };
+  // keys and moves (controls screen, and the move list of the pause menu)
+  G.drawControls = (ctx) => {
+    {
       G.text(ctx, 'CONTROLES', G.W / 2, 14, { grad: ['#ffffff', '#fff27a'], s: 3, a: 'c', ol: '#120a1a' });
       const rows = [
         ['', 'TECLADO 1', 'TECLADO 2', 'CONTROLE'],
@@ -187,15 +151,14 @@
         'QUEBRE CAIXAS E BARRIS.  START ENTRA NO MEIO DA PARTIDA',
       ];
       tips.forEach((t, i) => G.text(ctx, '* ' + t, 12, 162 + i * 13, { c: '#e0d0ff' }));
-      G.text(ctx, 'CLIQUE OU APERTE QUALQUER BOTAO PARA VOLTAR', G.W / 2, 252, { c: '#8a7ab0', a: 'c' });
-    },
+    }
   };
 
   // ---------------- Settings ----------------
   SC.settings = {
     enter() { this.t = 0; G.Settings.open(); },
     update() { this.t++; if (!G.fade.dir && G.Settings.update()) G.transition(() => G.setScene('title')); },
-    draw(ctx) { drawBackdrop(ctx, this.t, 1400 + this.t * 0.4); dim(ctx, 0.75); G.Settings.draw(ctx); },
+    draw(ctx) { G.UI.backdrop(ctx, this.t); G.Settings.draw(ctx); },
   };
 
   // ---------------- Victory ----------------
