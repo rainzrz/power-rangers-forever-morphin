@@ -125,12 +125,13 @@
     ctx.clearRect(0, 0, G.W, G.H);
     G.scene.draw(ctx);
     showLogo(G.logoReq);
+    if (introEl) introEl.style.display = G.sceneName === 'boot' ? 'block' : 'none'; // animated background of the opening screen (art/title.gif)
     if (G.R3.ok) { try { G.R3.frame(G.R3.req); } catch (e) { G.errors.push(String(e.stack || e).slice(0, 300)); G.R3.ok = false; } }
     if (G.fade.a > 0) { ctx.fillStyle = `rgba(8,4,16,${G.fade.a})`; ctx.fillRect(0, 0, G.W, G.H); }
     if (G.errors.length) G.errors.slice(-4).forEach((e, i) => G.text(ctx, e.slice(0, 78), 2, 60 + i * 9, { c: '#ff4040', ol: '#000' }));
   }
   // painted logo as a DOM <img> between the WebGL and HUD canvases (stays crisp at any window size)
-  const logoEl = document.getElementById('logo');
+  const logoEl = document.getElementById('logo'), introEl = document.getElementById('intro');
   let logoOn = false;
   function showLogo(r) {
     if (!logoEl) return;

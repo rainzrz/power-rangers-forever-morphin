@@ -17,10 +17,11 @@ G.RANGERTEAMS = [
     ],
     "skins": [
      {
-      "name": "ARMORED RED RANGER",
+      "name": "DRAGON ARMOR",
+      "body": "green",
       "packs": [
-       "body-red",
-       "mighty-morphin-jason-red-ranger--armored-red-ranger"
+       "body-green",
+       "mighty-morphin-jason-red-ranger--dragon-armor"
       ]
      }
     ]

@@ -81,13 +81,15 @@ Atalhos globais: `M` deixa o jogo mudo, `F2` ativa a tela cheia e `F3` mostra o 
   - Ele remove o fundo magenta, separa as poses e os objetos e escala tudo.
   - O resultado é o `art/pack.js`, com as imagens embutidas, então funciona abrindo o `index.html` direto.
 - **O que ainda não tiver imagem** continua com a arte procedural, sem precisar de nenhum ajuste.
+- **Tela de abertura:** o fundo animado é o `art/title.gif` (640x360).
+- **Retratos da seleção:** `art/raw/portrait_<cor>.png` (Mighty Morphin) ou `portrait_<id do ranger>.png`, com `--<skin>` no fim para uma skin. Os ids estão em `art/rangers.js`.
 - **Para comparar com a arte antiga:** use `?noart=1`.
 
 ## Rangers (sprites)
 - **Pastas:** `art/Rangers/<Time>/<Nome> _ <Cor> Ranger/`. Cada ranger é identificado por time + nome. Os seis primeiros da Mighty Morphin são quadros soltos (`idle_01.png`, `Effects/...`); os outros usam uma folha só, `_folha.png`.
 - **Templates:** `art/Rangers/templates/<Cor>/` tem a folha de cada cor e a `_guia.png` (nomes e caixas, para pôr atrás da folha). Pasta de ranger vazia recebe a folha da sua cor; enquanto ninguém editar essa folha, ela acompanha o template.
 - **Editar um ranger:** pinte a `_folha.png` dele, sem mudar o tamanho nem a posição dos quadros.
-- **Skin:** crie uma pasta com o nome dela dentro de `skins/`. Ela recebe uma cópia da folha do ranger para pintar.
+- **Skin:** crie uma pasta com o nome dela dentro de `skins/`. Ela recebe uma cópia da folha do ranger para pintar. Também vale pôr ali a `_folha.png` pintada em cima do template de outra cor: a skin usa as poses e os golpes desse template.
 - **Atualizar:** pelo `start.bat` é automático ao apertar F5. Abrindo o `index.html` direto, dê dois cliques em `ATUALIZAR_SKINS.bat` antes (ou rode `python tools/pack_rangers.py`). O resultado fica em `art/rangers.js` (lista) e `art/packs/` (sprites, carregados por time).
 - **Cores, títulos e times novos:** `tools/ranger_table.py`.
 - **Na seleção:** cima/baixo troca o ranger, esquerda/direita troca a skin e Tab troca a temporada (Shift volta; no controle, RB avança e LB volta). Soco confirma. No mouse, clique nas setas ou use a roda, e clique na gema para confirmar.

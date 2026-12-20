@@ -341,18 +341,25 @@
   }
 
   async function makeHero(team, r) {
-    const fr = await loadSet(r.packs), C = COLORS[r.color], O = OWN[r.body];
+    const fr = await loadSet(r.packs), C = COLORS[r.color];
+    const style = (body, f) => { // poses and moves of one of the six drawn rangers
+      const O = OWN[body];
+      return {
+        body: body.toUpperCase(), spName: O ? O.sp : 'GOLPE FLAMEJANTE', superName: O ? O.sup : 'PILARES DE FOGO',
+        anims: O ? ownAnims(f, O.anims) : ANIMS, moves: O ? ownMoves(O.moves) : MOVES,
+      };
+    };
     const def = {
-      id: r.color.toUpperCase(), key: r.id, body: r.body.toUpperCase(), name: r.name, title: r.title, team, kind: 'hero', ranger: true,
-      mmpr: team === G.RANGERTEAMS[0], drawn: r.packs.length === 1 && team === G.RANGERTEAMS[0],
+      id: r.color.toUpperCase(), key: r.id, name: r.name, title: r.title, team, kind: 'hero', ranger: true,
+      mmpr: team === G.RANGERTEAMS[0],
       color: C.color, glowColor: C.glow, colors: { armor: C.color, glow: C.glow }, build: { s: 1 },
-      spName: O ? O.sp : 'GOLPE FLAMEJANTE', superName: O ? O.sup : 'PILARES DE FOGO',
-      speed: C.speed, power: C.power, stats: C.stats, anims: O ? ownAnims(fr, O.anims) : ANIMS, moves: O ? ownMoves(O.moves) : MOVES, skinName: 'CLASSICO',
+      ...style(r.body, fr),
+      speed: C.speed, power: C.power, stats: C.stats, skinName: 'CLASSICO',
     };
     def.teen = !!fr.teen_idle_01;
     wear(def, fr);
     def.skins = [def];
-    for (const k of r.skins) { const v = Object.create(def); v.skinName = k.name; wear(v, await loadSet(k.packs)); def.skins.push(v); }
+    for (const k of r.skins) { const v = Object.create(def); v.skinName = k.name; v.art = r.id + '--' + k.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'); const f = await loadSet(k.packs); if (k.body !== r.body) Object.assign(v, style(k.body, f)); wear(v, f); def.skins.push(v); }
     return def;
   }
   // rangers of the i-th team (team.defs is set once they are ready)

@@ -5,7 +5,8 @@
 art/Rangers/<Team>/<Name> _ <Title>/        one ranger; empty folders get the sheet of their colour
     _folha.png                              the sheet to paint (see skin_sheet.py)
     _modelo.json                            template it came from; a sheet nobody edited follows changes of its template
-    skins/<SKIN NAME>/                      a new, empty folder gets a copy of the ranger's sheet; loose frames work too
+    skins/<SKIN NAME>/                      a new, empty folder gets a copy of the ranger's sheet; loose frames work too;
+                                            a sheet painted over the template of another colour keeps that one's poses and moves
 art/Rangers/templates/<Colour>/             sheet of each colour, plus _guia.png and _mapa.json (valid for every ranger of it)
 art/Rangers/Mighty Morphin/ (first six)     the drawn rangers: single frames (idle_01.png, ... Effects/, Rollercoaster/, Thunderbike/)
 
@@ -215,6 +216,19 @@ def main():
             t['frames'] = dict(B.body(t['body']), **cut(sheet(t['dir']), t['map'], B.body(t['body']), 'template ' + c))
         return t['frames']
 
+    map_size = {}
+    for c in BODIES:
+        with open(tpl[c]['map'], encoding='utf-8') as f:
+            map_size[c] = json.load(f)['size']
+
+    def other_base(file, T):  # which other template a sheet was painted over, told by its size (None = the ranger's own)
+        try:
+            with Image.open(file) as im:
+                size = list(im.size)
+        except Exception:
+            return None
+        return None if size == map_size[T['body']] else next((c for c in BODIES if map_size[c] == size), None)
+
     # 2. rangers and skins
     order = [n for n, _ in TEAMS]
     short = dict(TEAMS)
@@ -267,13 +281,19 @@ def main():
                     shutil.copyfile(sheet(T['dir'] if drawn else path), sheet(sd))
                     print('folha criada: ' + sl)
                 sid = rid + '--' + slug(k)
+                base, below_skin = None, packs
                 if os.path.exists(sheet(sd)):
                     own_map = os.path.join(sd, '_mapa.json')
-                    make = lambda: cut(sheet(sd), own_map if os.path.exists(own_map) else T['map'], full(), sl)
-                    key = sha(sheet(sd)) + own_sha
+                    base = None if os.path.exists(own_map) else other_base(sheet(sd), T)
+                    if base:  # painted over the template of another drawn ranger: it has that one's poses and moves
+                        make, key, below_skin = (lambda: cut(sheet(sd), tpl[base]['map'], below(base), sl)), sha(sheet(sd)) + tpl[base]['sha'] + body_sha[base], tpl[base]['packs']
+                    else:
+                        make = lambda: cut(sheet(sd), own_map if os.path.exists(own_map) else T['map'], full(), sl)
+                        key = sha(sheet(sd)) + own_sha
                 else:
                     make, key = (lambda: frames(sd)), folder_sha(sd) + own_sha
-                skins.append({'name': k.upper(), 'packs': packs + B.pack(sid, key, make, T['body'], sl)})
+                body = tpl[base]['body'] if base else T['body']
+                skins.append({'name': k.upper(), 'body': body.lower(), 'packs': below_skin + B.pack(sid, key, make, body, sl)})
             L.append({'id': rid, 'name': name.upper(), 'title': re.sub(r' Ranger$', '', title).upper(), 'color': model.lower(), 'body': T['body'].lower(), 'packs': packs, 'skins': skins, 'drawn': drawn})
         if L:
             L.sort(key=lambda r: (not r['drawn'], [c.lower() for c in colors].index(r['color']), r['name']))

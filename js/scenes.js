@@ -76,10 +76,12 @@
       }
     },
     draw(ctx) {
-      if (artTitle()) { drawBackdrop(ctx, this.t, 0, true); dim(ctx, 0.5); } else { ctx.fillStyle = '#0c0618'; ctx.fillRect(0, 0, G.W, G.H); }
-      logo(ctx, 70, this.t);
-      if ((this.t >> 5) % 2 === 0) G.text(ctx, 'APERTE ENTER, J OU (A) NO CONTROLE', G.W / 2, 170, { c: '#ffffff', a: 'c' });
-      G.text(ctx, 'UM BEAT EM UP COOPERATIVO - ATE 6 JOGADORES', G.W / 2, 240, { c: '#8a7ab0', a: 'c' });
+      // the background is art/title.gif, shown by main.js behind this canvas
+      logo(ctx, 28, this.t);
+      const g = ctx.createLinearGradient(0, 196, 0, G.H); g.addColorStop(0, 'rgba(12,6,24,0)'); g.addColorStop(0.5, 'rgba(12,6,24,0.75)'); g.addColorStop(1, 'rgba(12,6,24,0.85)');
+      ctx.fillStyle = g; ctx.fillRect(0, 196, G.W, G.H - 196);
+      if ((this.t >> 5) % 2 === 0) G.text(ctx, 'APERTE ENTER, J OU (A) NO CONTROLE', G.W / 2, 230, { c: '#ffffff', a: 'c', ol: '#1a0a14' });
+      G.text(ctx, 'UM BEAT EM UP COOPERATIVO - ATE 6 JOGADORES', G.W / 2, 250, { c: '#f0b078', a: 'c', ol: '#1a0a14' });
     },
   };
   window.addEventListener('mousedown', () => { if (G.sceneName === 'boot') SC.boot.clicked = true; });

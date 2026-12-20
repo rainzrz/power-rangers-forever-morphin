@@ -1,7 +1,7 @@
 'use strict';
 // Character select, Castle Crashers style: one tall window per player inside a single golden frame.
 // Up/down = ranger, left/right = skin, TAB (LB/RB) = season, confirm = the gem turns green.
-// Everything is drawn by code; the busts come from art/raw/portrait_<colour>.png (until then: a close-up of the sprite).
+// Everything is drawn by code; the busts come from art/raw/portrait_<colour>.png (Mighty Morphin) or portrait_<ranger id>[--<skin>].png (until then: a close-up of the sprite).
 (function () {
   const I = () => G.Input;
   const INK = '#15112a', CREAM = '#fdeec8', GOLD = '#f0b840', GOLD_L = '#ffe9a8', GOLD_M = '#d59a3c', GOLD_D = '#8c5520', BROWN = '#4a2a18';
@@ -65,6 +65,13 @@
     return out;
   }
   const bigOf = (fr) => fr.big4 || (fr.big4 = scale2x(scale2x(fr.c)));
+  function sharp(art) { // pixel-art portrait blown up 8x in hard squares: shrinking that to any screen size stays crisp
+    if (art.width > 300) return art; // painted, not pixel art
+    if (art.big8) return art.big8;
+    const c = G.makeCanvas(art.width * 8, art.height * 8), g = c.getContext('2d');
+    g.imageSmoothingEnabled = false; g.drawImage(art, 0, 0, c.width, c.height);
+    return (art.big8 = c);
+  }
   const bgs = {};
   function burst(color, w, h) { // sunburst in two darks of the ranger's colour
     const key = color + w;
@@ -77,11 +84,12 @@
     return (bgs[key] = c);
   }
   function hero(ctx, def, x, y) { // head and chest, filling the window
-    const art = def.drawn && def === def.skins[0] && G.Art.cv['portrait_' + def.id.toLowerCase()]; // skins: always the sprite
+    const P = G.Art.cv, art = P['portrait_' + (def.art || def.key)] || (def.mmpr && def === def.skins[0] && P['portrait_' + def.id.toLowerCase()]); // a skin without its own portrait shows the sprite
     if (art) {
-      const k = Math.max(L.w / art.width, WIN.h / art.height);
+      const k = 192 / art.height, b = sharp(art); // head to hands; the rest is cut by the window
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(art, x + (L.w - art.width * k) / 2, y, art.width * k, art.height * k);
+      ctx.drawImage(b, x + (L.w - art.width * k) / 2, y, art.width * k, art.height * k);
+      ctx.imageSmoothingEnabled = false;
       return;
     }
     const f = def.frames.idle_01, b = bigOf(f), z = L.zoom;

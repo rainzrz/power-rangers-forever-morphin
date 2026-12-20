@@ -9,11 +9,12 @@
     #wrap { position: absolute; /* placed on whole screen pixels by main.js */ box-shadow: 0 0 60px rgba(255, 64, 160, 0.15); }
     #wrap canvas { position: absolute; left: 0; top: 0; display: block; }
     #wrap canvas { image-rendering: crisp-edges; image-rendering: pixelated; }
+    #intro { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: none; pointer-events: none; image-rendering: pixelated; }
     #logo { position: absolute; display: none; pointer-events: none; filter: drop-shadow(0 0 12px rgba(255, 60, 180, 0.45)); }
   </style>
 </head>
 <body>
-  <div id="wrap"><canvas id="gl"></canvas><canvas id="game"></canvas><img id="logo" alt="" /></div>
+  <div id="wrap"><canvas id="gl"></canvas><img id="intro" src="art/title.gif" alt="" /><canvas id="game"></canvas><img id="logo" alt="" /></div>
   <script src="vendor/three.bundle.js"></script>
   <script src="js/core.js"></script>
   <script src="art/pack.js"></script>
