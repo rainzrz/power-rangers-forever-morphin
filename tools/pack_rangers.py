@@ -31,7 +31,7 @@ def collect(base, color):
         if d == base:
             subs[:] = [s for s in subs if s.lower() != 'skins']  # packed on their own
         for f in sorted(files):
-            if not f.lower().endswith('.png'):
+            if not f.lower().endswith('.png') or f.startswith('_'):  # _folha.png, _guia.png: see skin_sheet.py
                 continue
             stem = re.sub(r'(^|_)%s(?=_|$)' % color, r'\1', f[:-4].lower()).replace('__', '_').strip('_')
             m = re.match(r'(.+?)_(\d+)(-\d*)?$', stem)  # "taunt_05-06" = frames 5 and 6 share one drawing
@@ -92,7 +92,8 @@ def main():
         skins = os.path.join(base, 'skins')
         for s in sorted(os.listdir(skins)) if os.path.isdir(skins) else []:
             if os.path.isdir(os.path.join(skins, s)):
-                jobs.append((name, color, s.strip().upper(), os.path.join(skins, s)))
+                sheet = os.path.exists(os.path.join(skins, s, '_mapa.json'))  # painted on a sheet: only the cut frames count
+                jobs.append((name, color, s.strip().upper(), os.path.join(skins, s, 'frames') if sheet else os.path.join(skins, s)))
     for name, color, skin, base in jobs:
         imgs = collect(base, color)
         if not imgs:

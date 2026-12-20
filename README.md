@@ -14,7 +14,7 @@ Se o navegador não tiver WebGL, o jogo volta sozinho para o renderizador 2D ori
 
 ## Como rodar
 - Basta abrir o `index.html` no Chrome ou no Edge.
-- Outra opção é o `start.bat` (precisa do Node). Ele sobe um servidor local em http://localhost:8080, que é a opção recomendada para usar controles.
+- Outra opção é o `start.bat` (precisa do Node). Ele sobe um servidor local em http://localhost:8080, que é a opção recomendada para usar controles. Por ele, os sprites alterados são empacotados sozinhos ao abrir a página ou apertar F5 (precisa do Python).
 
 ## Controles
 | Ação | Teclado 1 | Teclado 2 | Controle |
@@ -86,7 +86,7 @@ Atalhos globais: `M` deixa o jogo mudo, `F2` ativa a tela cheia e `F3` mostra o 
 ## Rangers (sprites)
 - **Pasta:** `art/Rangers/Mighty Morphin/<Nome> _ <Cor> Ranger/`, com os mesmos nomes de arquivo do modelo do Jason (`idle_01.png`, `combo_1_01.png`, `Effects/...`). Cores: Red, Blue, Yellow, Pink, Black, Green.
 - **Empacotar:** rode `python tools/pack_rangers.py`. Ele gera o `art/rangers.js` e avisa quais animações estão faltando. Uma cor sem pasta usa os sprites do vermelho com a cor trocada.
-- **Skin:** uma pasta com o nome da skin dentro de `skins/`, na pasta do ranger (ex.: `Jason _ Red Ranger/skins/DOURADO/`). Só precisa ter os quadros que mudam. A escolha de skin ainda não está na tela de seleção.
+- **Skin:** uma pasta com o nome da skin dentro de `skins/`, na pasta do ranger (ex.: `Jason _ Red Ranger/skins/DOURADO/`). Só precisa ter os quadros que mudam. Na seleção, Pulo (LB no controle) ou um clique na linha abaixo do nome troca a skin. Para pintar todos os quadros em uma imagem só, use `python tools/skin_sheet.py export "Jason _ Red Ranger" "NOME DA SKIN"`, edite o `_folha.png` e aperte F5 no jogo aberto pelo `start.bat` (ou dê dois cliques em `ATUALIZAR_SKINS.bat`, se abrir o `index.html` direto).
 - **Formato:** tela de 256x256, personagem com cerca de 62 px, olhando para a direita, pés em x=128 e y=190, fundo transparente.
 - **Tempos, dano e alcance dos golpes:** `js/rangers.js`.
 

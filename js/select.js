@@ -17,6 +17,11 @@
   const BACK = { x: 16, y: 15, w: 58, h: 15 };
   const PLATE = { x: (G.W - 222) / 2, y: 25, w: 222, h: 26 };           // title; becomes the start button when everybody is ready
 
+  const SKIN = { y: 26, h: 12 };                                        // skin selector: the line under the name
+  const heroOf = (s) => { const L = G.HEROES[s.cursor].skins; return L[s.skin % L.length]; };
+  // "ARMORED RED RANGER" -> "ARMORED": the card already says which ranger it is
+  const skinLabel = (def) => { const t = def.skinName.split(' ').filter((w) => w !== def.id && w !== 'RANGER').join(' ') || def.skinName; return t.length > 9 ? t.slice(0, 8) + '.' : t; };
+
   const px = (ctx, c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
   // rectangle with a stair-stepped cut corner at the top right
   function cutRect(ctx, c, x, y, w, h, cut) {
@@ -41,7 +46,7 @@
 
   // Bust for the window: painted portrait, or a 2x close-up of the idle sprite. `h` = visible height, from the top of the head.
   function bust(ctx, def, x, y, w, h) {
-    const art = G.Art.cv['portrait_' + def.id.toLowerCase()];
+    const art = def === G.HEROES.find((q) => q.id === def.id) && G.Art.cv['portrait_' + def.id.toLowerCase()]; // skins: always the sprite
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
     if (art) {
       const small = h < WIN.h, k = Math.max(w / art.width, WIN.h / art.height) * (small ? 0.6 : 1); // small: just the head
@@ -70,7 +75,7 @@
   G.scenes.select = {
     enter() {
       this.t = 0;
-      this.slots = []; // {dev, cursor: hero index, locked, lockT, slot}
+      this.slots = []; // {dev, cursor: hero index, skin, locked, lockT, slot}
       G.Audio.play('select', { fade: 0.6 });
       G.Audio.preload('stage1');
     },
@@ -84,7 +89,7 @@
     },
     join(dev) {
       if (this.slots.length >= N) return null;
-      const s = { dev, cursor: this.freeIndex(this.slots.length, 1), locked: false, lockT: 0, slot: this.slots.length };
+      const s = { dev, cursor: this.freeIndex(this.slots.length, 1), skin: 0, locked: false, lockT: 0, slot: this.slots.length };
       this.slots.push(s);
       G.Audio.sfx('coin');
       return s;
@@ -93,7 +98,7 @@
       if (this.lockedBy(s.cursor)) { G.Audio.sfx('back'); return; }
       s.locked = true; s.lockT = 0; G.Audio.sfx('morph');
       // push the other players' cursors off this ranger
-      for (const o of this.slots) if (o !== s && !o.locked && o.cursor === s.cursor) o.cursor = this.freeIndex(o.cursor, 1);
+      for (const o of this.slots) if (o !== s && !o.locked && o.cursor === s.cursor) { o.cursor = this.freeIndex(o.cursor, 1); o.skin = 0; }
     },
     // one step back: confirmed -> choosing -> out
     back(s) {
@@ -105,11 +110,15 @@
     // everybody confirmed (the short wait keeps a double press from starting the game by accident)
     ready() { return this.slots.length > 0 && this.slots.every((s) => s.locked && s.lockT > 20); },
     start() {
-      const sel = this.slots.map((s) => ({ slot: s.slot, dev: s.dev, hero: G.HEROES[s.cursor] }));
+      const sel = this.slots.map((s) => ({ slot: s.slot, dev: s.dev, hero: heroOf(s) }));
       G.Audio.sfx('go');
       G.transition(() => G.setScene('game', sel));
     },
-    move(s, i) { if (i !== s.cursor && !this.lockedBy(i)) { s.cursor = i; G.Audio.sfx('select'); } },
+    move(s, i) { if (i !== s.cursor && !this.lockedBy(i)) { s.cursor = i; s.skin = 0; G.Audio.sfx('select'); } },
+    nextSkin(s, dir) {
+      const n = G.HEROES[s.cursor].skins.length;
+      if (n > 1) { s.skin = (s.skin + dir + n) % n; G.Audio.sfx('select'); }
+    },
     // the mouse belongs to the KEYBOARD 1 player; right click = one step back
     updateMouse() {
       const m = I().mouse, dev = I().byId.kb1, s = this.slots.find((q) => q.dev === dev);
@@ -121,6 +130,7 @@
       if (i !== s.slot) return;
       if (s.locked) { if (m.click) this.back(s); return; }
       const x = cardX(i), col = Math.floor((m.x - x - CELL.x) / CELL.w), row = Math.floor((m.y - CY - CELL.y) / CELL.h);
+      if (m.over(x, CY + SKIN.y, CW, SKIN.h) && G.HEROES[s.cursor].skins.length > 1) { if (m.click) this.nextSkin(s, m.x < x + CW / 2 ? -1 : 1); return; }
       if (col >= 0 && col < CELL.cols && row >= 0 && row < 2) {
         const h = row * CELL.cols + col;
         if (m.moved || m.click) this.move(s, h);
@@ -145,6 +155,7 @@
         if (d.p.left) this.move(s, this.freeIndex(s.cursor - 1, -1));
         if (d.p.right) this.move(s, this.freeIndex(s.cursor + 1, 1));
         if (d.p.up || d.p.down) this.move(s, this.freeIndex(s.cursor + CELL.cols, 1));
+        if (d.p.run || d.p.morph || (d.type !== 'gp' && d.p.jump)) this.nextSkin(s, 1);
         if (d.p.confirm) this.lock(s);
       }
     },
@@ -196,7 +207,7 @@
         this.drawNumber(ctx, i, x, true);
         return;
       }
-      const h = G.HEROES[s.cursor], edge = s.locked ? h.color : GOLD;
+      const h = heroOf(s), edge = s.locked ? h.color : GOLD;
       if (!s.locked) { // glow around the card being edited
         const a = 0.16 + 0.08 * Math.sin(this.t * 0.1);
         for (let k = 1; k <= 3; k++) { ctx.fillStyle = `rgba(255,190,70,${a / k})`; ctx.fillRect(x - k, y - k, CW + 2 * k, CH + 2 * k); }
@@ -207,7 +218,12 @@
       for (let k = 0; k < 7; k++) px(ctx, edge, x + CW - 13, y + 6 + k, k + 1, 1);
       for (let k = 0; k < 3; k++) { px(ctx, edge, x + 10 + k, y + 2, 5 - 2 * k, k + 1); px(ctx, edge, x + CW - 5 + k, y + 62 + k, 3 - k, 7 - 2 * k); px(ctx, edge, x + 2, y + 128 + k, 3 - k, 7 - 2 * k); }
       name(ctx, h.name, mid, y + 14, CW - 8, INK);
-      G.text(ctx, 'MMPR', mid, y + 29, { c: INK, a: 'c' });
+      const many = h.skins.length > 1, choose = many && !s.locked;
+      if (choose) {
+        px(ctx, I().mouse.over(x, y + SKIN.y, CW, SKIN.h) && s.dev === I().byId.kb1 ? '#4a3468' : INK, x + 4, y + 28, CW - 8, 9);
+        arrow(ctx, GOLD, x + 6, y + 29, -1); arrow(ctx, GOLD, x + CW - 10, y + 29, 1);
+      }
+      G.text(ctx, many && (choose || s.skin) ? skinLabel(h) : 'MMPR', mid, y + 29, { c: choose ? CREAM : INK, a: 'c' });
       // portrait window
       px(ctx, INK, wx - 2, wy - 2, WIN.w + 4, WIN.h + 4); px(ctx, CREAM, wx, wy, WIN.w, WIN.h);
       const A = h.anims.morph, morph = s.locked && h.teen && s.lockT < G.animLen(h, 'morph');
@@ -258,7 +274,7 @@
     draw(ctx) {
       this.drawBack(ctx);
       for (let i = 0; i < N; i++) this.drawCard(ctx, i);
-      G.text(ctx, this.ready() ? 'SOCO / START OU CLIQUE EM INICIAR: COMECAR    ESC / B: MUDAR' : 'CLIQUE OU DIRECIONAL: COR    SOCO: CONFIRMAR    ESC / B: VOLTAR', G.W / 2, 252, { c: '#8a80b8', a: 'c' });
+      G.text(ctx, this.ready() ? 'SOCO / START OU CLIQUE EM INICIAR: COMECAR    ESC / B: MUDAR' : 'DIRECIONAL: COR   PULO / LB: SKIN   SOCO: CONFIRMAR   ESC / B: VOLTAR', G.W / 2, 252, { c: '#8a80b8', a: 'c' });
     },
   };
 })();
