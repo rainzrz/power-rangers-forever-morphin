@@ -1,7 +1,7 @@
 'use strict';
 // Character select, Castle Crashers style: one tall window per player inside a single golden frame.
 // Up/down = ranger, left/right = skin, TAB (LB/RB) = season, confirm = the gem turns green.
-// Everything is drawn by code; the busts come from art/raw/portrait_<colour>.png (Mighty Morphin) or portrait_<ranger id>[--<skin>].png (until then: a close-up of the sprite).
+// Everything is drawn by code; the busts come from the _painel.png of each ranger or skin folder (until then: a close-up of the sprite).
 (function () {
   const I = () => G.Input;
   const INK = '#15112a', CREAM = '#fdeec8', GOLD = '#f0b840', GOLD_L = '#ffe9a8', GOLD_M = '#d59a3c', GOLD_D = '#8c5520', BROWN = '#4a2a18';
@@ -84,7 +84,7 @@
     return (bgs[key] = c);
   }
   function hero(ctx, def, x, y) { // head and chest, filling the window
-    const P = G.Art.cv, art = P['portrait_' + (def.art || def.key)] || (def.mmpr && def === def.skins[0] && P['portrait_' + def.id.toLowerCase()]); // a skin without its own portrait shows the sprite
+    const art = def.panel; // a skin without its own panel shows the sprite
     if (art) {
       const k = 192 / art.height, b = sharp(art); // head to hands; the rest is cut by the window
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';

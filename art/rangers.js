@@ -15,6 +15,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": "painel-mighty-morphin-jason-red-ranger",
     "skins": [
      {
       "name": "DRAGON ARMOR",
@@ -22,7 +23,8 @@ G.RANGERTEAMS = [
       "packs": [
        "body-green",
        "mighty-morphin-jason-red-ranger--dragon-armor"
-      ]
+      ],
+      "panel": "painel-mighty-morphin-jason-red-ranger--dragon-armor"
      }
     ]
    },
@@ -35,6 +37,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": "painel-mighty-morphin-billy-blue-ranger",
     "skins": []
    },
    {
@@ -46,6 +49,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": "painel-mighty-morphin-trini-yellow-ranger",
     "skins": []
    },
    {
@@ -57,6 +61,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": "painel-mighty-morphin-kimberly-pink-ranger",
     "skins": []
    },
    {
@@ -68,6 +73,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-black"
     ],
+    "panel": "painel-mighty-morphin-zack-black-ranger",
     "skins": []
    },
    {
@@ -79,6 +85,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-green"
     ],
+    "panel": "painel-mighty-morphin-tommy-green-ranger",
     "skins": []
    },
    {
@@ -90,6 +97,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": "painel-mighty-morphin-jason-red-ranger",
     "skins": []
    },
    {
@@ -101,6 +109,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": "painel-mighty-morphin-trini-yellow-ranger",
     "skins": []
    },
    {
@@ -112,6 +121,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": "painel-mighty-morphin-kimberly-pink-ranger",
     "skins": []
    },
    {
@@ -123,6 +133,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-black"
     ],
+    "panel": "painel-mighty-morphin-zack-black-ranger",
     "skins": []
    },
    {
@@ -135,6 +146,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-white"
     ],
+    "panel": "painel-mighty-morphin-tommy-white-ranger",
     "skins": []
    }
   ]
@@ -152,6 +164,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -163,6 +176,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -174,6 +188,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -185,6 +200,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-black"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -197,6 +213,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-white"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -214,6 +231,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -225,6 +243,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -236,6 +255,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -247,6 +267,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -258,6 +279,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-green"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -270,6 +292,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-gold"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -282,6 +305,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-gold"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -299,6 +323,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -310,6 +335,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -321,6 +347,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -332,6 +359,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -343,6 +371,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -354,6 +383,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -365,6 +395,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -376,6 +407,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -387,6 +419,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-black"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -398,6 +431,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-green"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -409,6 +443,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-green"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -426,6 +461,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -437,6 +473,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -448,6 +485,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -459,6 +497,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -470,6 +509,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-black"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -482,6 +522,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-silver"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -499,6 +540,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -510,6 +552,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -521,6 +564,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -532,6 +576,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -543,6 +588,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -554,6 +600,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-black"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -565,6 +612,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-green"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -582,6 +630,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -593,6 +642,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -604,6 +654,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -615,6 +666,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -626,6 +678,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-green"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -638,6 +691,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-silver"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -655,6 +709,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -666,6 +721,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -677,6 +733,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -688,6 +745,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -699,6 +757,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -710,6 +769,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-green"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -727,6 +787,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -738,6 +799,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -749,6 +811,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -760,6 +823,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-black"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -772,6 +836,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-white"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -784,6 +849,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-silver"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -801,6 +867,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -812,6 +879,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -823,6 +891,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -834,6 +903,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-green"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -846,6 +916,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-navy"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -858,6 +929,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-crimson"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -875,6 +947,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -886,6 +959,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -897,6 +971,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -908,6 +983,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-black"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -920,6 +996,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-white"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -937,6 +1014,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -948,6 +1026,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -959,6 +1038,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -970,6 +1050,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -981,6 +1062,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-black"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -992,6 +1074,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-green"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1004,6 +1087,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-white"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1016,6 +1100,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-white"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1028,6 +1113,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-white"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -1045,6 +1131,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1056,6 +1143,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1067,6 +1155,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1078,6 +1167,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1089,6 +1179,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-green"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1101,6 +1192,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-white"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1113,6 +1205,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-gold"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1125,6 +1218,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-purple"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -1142,6 +1236,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1153,6 +1248,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1164,6 +1260,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1175,6 +1272,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1186,6 +1284,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-black"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1198,6 +1297,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-silver"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -1215,6 +1315,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1226,6 +1327,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1237,6 +1339,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1248,6 +1351,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-black"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1259,6 +1363,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-green"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1271,6 +1376,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-white"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1283,6 +1389,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-purple"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1295,6 +1402,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-aqua"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -1312,6 +1420,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1323,6 +1432,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1334,6 +1444,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1345,6 +1456,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-black"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1356,6 +1468,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-green"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1368,6 +1481,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-silver"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1380,6 +1494,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-gold"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -1397,6 +1512,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1408,6 +1524,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1419,6 +1536,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1430,6 +1548,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1441,6 +1560,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-green"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1453,6 +1573,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-gold"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -1470,6 +1591,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1481,6 +1603,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1492,6 +1615,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1503,6 +1627,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1514,6 +1639,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1525,6 +1651,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-green"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1537,6 +1664,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-gold"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -1554,6 +1682,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1565,6 +1694,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1576,6 +1706,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1587,6 +1718,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1598,6 +1730,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-black"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1610,6 +1743,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-silver"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -1627,6 +1761,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1638,6 +1773,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1649,6 +1785,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1660,6 +1797,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1671,6 +1809,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-green"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1683,6 +1822,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-silver"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -1700,6 +1840,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1711,6 +1852,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1722,6 +1864,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1733,6 +1876,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-black"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1744,6 +1888,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-green"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1756,6 +1901,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-gold"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1768,6 +1914,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-purple"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1780,6 +1927,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-graphite"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -1797,6 +1945,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1808,6 +1957,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1819,6 +1969,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1830,6 +1981,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-black"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1841,6 +1993,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-green"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1853,6 +2006,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-silver"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1865,6 +2019,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-gold"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1877,6 +2032,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-purple"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1889,6 +2045,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-graphite"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1901,6 +2058,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-aqua"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -1918,6 +2076,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1929,6 +2088,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1940,6 +2100,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1951,6 +2112,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1963,6 +2125,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-white"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -1975,6 +2138,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-gold"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -1992,6 +2156,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2003,6 +2168,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2014,6 +2180,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2025,6 +2192,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2037,6 +2205,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-white"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2049,6 +2218,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-gold"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -2066,6 +2236,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2077,6 +2248,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2088,6 +2260,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-yellow"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2100,6 +2273,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-silver"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2112,6 +2286,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-gold"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -2129,6 +2304,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2140,6 +2316,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2151,6 +2328,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-pink"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2162,6 +2340,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-black"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2173,6 +2352,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-green"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2185,6 +2365,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-gold"
     ],
+    "panel": null,
     "skins": []
    }
   ]
@@ -2202,6 +2383,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-red"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2213,6 +2395,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-blue"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2224,6 +2407,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-black"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2235,6 +2419,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-black"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2246,6 +2431,7 @@ G.RANGERTEAMS = [
     "packs": [
      "body-green"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2258,6 +2444,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-white"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2270,6 +2457,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-gold"
     ],
+    "panel": null,
     "skins": []
    },
    {
@@ -2282,6 +2470,7 @@ G.RANGERTEAMS = [
      "body-red",
      "template-orange"
     ],
+    "panel": null,
     "skins": []
    }
   ]

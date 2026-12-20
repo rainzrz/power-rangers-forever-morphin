@@ -13,12 +13,12 @@ const stamp = (f) => { try { const s = fs.statSync(f); return Math.max(s.mtimeMs
 function newest(dir) {
   let list, t = 0;
   try { list = fs.readdirSync(dir, { withFileTypes: true }); } catch { return 0; }
-  const sheet = list.some((e) => e.name === '_folha.png'); // painted on a sheet: no other image of the folder counts
+  const panel = (n) => /^_?painel\./i.test(n), sheet = list.some((e) => e.name === '_folha.png'); // painted on a sheet: no other image of the folder counts
   try { t = fs.statSync(dir).mtimeMs; } catch { return 0; } // something was added or removed
   for (const e of list) {
     const f = path.join(dir, e.name);
     if (e.isDirectory()) t = Math.max(t, newest(f));
-    else if (sheet ? e.name === '_folha.png' : /\.png$/i.test(e.name)) t = Math.max(t, stamp(f));
+    else if (panel(e.name) || (sheet ? e.name === '_folha.png' : /\.png$/i.test(e.name))) t = Math.max(t, stamp(f));
   }
   return t;
 }

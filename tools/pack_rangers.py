@@ -5,6 +5,7 @@
 art/Rangers/<Team>/<Name> _ <Title>/        one ranger; empty folders get the sheet of their colour
     _folha.png                              the sheet to paint (see skin_sheet.py)
     _modelo.json                            template it came from; a sheet nobody edited follows changes of its template
+    _painel.png                             its picture in the character select (optional; also inside a skin folder)
     skins/<SKIN NAME>/                      a new, empty folder gets a copy of the ranger's sheet; loose frames work too;
                                             a sheet painted over the template of another colour keeps that one's poses and moves
 art/Rangers/templates/<Colour>/             sheet of each colour, plus _guia.png and _mapa.json (valid for every ranger of it)
@@ -20,6 +21,7 @@ import numpy as np
 from PIL import Image
 from ranger_table import TEAMS, BODIES, RAMPS, template_of
 from skin_sheet import SheetError, cut, export, frames
+import panel
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(ROOT, 'art')
@@ -31,6 +33,7 @@ STATE = os.path.join(PACKS, '_state.json')
 MAIN = 'Mighty Morphin'
 VERSION = 1  # raise it to rebuild every pack
 ATLAS_W = 2048
+PANEL_DROP = {'mighty-morphin-tommy-green-ranger': 1 / 32, 'mighty-morphin-tommy-white-ranger': 1 / 32}  # panels drawn higher than the others
 
 
 def norm(path, color, size):
@@ -174,6 +177,27 @@ class Builder:
         print('%s: %d quadros, %.0f KB' % (label, len(table), buf.tell() / 1024))
         return [pid]
 
+    def panel(self, rid, d, label):
+        """write art/packs/painel-<rid>.js from the panel in folder d. Returns its id, or None if there is no panel"""
+        file, pid, drop = panel.find(d), 'painel-' + rid, PANEL_DROP.get(rid, 0)
+        if not file:
+            return None
+        key, out = sha(file, str(drop)), os.path.join(PACKS, pid + '.js')
+        if self.state.get(pid, {}).get('key') != key or not os.path.exists(out):
+            try:
+                im = panel.load(file, drop)
+            except Exception as e:
+                print('!! %s: nao consegui ler o painel (%s)' % (label, e))
+                return None
+            buf = io.BytesIO()
+            im.save(buf, 'PNG', optimize=True)
+            with open(out, 'w', encoding='utf-8') as f:
+                f.write('G.PACKS[%s] = {"img":"data:image/png;base64,%s"};\n' % (json.dumps(pid), base64.b64encode(buf.getvalue()).decode()))
+            self.built += 1
+            print('%s: painel %dx%d, %.0f KB' % (label, im.width, im.height, buf.tell() / 1024))
+        self.used[pid] = {'key': key, 'empty': False}
+        return pid
+
     def finish(self, teams):
         for f in os.listdir(PACKS):
             if f.endswith('.js') and f[:-3] not in self.used:
@@ -190,6 +214,8 @@ def main():
     B = Builder()
     slug = lambda *t: re.sub(r'[^a-z0-9]+', '-', '_'.join(t).lower().replace('_', '~')).strip('-')
     sheet = lambda d: os.path.join(d, '_folha.png')
+    for d, _, _ in os.walk(RANGERS):  # fix the panel names before the loose frames are read
+        panel.find(d)
     # 1. drawn rangers and one template sheet per colour
     body_of = lambda c: c if c in BODIES else 'Red'
     tpl = {}  # colour -> {packs, sha, frames()}
@@ -293,10 +319,13 @@ def main():
                 else:
                     make, key = (lambda: frames(sd)), folder_sha(sd) + own_sha
                 body = tpl[base]['body'] if base else T['body']
-                skins.append({'name': k.upper(), 'body': body.lower(), 'packs': below_skin + B.pack(sid, key, make, body, sl)})
-            L.append({'id': rid, 'name': name.upper(), 'title': re.sub(r' Ranger$', '', title).upper(), 'color': model.lower(), 'body': T['body'].lower(), 'packs': packs, 'skins': skins, 'drawn': drawn})
+                skins.append({'name': k.upper(), 'body': body.lower(), 'packs': below_skin + B.pack(sid, key, make, body, sl), 'panel': B.panel(sid, sd, sl)})
+            L.append({'id': rid, 'name': name.upper(), 'title': re.sub(r' Ranger$', '', title).upper(), 'color': model.lower(), 'body': T['body'].lower(), 'packs': packs, 'panel': B.panel(rid, path, label), 'skins': skins, 'drawn': drawn})
         if L:
             L.sort(key=lambda r: (not r['drawn'], [c.lower() for c in colors].index(r['color']), r['name']))
+            for r in L:
+                if team == MAIN and not r['panel']:  # same suit: Rocky shows Jason's panel until he has his own
+                    r['panel'] = next((o['panel'] for o in L if o['drawn'] and o['color'] == r['color']), None)
             for r in L:
                 del r['drawn']
             teams.append({'name': team, 'short': short.get(team, team.upper()[:8]), 'rangers': L})

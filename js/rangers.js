@@ -316,18 +316,23 @@
 
   // ---------- loading ----------
   const packs = {}, sets = {};
-  // one file of art/packs (a script, so it also works from file://) -> {name: Frame}
-  const loadPack = (id) => packs[id] || (packs[id] = new Promise((res, rej) => {
+  // one file of art/packs (a script, so it also works from file://) -> its image
+  const loadFile = (id) => new Promise((res, rej) => {
     const s = document.createElement('script');
     s.src = 'art/packs/' + id + '.js';
-    s.onload = res; s.onerror = () => { delete packs[id]; rej(new Error('art/packs/' + id + '.js nao encontrado')); };
+    s.onload = res; s.onerror = () => { rej(new Error('art/packs/' + id + '.js nao encontrado')); };
     document.head.appendChild(s);
-  }).then(() => loadImg(G.PACKS[id].img)).then((im) => {
+  }).then(() => loadImg(G.PACKS[id].img));
+  // -> {name: Frame}
+  const loadPack = (id) => packs[id] || (packs[id] = loadFile(id).then((im) => {
     const T = G.PACKS[id].frames, out = {};
     for (const n in T) out[n] = new Frame(im, T[n]);
     delete G.PACKS[id];
     return out;
-  }));
+  }, (e) => { delete packs[id]; throw e; }));
+  // picture of the character select; without one (or if it fails to load) the select shows the sprite
+  const panels = {};
+  const loadPanel = (id) => !id ? null : panels[id] || (panels[id] = loadFile(id).then((im) => { delete G.PACKS[id]; return im; }, () => { delete panels[id]; return null; }));
   // frames of a list of packs, each one over the previous; rangers with the same list share them
   const loadSet = (ids) => sets[ids] || (sets[ids] = Promise.all(ids.map(loadPack)).then((L) => Object.assign({}, ...L), (e) => { delete sets[ids]; throw e; }));
 
@@ -358,8 +363,9 @@
     };
     def.teen = !!fr.teen_idle_01;
     wear(def, fr);
+    def.panel = await loadPanel(r.panel);
     def.skins = [def];
-    for (const k of r.skins) { const v = Object.create(def); v.skinName = k.name; v.art = r.id + '--' + k.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'); const f = await loadSet(k.packs); if (k.body !== r.body) Object.assign(v, style(k.body, f)); wear(v, f); def.skins.push(v); }
+    for (const k of r.skins) { const v = Object.create(def); v.skinName = k.name; v.panel = await loadPanel(k.panel); const f = await loadSet(k.packs); if (k.body !== r.body) Object.assign(v, style(k.body, f)); wear(v, f); def.skins.push(v); }
     return def;
   }
   // rangers of the i-th team (team.defs is set once they are ready)
