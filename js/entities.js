@@ -773,7 +773,7 @@
       }
       // phase checks
       const frac = this.hp / this.maxHp;
-      if (!this.rage && frac < 0.5) {
+      if (!this.rage && this.hp > 0 && frac < 0.5) {
         this.rage = true;
         this.scene.enemyCoolMul = 0.6;
         this.scene.bossTalk([G.TEXT.bossRage], 140);

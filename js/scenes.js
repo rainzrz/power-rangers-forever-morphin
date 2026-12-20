@@ -86,8 +86,8 @@
 
   // ---------------- Title ----------------
   SC.title = {
-    items: ['INICIAR JOGO', 'CONTROLES', 'TELA CHEIA (F2)'],
-    enter() { this.t = 0; this.sel = 0; G.Audio.play('title'); },
+    items: ['INICIAR JOGO', 'CONTROLES', 'CONFIGURACOES'],
+    enter() { this.t = 0; this.sel = 0; G.Audio.play('title', { fade: 0.6 }); },
     update() {
       this.t++;
       const up = I().any('up'), down = I().any('down');
@@ -98,7 +98,7 @@
         G.Audio.sfx('confirm');
         if (this.sel === 0) G.transition(() => G.setScene('story'));
         if (this.sel === 1) G.transition(() => G.setScene('controls'));
-        if (this.sel === 2) I().toggleFullscreen();
+        if (this.sel === 2) G.transition(() => G.setScene('settings'));
       }
     },
     draw(ctx) {
@@ -122,14 +122,14 @@
         if (on) { ctx.fillStyle = 'rgba(255,64,128,0.35)'; ctx.fillRect(G.W / 2 - 70, y - 3, 140, 13); }
         G.text(ctx, (on ? '> ' : '  ') + it + (on ? ' <' : '  '), G.W / 2, y, { c: on ? '#fff27a' : '#ffffff', a: 'c', ol: '#120a1a' });
       });
-      G.text(ctx, 'M: MUDO   F2: TELA CHEIA', 4, G.H - 9, { c: '#c8b8e8', ol: '#120a1a' });
+      if (G.Audio.muted) G.text(ctx, 'SOM DESLIGADO', 4, G.H - 9, { c: '#c8b8e8', ol: '#120a1a' });
       G.text(ctx, 'MVP 2026', G.W - 4, G.H - 9, { c: '#c8b8e8', a: 'r', ol: '#120a1a' });
     },
   };
 
   // ---------------- Story ----------------
   SC.story = {
-    enter() { this.t = 0; },
+    enter() { this.t = 0; G.Audio.play('opening', { fade: 0.4 }); },
     update() {
       this.t++;
       if (I().any('confirm') || I().any('cancel') || this.t > 520) G.transition(() => G.setScene('select'));
@@ -189,6 +189,13 @@
     },
   };
 
+  // ---------------- Settings ----------------
+  SC.settings = {
+    enter() { this.t = 0; G.Settings.open(); },
+    update() { this.t++; if (!G.fade.dir && G.Settings.update()) G.transition(() => G.setScene('title')); },
+    draw(ctx) { drawBackdrop(ctx, this.t, 1400 + this.t * 0.4); dim(ctx, 0.75); G.Settings.draw(ctx); },
+  };
+
   // ---------------- Character select ----------------
   const skinsOf = (h) => h.skins || [h];
   SC.select = {
@@ -197,7 +204,8 @@
       this.slots = []; // {dev, cursor, locked}
       this.count = -1;
       this.focus = 0;
-      G.Audio.play('select');
+      G.Audio.play('select', { fade: 0.6 });
+      G.Audio.preload('stage1');
     },
     lockedBy(i) { return this.slots.find((s) => s.locked && s.cursor === i); },
     freeIndex(from, dir) {
@@ -335,7 +343,7 @@
     enter(players) { this.t = 0; this.ps = players || []; G.Audio.play('victory'); },
     update() {
       this.t++;
-      if (this.t > 360 && !G.Audio.song) G.Audio.play('title');
+      if (this.t > 360 && !G.Audio.song) G.Audio.play('opening'); // after the fanfare: the Power Rangers theme
       if (this.t > 90 && I().any('confirm')) { G.Audio.sfx('confirm'); G.transition(() => G.setScene('title')); }
     },
     draw(ctx) {

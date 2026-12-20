@@ -1,38 +1,190 @@
 'use strict';
-// Synthesized chiptune SFX + step sequencer music (WebAudio, no asset files)
+// Synthesized chiptune SFX (WebAudio) + MP3 soundtracks (art/Soundtracks) with chiptune fallback
 (function () {
   const A = {
     ctx: null, master: null, sfxBus: null, musBus: null, noiseBuf: null, pulse: null, pulse12: null,
-    song: null, songName: '', step: 0, nextTime: 0, timer: null, muted: false, musVol: 0.32, sfxVol: 0.55,
+    song: null, songName: '', step: 0, nextTime: 0, timer: null,
+    muted: false, ducked: false,
+    vol: { master: 100, music: 50, sfx: 50 }, // player settings in % (js/settings.js)
+    masterMax: 0.8, musMax: 0.64, bgmMax: 0.9, sfxMax: 1.1, // gains at 100%
+    bgm: null, fadeTimer: null,
   };
   G.Audio = A;
 
-  A.init = () => {
-    if (A.ctx) { if (A.ctx.state === 'suspended') A.ctx.resume(); return; }
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    const ctx = (A.ctx = new AC());
-    A.master = ctx.createGain(); A.master.gain.value = 0.8; A.master.connect(ctx.destination);
-    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
-    comp.connect(A.master);
-    A.sfxBus = ctx.createGain(); A.sfxBus.gain.value = A.sfxVol; A.sfxBus.connect(comp);
-    A.musBus = ctx.createGain(); A.musBus.gain.value = A.musVol; A.musBus.connect(comp);
-    const len = ctx.sampleRate * 1.5;
-    A.noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const d = A.noiseBuf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    const pw = (duty) => {
-      const n = 32, re = new Float32Array(n), im = new Float32Array(n);
-      for (let k = 1; k < n; k++) im[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * duty);
-      return ctx.createPeriodicWave(re, im);
+  const TRACK_DIR = 'art/Soundtracks/';
+  const TRACKS = {
+    opening:    { file: '01. Opening Theme (Power Rangers Theme).mp3', loop: false, fallback: 'title' },
+    menu:       { file: '02. Main Menu Theme.mp3', loop: true, fallback: 'title' },
+    title:      { file: '02. Main Menu Theme.mp3', loop: true, fallback: 'title' },
+    select:     { file: '03. Ranger Select and Stage Select.mp3', loop: true, fallback: 'select' },
+    stage:      { file: "09. Side Scrolling Beat'Em Up Stage BGM 01.mp3", loop: true, fallback: 'stage' },
+    stage1:     { file: "09. Side Scrolling Beat'Em Up Stage BGM 01.mp3", loop: true, fallback: 'stage' },
+    stage2:     { file: "11. Side Scrolling Beat'Em Up Stage BGM 02.mp3", loop: true, fallback: 'stage' },
+    stage3:     { file: "19. Side Scrolling Beat'Em Up Stage BGM 04.mp3", loop: true, fallback: 'stage' },
+    stage4:     { file: "20. Side Scrolling Beat'Em Up Stage BGM 05.mp3", loop: true, fallback: 'stage' },
+    boss:       { file: '18. Megazord Battle BGM.mp3', loop: true, fallback: 'boss' },
+    stageclear: { file: '23. Stage Clear.mp3', loop: false, fallback: 'victory' },
+    victory:    { file: '23. Stage Clear.mp3', loop: false, fallback: 'victory' },
+    gameover:   { file: '24. Game Over.mp3', loop: false, fallback: 'gameover' },
+  };
+  const cache = {}; // file -> { file, el, loop, fade, rate, failed, ended, waiting }
+
+  function targetVol() {
+    return A.muted ? 0 : A.bgmMax * A.vol.music / 100 * A.vol.master / 100 * (A.ducked ? 0.28 : 1);
+  }
+
+  // gains of the synthesized side (effects + fallback chiptunes)
+  function applyGains() {
+    if (!A.ctx) return;
+    A.master.gain.value = A.muted ? 0 : A.masterMax * A.vol.master / 100;
+    A.sfxBus.gain.value = A.sfxMax * A.vol.sfx / 100;
+    A.musBus.gain.value = A.musMax * A.vol.music / 100 * (A.ducked ? 0.28 : 1);
+  }
+
+  function applyVolumes() {
+    let activeFade = false;
+    const tv = targetVol();
+    for (const k in cache) {
+      const e = cache[k];
+      if (!e.el) continue;
+      e.el.muted = A.muted;
+      if (e === A.bgm) {
+        if (e.fade < 1) {
+          e.fade = Math.min(1, e.fade + e.rate);
+          if (e.fade < 1) activeFade = true;
+        }
+        e.el.volume = G.clamp(e.fade * tv, 0, 1);
+      } else if (!e.el.paused) {
+        e.fade = Math.max(0, e.fade - e.rate);
+        if (e.fade <= 0.01) {
+          e.fade = 0;
+          e.el.volume = 0;
+          e.el.pause();
+          try { e.el.currentTime = 0; } catch (_) { /* ignore */ }
+        } else {
+          e.el.volume = G.clamp(e.fade * tv, 0, 1);
+          activeFade = true;
+        }
+      }
+    }
+    if (!activeFade && A.fadeTimer) {
+      clearInterval(A.fadeTimer);
+      A.fadeTimer = null;
+    }
+  }
+
+  function ensureFadeTimer() {
+    if (!A.fadeTimer) A.fadeTimer = setInterval(applyVolumes, 40);
+  }
+
+  function getEntry(def) {
+    let e = cache[def.file];
+    if (e) return e;
+    const el = typeof Audio !== 'undefined' ? new Audio() : null;
+    e = cache[def.file] = {
+      file: def.file,
+      el,
+      loop: !!def.loop,
+      fallback: def.fallback,
+      fade: 1,
+      rate: 1,
+      failed: !el,
+      ended: false,
+      waiting: false,
     };
-    A.pulse = pw(0.25); A.pulse12 = pw(0.125);
-    if (A.pendingSong) { const s = A.pendingSong; A.pendingSong = null; A.play(s); }
+    if (!el) return e;
+    el.preload = 'auto';
+    el.loop = !!def.loop;
+    el.src = TRACK_DIR + encodeURIComponent(def.file);
+    el.addEventListener('ended', () => {
+      if (!e.loop) {
+        e.ended = true;
+        if (A.bgm === e) A.song = null;
+      }
+    });
+    el.addEventListener('error', () => {
+      e.failed = true;
+      if (A.bgm === e) {
+        A.bgm = null;
+        playChip(e.fallback);
+      }
+    });
+    return e;
+  }
+
+  function tryStartEntry(e) {
+    if (!e || !e.el || e.failed) return;
+    e.el.muted = A.muted;
+    e.el.volume = G.clamp(e.fade * targetVol(), 0, 1);
+    const p = e.el.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => { e.waiting = false; }).catch(() => {
+        // Autoplay blocked until first user gesture; A.init() will resume it
+        e.waiting = true;
+      });
+    }
+  }
+
+  A.preload = (name) => {
+    const def = TRACKS[name];
+    if (def) getEntry(def);
+  };
+
+  A.init = () => {
+    if (!A.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        const ctx = (A.ctx = new AC());
+        A.master = ctx.createGain(); A.master.connect(ctx.destination);
+        const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+        comp.connect(A.master);
+        A.sfxBus = ctx.createGain(); A.sfxBus.connect(comp);
+        A.musBus = ctx.createGain(); A.musBus.connect(comp);
+        applyGains();
+        const len = ctx.sampleRate * 1.5;
+        A.noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = A.noiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        const pw = (duty) => {
+          const n = 32, re = new Float32Array(n), im = new Float32Array(n);
+          for (let k = 1; k < n; k++) im[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * duty);
+          return ctx.createPeriodicWave(re, im);
+        };
+        A.pulse = pw(0.25); A.pulse12 = pw(0.125);
+      }
+    } else if (A.ctx.state === 'suspended') {
+      A.ctx.resume();
+    }
+    if (A.bgm && !A.bgm.failed && A.bgm.el && A.bgm.el.paused && !A.bgm.ended) {
+      tryStartEntry(A.bgm);
+    }
+    if (A.pendingSong) {
+      const s = A.pendingSong;
+      A.pendingSong = null;
+      playChip(s);
+    }
   };
 
   A.toggleMute = () => {
     A.muted = !A.muted;
-    if (A.master) A.master.gain.value = A.muted ? 0 : 0.8;
+    applyGains();
+    applyVolumes();
+  };
+
+  // which: 'master' | 'music' | 'sfx', v: 0..100
+  A.setVolume = (which, v) => {
+    A.vol[which] = G.clamp(v, 0, 100);
+    applyGains();
+    applyVolumes();
+  };
+
+  // lower the music while the game is paused / on the continue screen; starting another track restores it
+  A.setPaused = (paused) => {
+    const d = !!paused;
+    if (A.ducked === d) return;
+    A.ducked = d;
+    applyGains();
+    applyVolumes();
   };
 
   function osc(type, f0, f1, t, dur, vol, bus, attack = 0.005) {
@@ -193,7 +345,7 @@
 
   function schedule() {
     const s = A.song;
-    if (!s || !A.ctx) return;
+    if (!s || !s.tracks || !A.ctx) return; // nothing to sequence (silence, or an MP3 is playing)
     const stepDur = 60 / s.bpm / 4;
     while (A.nextTime < A.ctx.currentTime + 0.15) {
       if (s.once && A.step >= s.len) { A.song = null; return; }
@@ -212,14 +364,97 @@
     }
   }
 
-  A.play = (name) => {
+  function playChip(name) {
+    if (!name || !SONGS[name]) return;
     if (!A.ctx) { A.pendingSong = name; return; }
-    if (A.songName === name && A.song) return;
-    A.songName = name;
     A.song = SONGS[name];
     A.step = 0;
     A.nextTime = A.ctx.currentTime + 0.08;
     if (!A.timer) A.timer = setInterval(schedule, 25);
+  }
+
+  A.isPlaying = () => {
+    if (A.bgm && !A.bgm.failed && A.bgm.el) {
+      return !A.bgm.ended && (!A.bgm.el.paused || A.bgm.waiting);
+    }
+    return !!A.song;
   };
-  A.stop = () => { A.song = null; A.songName = ''; };
+
+  A.play = (name, opts) => {
+    const o = opts || {};
+    const def = TRACKS[name];
+    if (A.ducked) {
+      if (A.songName !== name) for (const k in cache) cache[k].fade *= 0.28; // the old track fades out from its lowered volume
+      A.setPaused(false);
+    }
+    if (!def) {
+      if (A.songName === name && A.song && !o.restart) return;
+      A.stop();
+      A.songName = name;
+      playChip(name);
+      return;
+    }
+    const entry = getEntry(def);
+    entry.loop = !!def.loop;
+    if (entry.el) entry.el.loop = entry.loop;
+    if (entry.failed) {
+      if (A.songName === name && A.song && !o.restart) return;
+      A.stop(o); // silence the previous MP3 first
+      A.songName = name;
+      playChip(def.fallback);
+      return;
+    }
+    // stop any fallback chiptune sequencer
+    A.pendingSong = null;
+    if (A.bgm === entry && !entry.ended && (!entry.el.paused || entry.waiting) && !o.restart) {
+      A.songName = name;
+      A.song = entry;
+      return;
+    }
+    const fadeSec = o.fade || 0;
+    const rate = fadeSec > 0 ? 0.04 / fadeSec : 1;
+    for (const k in cache) {
+      const other = cache[k];
+      if (other !== entry && other.el && !other.el.paused) {
+        other.rate = rate;
+        if (fadeSec <= 0) {
+          other.fade = 0;
+          other.el.pause();
+          try { other.el.currentTime = 0; } catch (_) { /* ignore */ }
+        }
+      }
+    }
+    A.bgm = entry;
+    A.songName = name;
+    A.song = entry;
+    entry.ended = false;
+    entry.rate = 1;
+    entry.fade = 1; // only the old track fades: the new one keeps its attack
+    try { entry.el.currentTime = 0; } catch (_) { /* ignore */ }
+    tryStartEntry(entry);
+    if (fadeSec > 0) ensureFadeTimer();
+    else applyVolumes();
+  };
+
+  A.stop = (opts) => {
+    const fadeSec = (opts && opts.fade) || 0;
+    const rate = fadeSec > 0 ? 0.04 / fadeSec : 1;
+    A.bgm = null;
+    A.song = null;
+    A.songName = '';
+    A.pendingSong = null;
+    for (const k in cache) {
+      const e = cache[k];
+      e.waiting = false;
+      if (e.el && !e.el.paused) {
+        e.rate = rate;
+        if (fadeSec <= 0) {
+          e.fade = 0;
+          e.el.pause();
+          try { e.el.currentTime = 0; } catch (_) { /* ignore */ }
+        }
+      }
+    }
+    if (fadeSec > 0) ensureFadeTimer();
+  };
 })();

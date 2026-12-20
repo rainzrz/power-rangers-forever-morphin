@@ -38,8 +38,8 @@
     keys[e.code] = true;
     if (gameKeys.has(e.code)) e.preventDefault();
     G.Audio && G.Audio.init();
-    if (e.code === 'KeyM') G.Audio.toggleMute();
-    if (e.code === 'F2') toggleFullscreen();
+    if (e.code === 'KeyM' && !e.repeat) { G.Audio.toggleMute(); G.Settings.save(); }
+    if (e.code === 'F2' && !e.repeat) toggleFullscreen();
     if (e.code === 'F3') G.debug = !G.debug;
   });
   window.addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -48,7 +48,8 @@
   window.addEventListener('gamepadconnected', () => G.Audio && G.Audio.init());
 
   function toggleFullscreen() {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    // browsers refuse this without a recent key press or click (e.g. from a gamepad)
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
     else document.exitFullscreen && document.exitFullscreen();
   }
   I.toggleFullscreen = toggleFullscreen;
@@ -94,7 +95,7 @@
   I.any = (b) => I.devices.find((d) => d.p[b]) || null;
   I.hint = (id) => (KB[id] ? KB[id].hint : 'X/Y:SOCO  A:PULO  B:ESPECIAL');
   I.rumble = (d, strong = 0.5, ms = 120) => {
-    if (!d || d.type !== 'gp' || !d.pad || !d.pad.vibrationActuator) return;
+    if (!G.Settings.rumble || !d || d.type !== 'gp' || !d.pad || !d.pad.vibrationActuator) return;
     try { d.pad.vibrationActuator.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: strong * 0.6 }); } catch (e) { /* ignore */ }
   };
 })();

@@ -11,6 +11,7 @@
     { at: 2280, groups: [['CLOWN', 'BLADE', 'BOMB', 'PUNK'], ['FIST', 'FIST', 'AXE'], ['MEGA', 'CLOWN', 'BLADE']] },
     { at: 3120, boss: true },
   ];
+  const STAGE_BGM = ['stage1', 'stage1', 'stage2', 'stage3', 'stage4']; // music of each wave, up to the boss
   const PROPS = [
     ['crate', 430, 214, 'food'], ['barrel', 700, 244, 'coin'], ['crate', 990, 200, 'core'], ['barrel', 1240, 230, 'food'],
     ['crate', 1500, 250, 'coin'], ['barrel', 1880, 206, 'core'], ['crate', 2080, 236, 'food'], ['barrel', 2400, 214, 'coin'],
@@ -29,7 +30,7 @@
       this.banner = { title: 'FASE 1', sub: 'NEON HARBOR - PORTO NEON', t: 0, dur: 150 };
       this.cutIn = null; this.talk = null;
       this.state = 'play';
-      this.paused = false; this.pauseSel = 0;
+      this.paused = false; this.pauseSel = 0; this.settingsOpen = false;
       this.bossActive = false; this.boss = null; this.bossDone = false;
       this.spawnQueue = [];
       this.cont = 0; this.clearT = 0; this.goT = 0; this.goShown = false;
@@ -39,8 +40,14 @@
       for (const s of sel) { const p = this.addPlayer(s.slot, s.dev, s.hero); p.respawn(); p.inv = 60; } // beam in
       G.lastSquad = this.players;
       this.updateTokens();
-      G.Audio.play('stage');
+      this.playStageMusic();
+      ['boss', 'victory', 'gameover'].forEach(G.Audio.preload);
       G.Audio.sfx('morph');
+    },
+    playStageMusic() {
+      const i = Math.min(this.waveI, STAGE_BGM.length - 1);
+      G.Audio.play(STAGE_BGM[i], { fade: 1.5 });
+      if (STAGE_BGM[i + 1]) G.Audio.preload(STAGE_BGM[i + 1]);
     },
     addPlayer(slot, dev, hero) {
       const n = this.players.length;
@@ -148,7 +155,7 @@
       this.boss = new G.Boss(G.BOSS, this.camX + G.W * 0.72, 214);
       this.boss.facing = -1;
       this.enemies.push(this.boss);
-      G.Audio.play('boss');
+      G.Audio.play('boss', { fade: 0.5 });
       this.banner = { title: 'PERIGO!', sub: 'GOLDAR SE APROXIMA', t: 0, dur: 110 };
       G.Audio.sfx('warp');
     },
@@ -165,7 +172,7 @@
     },
     onPlayerOut() {
       this.updateTokens();
-      if (this.players.every((p) => p.out)) { this.state = 'over'; this.cont = 600; G.Audio.play('gameover'); }
+      if (this.players.every((p) => p.out)) { this.state = 'over'; this.cont = 600; G.Audio.setPaused(true); }
     },
     // ---------- update ----------
     update() {
@@ -173,7 +180,7 @@
       if (this.banner) { this.banner.t++; if (this.banner.t >= this.banner.dur) this.banner = null; }
       // pause
       if (this.paused) { this.updatePause(); return; }
-      if (this.state === 'play' && this.players.some((p) => (p.dev.p.start || p.dev.p.back) && !p.out) && this.t > 30) { this.paused = true; this.pauseSel = 0; G.Audio.sfx('pause'); return; }
+      if (this.state === 'play' && this.players.some((p) => (p.dev.p.start || p.dev.p.back) && !p.out) && this.t > 30) { this.paused = true; this.pauseSel = 0; G.Audio.setPaused(true); G.Audio.sfx('pause'); return; }
       // join mid-game
       if (this.state === 'play' && this.players.length < 6) {
         for (const d of I.devices) {
@@ -194,10 +201,16 @@
     },
     updatePause() {
       const I = G.Input;
-      if (I.any('up') || I.any('down')) { this.pauseSel ^= 1; G.Audio.sfx('select'); }
-      if (I.any('start') && this.pauseSel === 0 || I.any('cancel')) { this.paused = false; G.Audio.sfx('pause'); return; }
+      if (this.settingsOpen) { // the music plays at its real volume while it is being adjusted
+        if (G.Settings.update()) { this.settingsOpen = false; G.Audio.setPaused(true); }
+        return;
+      }
+      const mv = (I.any('down') ? 1 : 0) - (I.any('up') ? 1 : 0);
+      if (mv) { this.pauseSel = (this.pauseSel + mv + 3) % 3; G.Audio.sfx('select'); }
+      if (I.any('start') && this.pauseSel === 0 || I.any('cancel')) { this.paused = false; G.Audio.setPaused(false); G.Audio.sfx('pause'); return; }
       if (I.any('confirm')) {
-        if (this.pauseSel === 0) { this.paused = false; G.Audio.sfx('pause'); }
+        if (this.pauseSel === 0) { this.paused = false; G.Audio.setPaused(false); G.Audio.sfx('pause'); }
+        else if (this.pauseSel === 1) { this.settingsOpen = true; G.Settings.open(); G.Audio.setPaused(false); G.Audio.sfx('confirm'); }
         else { G.Audio.sfx('back'); G.transition(() => G.setScene('title')); }
       }
     },
@@ -206,7 +219,7 @@
       if (this.players.some((p) => p.dev.p.confirm || p.dev.p.start) && this.cont < 560) {
         for (const p of this.players) p.revive();
         this.state = 'play';
-        G.Audio.play(this.bossActive ? 'boss' : 'stage');
+        G.Audio.setPaused(false);
         G.Audio.sfx('coin');
         this.updateTokens();
         return;
@@ -256,7 +269,7 @@
         if (next && !this.locked && this.camX >= next.at - 0.5 && this.state === 'play') {
           this.camX = next.at; this.locked = true; this.groupI = 0;
           if (next.boss) this.startBoss();
-          else this.spawnGroup(next.groups[0]);
+          else { this.spawnGroup(next.groups[0]); this.playStageMusic(); }
           this.goShown = false;
         }
         if (this.locked && next && !next.boss && this.spawnQueue.length === 0 && this.enemies.length === 0) {
@@ -340,10 +353,13 @@
         G.text(ctx, String(Math.max(0, Math.ceil(this.cont / 60))), G.W / 2, 78, { grad: ['#ffffff', '#ff3050'], s: 5, a: 'c', ol: '#120a1a' });
         if ((G.frame >> 4) % 2) G.text(ctx, 'APERTE START', G.W / 2, 130, { c: '#ffffff', a: 'c' });
       }
-      if (this.paused) {
+      if (this.paused && this.settingsOpen) {
+        ctx.fillStyle = 'rgba(12,6,24,0.8)'; ctx.fillRect(0, 0, G.W, G.H);
+        G.Settings.draw(ctx);
+      } else if (this.paused) {
         ctx.fillStyle = 'rgba(12,6,24,0.7)'; ctx.fillRect(0, 0, G.W, G.H);
         G.text(ctx, 'PAUSA', G.W / 2, 80, { grad: ['#ffffff', '#fff27a'], s: 4, a: 'c', ol: '#120a1a' });
-        ['CONTINUAR', 'SAIR PARA O MENU'].forEach((it, i) => {
+        ['CONTINUAR', 'CONFIGURACOES', 'SAIR PARA O MENU'].forEach((it, i) => {
           const on = i === this.pauseSel;
           G.text(ctx, (on ? '> ' : '') + it, G.W / 2, 132 + i * 16, { c: on ? '#fff27a' : '#ffffff', a: 'c', ol: '#120a1a' });
         });

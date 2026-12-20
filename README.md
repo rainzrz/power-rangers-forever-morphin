@@ -1,6 +1,6 @@
 # NOVA SQUAD: Neon Rumble (MVP)
 
-Beat 'em up 2.5D cooperativo, para até 6 jogadores locais. Foi feito em JavaScript puro, sem engine. Músicas e efeitos sonoros são gerados por código; os rangers vêm de `art/rangers.js`, os inimigos de `art/enemies.js` e o cenário pintado de `art/pack.js`.
+Beat 'em up 2.5D cooperativo, para até 6 jogadores locais. Foi feito em JavaScript puro, sem engine. As músicas são os MP3 de `art/Soundtracks` e os efeitos sonoros são gerados por código; os rangers vêm de `art/rangers.js`, os inimigos de `art/enemies.js` e o cenário pintado de `art/pack.js`.
 
 Os gráficos usam **three.js** no estilo "HD-2D":
 - **Cenário 3D de verdade:** prédios com fachadas em pixel art, toldos, postes, containers, armazém e fontes.
@@ -36,6 +36,8 @@ Se o navegador não tiver WebGL, o jogo volta sozinho para o renderizador 2D ori
 | Impacto no chão | Pulo + especial (gasta meia barra) |
 | Agarrar | Andar contra o inimigo. Soco x3, ou pulo para arremessar (segurar para trás inverte o lado) |
 | Golpe flamejante / Super | Especial com 1 barra / com 2 barras |
+
+Em **Configurações** (menu principal ou pausa) ficam os volumes (geral, música e efeitos), mudo, tela cheia e vibração do controle; tudo, menos a tela cheia, fica salvo no navegador.
 
 Atalhos globais: `M` deixa o jogo mudo, `F2` ativa a tela cheia e `F3` mostra o debug.
 
@@ -115,8 +117,9 @@ js/font.js      fonte bitmap 5x7
 js/sprites.js   desenhos pequenos feitos de texto (itens, caixas, barris)
 js/data.js      textos da história e do chefe
 js/enemies.js   inimigos e chefe: sprites, animações, golpes e atributos
-js/audio.js     SFX e músicas chiptune (WebAudio)
+js/audio.js     trilha sonora (tabela TRACKS → art/Soundtracks), SFX (WebAudio) e chiptune de reserva
 js/input.js     2 teclados + 4 gamepads
+js/settings.js  menu de configurações e preferências salvas
 js/stage.js     cenário procedural (pinturas pixel-art + layout usado pelo 3D)
 js/art.js       carrega art/pack.js (cenário e objetos)
 js/rangers.js   rangers: sprites, troca de cor, animações, golpes e efeitos
