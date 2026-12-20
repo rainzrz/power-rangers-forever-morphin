@@ -13,7 +13,7 @@ Cada imagem que você gerar no Gemini deve ser salva em **`art/raw/`** com o nom
 
 ## 1. Rangers: não usam mais prompts
 
-Os rangers agora vêm de pastas de sprites no formato do Jason: `art/<Nome> _ <Cor> Ranger/`. Para adicionar um ranger ou uma skin, veja "Rangers (sprites)" no `README.md`.
+Os rangers agora vêm de pastas de sprites no formato do Jason: `art/Rangers/Mighty Morphin/<Nome> _ <Cor> Ranger/`. Para adicionar um ranger ou uma skin, veja "Rangers (sprites)" no `README.md`.
 
 ## 2 e 3. Inimigos e chefe: não usam mais prompts
 

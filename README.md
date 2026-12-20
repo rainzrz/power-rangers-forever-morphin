@@ -39,7 +39,7 @@ Se o navegador não tiver WebGL, o jogo volta sozinho para o renderizador 2D ori
 
 Em **Configurações** (menu principal ou pausa) ficam os volumes (geral, música e efeitos), mudo, tela cheia e vibração do controle; tudo, menos a tela cheia, fica salvo no navegador.
 
-Os menus também funcionam com o **mouse**: clique esquerdo escolhe, clique direito volta, e as barras de volume podem ser arrastadas. Na escolha de heróis o mouse é do jogador do Teclado 1; as setas `< >` no cartão (ou a roda) trocam a skin.
+Os menus também funcionam com o **mouse**: clique esquerdo escolhe, clique direito volta, e as barras de volume podem ser arrastadas. Na escolha de heróis o mouse é do jogador do Teclado 1.
 
 Atalhos globais: `M` deixa o jogo mudo, `F2` ativa a tela cheia e `F3` mostra o debug.
 
@@ -84,9 +84,9 @@ Atalhos globais: `M` deixa o jogo mudo, `F2` ativa a tela cheia e `F3` mostra o 
 - **Para comparar com a arte antiga:** use `?noart=1`.
 
 ## Rangers (sprites)
-- **Pasta:** `art/<Nome> _ <Cor> Ranger/`, com os mesmos nomes de arquivo do modelo do Jason (`idle_01.png`, `combo_1_01.png`, `Effects/...`). Cores: Red, Blue, Yellow, Pink, Black, Green.
+- **Pasta:** `art/Rangers/Mighty Morphin/<Nome> _ <Cor> Ranger/`, com os mesmos nomes de arquivo do modelo do Jason (`idle_01.png`, `combo_1_01.png`, `Effects/...`). Cores: Red, Blue, Yellow, Pink, Black, Green.
 - **Empacotar:** rode `python tools/pack_rangers.py`. Ele gera o `art/rangers.js` e avisa quais animações estão faltando. Uma cor sem pasta usa os sprites do vermelho com a cor trocada.
-- **Skin:** `art/<Nome> _ <Cor> Ranger (NOME DA SKIN)/`. Só precisa ter os quadros que mudam. Na seleção, cima/baixo troca.
+- **Skin:** uma pasta com o nome da skin dentro de `skins/`, na pasta do ranger (ex.: `Jason _ Red Ranger/skins/DOURADO/`). Só precisa ter os quadros que mudam. A escolha de skin ainda não está na tela de seleção.
 - **Formato:** tela de 256x256, personagem com cerca de 62 px, olhando para a direita, pés em x=128 e y=190, fundo transparente.
 - **Tempos, dano e alcance dos golpes:** `js/rangers.js`.
 
@@ -131,6 +131,7 @@ vendor/         three.js empacotado (funciona offline e abrindo o index.html dir
 js/entities.js  lutadores, IA, chefe, projéteis, itens, objetos quebráveis e partículas
 js/hud.js       HUD
 js/scenes.js    menus e telas
+js/select.js    tela de escolha de personagem
 js/game.js      cena de jogo (câmera, ondas, chefe, pausa, continue)
 js/main.js      loop de 60 Hz fixo, escala e hooks de teste
 tools/          gerador Gemini (gen.py), preview de sprites, screenshot headless e three-build/

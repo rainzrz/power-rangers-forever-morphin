@@ -1,5 +1,5 @@
 'use strict';
-// Playable rangers: sprites come from art/rangers.js (built by tools/pack_rangers.py from the art/<Name> _ <Color> Ranger/
+// Playable rangers: sprites come from art/rangers.js (built by tools/pack_rangers.py from art/Rangers/Mighty Morphin/<Name> _ <Color> Ranger/
 // folders). A colour without its own folder borrows the red template, palette-swapped, until its art arrives.
 (function () {
   const RS = {};
@@ -327,7 +327,7 @@
     for (let i = 0; i < fr.w * 5; i++) if (a[i * 4 + 3]) { lo = Math.min(lo, i % fr.w); hi = Math.max(hi, i % fr.w); }
     const cx = hi - lo < 24 ? Math.round((lo + hi + 1) / 2) : fr.ox + 3;
     x.drawImage(fr.c, (src / 2 - cx) * k, 2 * k, fr.w * k, fr.h * k);
-    c._px = true;
+    c._px = true; c.headX = cx;
     return c;
   }
 
