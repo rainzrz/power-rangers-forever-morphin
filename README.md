@@ -90,7 +90,7 @@ Atalhos globais: `M` deixa o jogo mudo, `F2` ativa a tela cheia e `F3` mostra o 
 - **Skin:** crie uma pasta com o nome dela dentro de `skins/`. Ela recebe uma cópia da folha do ranger para pintar.
 - **Atualizar:** pelo `start.bat` é automático ao apertar F5. Abrindo o `index.html` direto, dê dois cliques em `ATUALIZAR_SKINS.bat` antes (ou rode `python tools/pack_rangers.py`). O resultado fica em `art/rangers.js` (lista) e `art/packs/` (sprites, carregados por time).
 - **Cores, títulos e times novos:** `tools/ranger_table.py`.
-- **Na seleção:** direcional escolhe o ranger (passar da borda de cima ou de baixo troca o time), Especial/RB troca o time e Pulo/LB troca a skin. No mouse, clique nas setas.
+- **Na seleção:** cima/baixo troca o ranger, esquerda/direita troca a skin e Tab troca a temporada (Shift volta; no controle, RB avança e LB volta). Soco confirma. No mouse, clique nas setas ou use a roda, e clique na gema para confirmar.
 - **Formato:** tela de 256x256, personagem com cerca de 62 px, olhando para a direita, pés em x=128 e y=190, fundo transparente.
 - **Tempos, dano e alcance dos golpes:** `js/rangers.js`.
 
