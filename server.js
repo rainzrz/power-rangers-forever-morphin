@@ -3,7 +3,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), { pipe
 const root = __dirname, port = +process.env.PORT || 8080;
 const types = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
-  '.png': 'image/png', '.json': 'application/json',
+  '.png': 'image/png', '.gif': 'image/gif', '.json': 'application/json',
   '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav',
 };
 
