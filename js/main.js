@@ -76,6 +76,7 @@
   const squad = G.lastSquad = G.HEROES.slice(0, +q.get('squad') || 0).map((def, slot) => ({ def, slot, score: 1000 * (slot + 1) }));
   G.setScene(G.scenes[q.get('scene')] ? q.get('scene') : 'boot', q.get('scene') === 'game'
     ? [{ slot: 0, dev: G.Input.byId.kb1, hero: G.HEROES[+q.get('h') || 0] }].concat(q.get('p2') ? [{ slot: 1, dev: G.Input.byId.kb2, hero: G.HEROES[+q.get('h2') || 1] }] : [])
+      .concat([1, 2, 3, 4].slice(0, +q.get('cpu') || 0).map((k) => ({ slot: k + (q.get('p2') ? 1 : 0), bot: true, hero: G.HEROES[k] }))) // &cpu=N: N bots
     : q.get('scene') === 'victory' ? squad : undefined);
 
   if (q.get('meter') && G.sceneName === 'game') for (const p of G.scene.players) p.meter = +q.get('meter');

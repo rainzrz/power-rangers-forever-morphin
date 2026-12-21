@@ -95,6 +95,7 @@ Atalhos globais: `M` deixa o jogo mudo, `F2` ativa a tela cheia e `F3` mostra o 
 - **Atualizar:** pelo `start.bat` é automático ao apertar F5. Abrindo o `index.html` direto, dê dois cliques em `ATUALIZAR_SKINS.bat` antes (ou rode `python tools/pack_rangers.py`). O resultado fica em `art/rangers.js` (lista) e `art/packs/` (sprites, carregados por time).
 - **Cores, títulos e times novos:** `tools/ranger_table.py`.
 - **Na seleção:** cima/baixo troca o ranger, esquerda/direita troca a skin e Tab troca a temporada (Shift volta; no controle, RB avança e LB volta). Soco confirma. No mouse, clique nas setas ou use a roda, e clique na gema para confirmar.
+- **Time principal e bots:** a seleção mostra o time principal da temporada do jogador 1. Quem ninguém escolheu aparece mais escuro, como CPU, e entra na partida como bot. Quem entrar depois assume o lugar de um bot. A lista de cada temporada fica em `G.CORE`, em `js/data.js`.
 - **Formato:** tela de 256x256, personagem com cerca de 62 px, olhando para a direita, pés em x=128 e y=190, fundo transparente.
 - **Tempos, dano e alcance dos golpes:** `js/rangers.js`.
 
@@ -140,6 +141,7 @@ js/entities.js  lutadores, IA, chefe, projéteis, itens, objetos quebráveis e p
 js/hud.js       HUD
 js/scenes.js    menus e telas
 js/select.js    tela de escolha de personagem
+js/bot.js       rangers controlados pelo computador
 js/game.js      cena de jogo (câmera, ondas, chefe, pausa, continue)
 js/main.js      loop de 60 Hz fixo, escala e hooks de teste
 tools/          gerador Gemini (gen.py), preview de sprites, screenshot headless e three-build/

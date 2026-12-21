@@ -553,7 +553,7 @@
   class Enemy extends Fighter {
     constructor(def, x, y) {
       super(def, x, y);
-      const n = G.scene.players.filter((p) => !p.out).length;
+      const n = G.scene.strength();
       this.hp = this.maxHp = Math.round(def.hp * (1 + 0.12 * (n - 1)) * (G.mod('tough') ? 1.5 : 1));
       this.cool = G.rndi(20, 60);
       this.mode = 'approach';
@@ -714,7 +714,7 @@
   class Boss extends Enemy {
     constructor(def, x, y) {
       super(def, x, y);
-      const n = G.scene.players.filter((p) => !p.out).length;
+      const n = G.scene.strength();
       this.hp = this.maxHp = Math.round(def.hp * (1 + 0.45 * (n - 1)) * (G.mod('tough') ? 1.5 : 1));
       this.hw = 20; this.hh = 94; this.dr = 6;
       this.state = 'intro'; this.stateT = 0;

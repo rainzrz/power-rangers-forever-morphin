@@ -39,7 +39,11 @@
       this.enemyCoolMul = 1; this.enemySpeedMul = 1;
       const jw = +new URLSearchParams(location.search).get('wave') || 0;
       if (jw) { this.waveI = jw; this.camX = WAVES[jw].at - 40; this.props = this.props.filter((p) => p.x > this.camX); }
-      for (const s of sel) { const p = this.addPlayer(s.slot, s.dev, s.hero); p.respawn(); p.inv = 60; } // beam in
+      for (const s of sel) { // beam in; slots nobody took are played by bots
+        const p = this.addPlayer(s.slot, s.bot ? G.Bot.dev(s.slot) : s.dev, s.hero);
+        if (s.bot) p.brain = G.Bot.brain();
+        p.respawn(); p.inv = 60;
+      }
       G.lastSquad = this.players;
       this.updateTokens();
       this.playStageMusic();
@@ -59,12 +63,15 @@
       this.updateTokens();
       return p;
     },
+    // how many fighters the enemies are scaled for: a bot counts as half a person
+    strength() { return this.players.reduce((n, p) => n + (p.out ? 0 : p.brain ? 0.5 : 1), 0); },
+    humans() { return this.players.filter((p) => !p.brain); },
     updateTokens() {
-      const n = this.players.filter((p) => !p.out).length;
+      const n = Math.round(this.strength());
       this.maxTokens = (1 + n) * (G.mod('swarm') ? 3 : 1);
       this.enemySpeedMul = 1;
     },
-    canJoin() { return this.players.length < 6 && G.Input.devices.some((d) => d.connected && !this.players.some((p) => p.dev === d)); },
+    canJoin() { return (this.players.length < 6 || this.players.some((p) => p.brain)) && G.Input.devices.some((d) => d.connected && !this.players.some((p) => p.dev === d)); },
     // ---------- helpers used by entities ----------
     particle(type, x, y, z, o) { if (this.particles.length < 400) this.particles.push(new G.Particle(type, x, y, z, o || {})); },
     popText(text, x, y, c, s) { this.particles.push(new G.Particle('text', x, y, 0, { text, c, s, z: 0 })); },
@@ -139,7 +146,7 @@
       return e;
     },
     spawnGroup(group) {
-      const n = this.players.filter((p) => !p.out).length;
+      const n = this.strength();
       const list = group.slice();
       const extra = Math.floor((n - 1) * 0.9);
       for (let i = 0; i < extra; i++) list.push(G.pick(['PUNK', 'PUNK', 'AXE', 'BLADE', 'CLOWN']));
@@ -149,7 +156,7 @@
       });
     },
     summonMinions() {
-      const n = 2 + Math.min(3, this.players.filter((p) => !p.out).length - 1);
+      const n = 2 + Math.min(3, Math.round(this.strength()) - 1);
       for (let i = 0; i < n; i++) this.spawnEnemy(i % 2 ? 'BLADE' : 'PUNK', 'warp');
     },
     startBoss() {
@@ -174,7 +181,7 @@
     },
     onPlayerOut() {
       this.updateTokens();
-      if (this.players.every((p) => p.out)) { this.state = 'over'; this.cont = 600; G.Audio.setPaused(true); }
+      if (this.humans().every((p) => p.out)) { this.state = 'over'; this.cont = 600; G.Audio.setPaused(true); }
     },
     // ---------- update ----------
     update() {
@@ -184,10 +191,13 @@
       if (this.paused) { this.updatePause(); return; }
       if (this.state === 'play' && this.players.some((p) => (p.dev.p.start || p.dev.p.back) && !p.out) && this.t > 30) { this.paused = true; this.pauseSel = 0; G.Audio.setPaused(true); G.Audio.sfx('pause'); return; }
       // join mid-game
-      if (this.state === 'play' && this.players.length < 6) {
+      if (this.state === 'play' && this.canJoin()) {
         for (const d of I.devices) {
           if (this.players.some((p) => p.dev === d)) continue;
           if (d.p.start || (d.type === 'gp' && d.p.confirm)) {
+            const bot = this.players.find((p) => p.brain); // a person joining takes over a bot
+            if (bot) { bot.dev = d; bot.brain = null; if (bot.out) bot.revive(); this.updateTokens(); G.Audio.sfx('coin'); continue; }
+            if (this.players.length >= 6) continue;
             const used = new Set(this.players.map((p) => p.def.key));
             const hero = G.HEROES.find((h) => !used.has(h.key)) || G.HEROES[0];
             let slot = 0; while (this.players.some((p) => p.slot === slot)) slot++;
@@ -244,9 +254,10 @@
       if (this.talk) { this.talk.t++; if (this.talk.t >= this.talk.dur) this.talk = null; }
     },
     updateWorld() {
-      const alive = this.players.filter((p) => !p.out);
+      // the camera follows the people; bots are pulled along by the screen edge
+      const live = this.players.filter((p) => !p.out), people = live.filter((p) => !p.brain), alive = people.length ? people : live;
       const targetsForPlayers = this.enemies.concat(this.props);
-      for (const p of this.players) p.update(targetsForPlayers);
+      for (const p of this.players) { if (p.brain) G.Bot.think(p, this); p.update(targetsForPlayers); }
       for (const e of this.enemies) e.update(this.players);
       for (const pr of this.projectiles) pr.update(this);
       for (const it of this.items) it.update(this);
@@ -328,7 +339,7 @@
         G.text(ctx, p.text, Math.round(s.x), Math.round(s.y), { c: p.c, a: 'c', ol: '#120a1a', s: p.s || 1 });
       }
       for (const p of this.players) {
-        if (p.out || this.players.length < 2 && this.t > 300) continue;
+        if (p.out || p.brain || this.humans().length < 2 && this.t > 300) continue; // bots: their panel says CPU
         const s = above(p, 14);
         const x = Math.round(s.x), y = Math.round(s.y);
         const c = PCOL[p.slot];
@@ -355,7 +366,7 @@
       for (const p of this.particles) p.draw(ctx, cam);
       // player tags
       for (const p of this.players) {
-        if (p.out || this.players.length < 2 && this.t > 300) continue;
+        if (p.out || p.brain || this.humans().length < 2 && this.t > 300) continue; // bots: their panel says CPU
         const x = Math.round(p.x - cam), y = Math.round(p.y - p.z - p.hh - 26);
         const c = PCOL[p.slot];
         G.text(ctx, 'P' + (p.slot + 1), x, y - 2, { c, a: 'c', ol: '#120a1a' });

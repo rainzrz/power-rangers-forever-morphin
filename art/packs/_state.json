@@ -47,6 +47,26 @@
 "empty": false,
 "key": "66a50a85c9d764ad0fdde8c58db7936ac235eef5"
 },
+"painel-dino-thunder-conner-red-ranger": {
+"empty": false,
+"key": "a02405bdfd60bb3980d3f3860fa3533f0a681af0"
+},
+"painel-dino-thunder-ethan-blue-ranger": {
+"empty": false,
+"key": "6ae731cb8695f4579592c003ea3ac85c7a2f49f6"
+},
+"painel-dino-thunder-kira-yellow-ranger": {
+"empty": false,
+"key": "80154b9149da756f4be8750a4d17fa0ae13a15a9"
+},
+"painel-dino-thunder-tommy-black-ranger": {
+"empty": false,
+"key": "30409e17ff9e40c1ccb0a7417814523982de79d8"
+},
+"painel-dino-thunder-trent-white-ranger": {
+"empty": false,
+"key": "46098c467e81283e84fd567d0fd1a95a34e51732"
+},
 "painel-in-space-andros-red-ranger": {
 "empty": false,
 "key": "667d12342528fabee1c80ef2d39ea0a0c75cd049"
@@ -70,6 +90,26 @@
 "painel-in-space-zhane-silver-ranger": {
 "empty": false,
 "key": "802a0b51a7d881a42726ae69365834dc32fcaf50"
+},
+"painel-jungle-fury-casey-red-ranger": {
+"empty": false,
+"key": "fc19ecaf2cc10de8839fb21e166a683169d4b7d1"
+},
+"painel-jungle-fury-dominic-rhino-ranger": {
+"empty": false,
+"key": "e14f61b3b5fb8dc57f672afd8f0e4190fa91018f"
+},
+"painel-jungle-fury-lily-yellow-ranger": {
+"empty": false,
+"key": "e86a3ef34ef88043bc52ae85a35b6627d3668398"
+},
+"painel-jungle-fury-rj-wolf-ranger": {
+"empty": false,
+"key": "a8ceb7385aad89a666b123fedf97bba1beda0ff2"
+},
+"painel-jungle-fury-theo-blue-ranger": {
+"empty": false,
+"key": "af0a5c21d5301e0778c489ca83d2acf37b67315b"
 },
 "painel-lightspeed-rescue-carter-red-ranger": {
 "empty": false,
@@ -155,6 +195,134 @@
 "empty": false,
 "key": "2251d2e91d5992d7fd395d18f021fbd983a74439"
 },
+"painel-mystic-force-chip-yellow-ranger": {
+"empty": false,
+"key": "445fdfeb3b24bda8295cba376b076bd1fad87d6e"
+},
+"painel-mystic-force-daggeron-solaris-knight": {
+"empty": false,
+"key": "1449611eebb7ff7c214f10b9b83dfc9077c7b14e"
+},
+"painel-mystic-force-leanbow-wolf-warrior": {
+"empty": false,
+"key": "e7f19ffffbbdd3ed7fb6d51ec1850fbc5dab6fb9"
+},
+"painel-mystic-force-madison-blue-ranger": {
+"empty": false,
+"key": "65c968505d84798929078b23cf26fdc5f76fd4a2"
+},
+"painel-mystic-force-nick-red-ranger": {
+"empty": false,
+"key": "a206c7a29c462cfdf4968f6466cf855e1d66a994"
+},
+"painel-mystic-force-udonna-white-ranger": {
+"empty": false,
+"key": "088d4317d4d57ef2ac630fc8fefa1127144ae6f9"
+},
+"painel-mystic-force-vida-pink-ranger": {
+"empty": false,
+"key": "ccb4beb66557479174a6c5fe720c8ce941d8c7ab"
+},
+"painel-mystic-force-xander-green-ranger": {
+"empty": false,
+"key": "f562d8a2ef00fd756d2f6c678fb4260624f72599"
+},
+"painel-ninja-storm-blake-navy-ranger": {
+"empty": false,
+"key": "006119f24ad1a26cb292a8bb192a7c133a6ee9d9"
+},
+"painel-ninja-storm-cam-green-samurai-ranger": {
+"empty": false,
+"key": "e5340e8108294309f40a7129a3f7dcdb6827592e"
+},
+"painel-ninja-storm-dustin-yellow-ranger": {
+"empty": false,
+"key": "c106c9769ac94b944f2717596979e23d7f49966b"
+},
+"painel-ninja-storm-hunter-crimson-ranger": {
+"empty": false,
+"key": "aef6c17c71f52b337c017411e4595deab533f5b1"
+},
+"painel-ninja-storm-shane-red-ranger": {
+"empty": false,
+"key": "0a5d79bfbcbe3d9ae3e332430d5f29f87c3bdce5"
+},
+"painel-ninja-storm-tori-blue-ranger": {
+"empty": false,
+"key": "71757f3e4eb7d1ecaccdff12995ad89cdce35c72"
+},
+"painel-operation-overdrive-dax-blue-ranger": {
+"empty": false,
+"key": "2b7bcda0809b348d1a4e9313b23b4646d584c3f9"
+},
+"painel-operation-overdrive-mack-red-ranger": {
+"empty": false,
+"key": "40b1998691981dfd163df03385b965f9a0858353"
+},
+"painel-operation-overdrive-ronny-yellow-ranger": {
+"empty": false,
+"key": "b6d40b7bf355e8283afcbdcedb6efa2ba4837006"
+},
+"painel-operation-overdrive-rose-pink-ranger": {
+"empty": false,
+"key": "76cea530b39466dd55ca1b5cd381236544e1792d"
+},
+"painel-operation-overdrive-tyzonn-mercury-ranger": {
+"empty": false,
+"key": "4875e313a5f8f05b3196676313b3189d020b1feb"
+},
+"painel-operation-overdrive-will-black-ranger": {
+"empty": false,
+"key": "108cf161b81909264ae3ab94b94962b1641215c5"
+},
+"painel-spd-bridge-green-ranger": {
+"empty": false,
+"key": "9a1bf04563b2b414aed42ac10d4047cf07e8170f"
+},
+"painel-spd-doggie-shadow-ranger": {
+"empty": false,
+"key": "9b24b319e4ea8de0aa0f035d12fb36aa79b66c83"
+},
+"painel-spd-jack-red-ranger": {
+"empty": false,
+"key": "02542cea64d72c82d81168a60dd7b297b80eaca6"
+},
+"painel-spd-sam-omega-ranger": {
+"empty": false,
+"key": "a737545fb9b21a3fed81cfa5358508d74483e6d9"
+},
+"painel-spd-sky-blue-ranger": {
+"empty": false,
+"key": "e29b916f07ea1ee3e297a1c8f66c2aeda2dc70f4"
+},
+"painel-spd-syd-pink-ranger": {
+"empty": false,
+"key": "96ea723797465fcceba9ca7811991f054b9d4a85"
+},
+"painel-spd-z-yellow-ranger": {
+"empty": false,
+"key": "ba586ad1ffedde63ba893cb0e8c9acd21ed61114"
+},
+"painel-time-force-eric-quantum-ranger": {
+"empty": false,
+"key": "18f3ba98886c3ed9a2db2040a5f455a01672964e"
+},
+"painel-time-force-jen-pink-ranger": {
+"empty": false,
+"key": "b3523ae29755ee633bdc655bfac1944a76c4c99a"
+},
+"painel-time-force-katie-yellow-ranger": {
+"empty": false,
+"key": "2184d3c966cd2c2f525049b6281a2091e436d08e"
+},
+"painel-time-force-lucas-blue-ranger": {
+"empty": false,
+"key": "932e14fc46fe87d074375cf9f40bad953617bbf4"
+},
+"painel-time-force-wes-red-ranger": {
+"empty": false,
+"key": "66958af97acd81d8df1f0b9ab287ff265ed4f741"
+},
 "painel-turbo-adam-green-ranger": {
 "empty": false,
 "key": "eb9e09402b06ce26778374eae0d9a20392f7745b"
@@ -198,6 +366,30 @@
 "painel-turbo-tommy-red-ranger": {
 "empty": false,
 "key": "bf1bb8827e6ae12268ec633de0bca8a586b7f813"
+},
+"painel-wild-force-alyssa-white-ranger": {
+"empty": false,
+"key": "83f0c4a562f4c09f4831d4cd71684c0789dd382a"
+},
+"painel-wild-force-cole-red-ranger": {
+"empty": false,
+"key": "e4a96860433c06018dc25ca2a3a08c1a0014b4f7"
+},
+"painel-wild-force-danny-black-ranger": {
+"empty": false,
+"key": "e94c27b8d928e96af098c5769f3d142b02eafc79"
+},
+"painel-wild-force-max-blue-ranger": {
+"empty": false,
+"key": "f46039b9a4ec23a93e8d7312be9d28cc0f47c4d3"
+},
+"painel-wild-force-merrick-lunar-wolf-ranger": {
+"empty": false,
+"key": "d009df857c1578b31971781a1f098f465aeb004a"
+},
+"painel-wild-force-taylor-yellow-ranger": {
+"empty": false,
+"key": "474d6b0afa671adcab853a6047d42b9e0653030c"
 },
 "painel-zeo-adam-green-ranger": {
 "empty": false,

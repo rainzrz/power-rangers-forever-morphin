@@ -65,6 +65,7 @@
           ctx.fillStyle = full ? '#ffffff' : '#a0d0ff'; ctx.fillRect(mx, my, Math.round(28 * f), 1);
         }
       }
+      if (p.brain && p.hitCount < 3) G.text(ctx, 'CPU', x + 1, y + 27, { c: '#b0a8d0', ol: '#120a1a' });
       if (p.meter >= 100 && (G.frame >> 4) % 2) G.text(ctx, 'SUPER', x + PW - 1, y + 27, { c: '#fff27a', a: 'r', ol: '#c02040' });
       // combo counter
       if (p.hitCount >= 3) {

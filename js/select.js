@@ -1,6 +1,7 @@
 'use strict';
 // Character select, Castle Crashers style: one tall window per player inside a single golden frame.
 // Up/down = ranger, left/right = skin, TAB (LB/RB) = season, confirm = the gem turns green.
+// There is one window per ranger of the main team of player 1's season (G.CORE); the ones nobody takes are bots, shown darker.
 // Everything is drawn by code; the busts come from the _painel.png of each ranger or skin folder (until then: a close-up of the sprite).
 (function () {
   const I = () => G.Input;
@@ -14,8 +15,19 @@
   const SEASON = { y: 25, h: 13 }, WIN = { y: 41, h: 146 }, PLATE = { y: 190, h: 55 }, GEM = { y: 188, r: 11 };
   const BACK = { x: 4, y: 2, w: 58, h: 15 }, START = { x: G.W / 2 - 90, y: 1, w: 180, h: 17 };
   const L = { w: Math.floor((FRAME.w - 14 - (MAX - 1) * 5) / MAX), zoom: 3, rows: 40 }; // window width, scale of the sprite, how much of it shows
-  const X0 = Math.round((G.W - MAX * L.w - (MAX - 1) * 5) / 2);
+  // how many windows there are: the main team of player 1's season, or more when more people joined
+  let N = MAX, X0 = 0;
+  function layout(n) {
+    N = n; X0 = Math.round((G.W - N * L.w - (N - 1) * 5) / 2);
+    FRAME.x = X0 - 7; FRAME.w = N * L.w + (N - 1) * 5 + 14;
+  }
   const colX = (i) => X0 + i * (L.w + 5);
+  // the main team of a season, as indices into its rangers
+  function core(team) {
+    const T = G.RANGERTEAMS[team], names = G.CORE[T.name];
+    const L = names ? names.map((n) => T.rangers.findIndex((r) => r.name === n)).filter((i) => i >= 0) : [];
+    return L.length ? L : T.rangers.slice(0, 5).map((r, i) => i);
+  }
 
   const defsOf = (s) => G.RANGERTEAMS[s.team].defs;
   const heroOf = (s) => { const L = defsOf(s)[s.cursor].skins; return L[s.skin % L.length]; };
@@ -96,16 +108,6 @@
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(b, Math.round(x + L.w / 2 - def.portrait.headX * z), y + WIN.h - L.rows * z, f.w * z, f.h * z);
   }
-  let shade = null;
-  function nobody(ctx, x, y) { // silhouette of the empty windows
-    const d = G.HEROES[0], f = d.frames.idle_01, z = L.zoom;
-    if (!shade) {
-      const b = bigOf(f), g = (shade = G.makeCanvas(b.width, b.height)).getContext('2d');
-      g.drawImage(b, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1c1736'; g.fillRect(0, 0, b.width, b.height);
-    }
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(shade, Math.round(x + L.w / 2 - d.portrait.headX * z), y + WIN.h - L.rows * z, f.w * z, f.h * z);
-  }
   function gem(ctx, x, y, ok, hot, t) { // octagon: red X = choosing, green check = ready
     const r = GEM.r, oct = (c, k) => { for (let j = -k; j <= k; j++) { const w = Math.min(k, Math.round(k * 1.45) - Math.abs(j)); px(ctx, c, x - w, y + j, 2 * w + 1, 1); } };
     const C = ok ? ['#0c5a28', '#28b84c', '#90f8a0'] : ['#7a0c18', '#d8242c', '#ff8878'];
@@ -125,6 +127,16 @@
       G.Audio.preload('stage1');
     },
     lockedBy(team, i) { return this.slots.find((s) => s.locked && s.team === team && s.cursor === i); },
+    // season of the bots (player 1's) and the rangers they play: its main team, minus whoever the people are on
+    botTeam() { return this.slots.length ? this.slots[0].team : 0; },
+    bots() {
+      const team = this.botTeam(), defs = G.RANGERTEAMS[team].defs;
+      if (!defs) return [];
+      const taken = new Set(this.slots.filter((s) => s.team === team).map((s) => s.cursor));
+      const C = core(team), free = C.filter((i) => !taken.has(i));
+      return free.slice(0, Math.max(0, C.length - this.slots.length)).map((i) => defs[i]);
+    },
+    columns() { return Math.min(MAX, Math.max(this.slots.length, core(this.botTeam()).length)); },
     freeIndex(team, from, dir) {
       const n = G.RANGERTEAMS[team].defs.length;
       for (let k = 0; k < n; k++) {
@@ -135,7 +147,10 @@
     },
     join(dev) {
       if (this.slots.length >= MAX) return null;
-      const s = { dev, team: 0, cursor: Math.max(0, this.freeIndex(0, this.slots.length, 1)), skin: 0, locked: false, lockT: 0, slot: this.slots.length, want: -1, slide: null, noSkin: 0 };
+      // a newcomer takes over the bot of the next window (same season, same ranger)
+      const team = this.botTeam(), bot = this.bots()[0], defs = G.RANGERTEAMS[team].defs;
+      const cursor = bot ? defs.indexOf(bot) : Math.max(0, this.freeIndex(team, core(team)[0] || 0, 1));
+      const s = { dev, team, cursor, skin: 0, locked: false, lockT: 0, slot: this.slots.length, want: -1, slide: null, noSkin: 0 };
       this.slots.push(s);
       G.Audio.sfx('coin');
       return s;
@@ -157,6 +172,7 @@
     ready() { return this.slots.length > 0 && this.slots.every((s) => s.locked && s.lockT > 20); },
     start() {
       const sel = this.slots.map((s) => ({ slot: s.slot, dev: s.dev, hero: heroOf(s) }));
+      this.bots().forEach((d, k) => sel.push({ slot: sel.length, bot: true, hero: d.skins[0] }));
       G.Audio.sfx('go');
       G.transition(() => G.setScene('game', sel));
     },
@@ -201,7 +217,7 @@
       if (this.ready() && m.over(START.x, START.y, START.w, START.h)) { if (m.click) this.start(); return; }
       if (m.over(BACK.x, BACK.y, BACK.w, BACK.h) && m.click) return this.exitMenu();
       if (m.right) return s ? this.back(s) : this.exitMenu();
-      if (!s) { for (let i = this.slots.length; i < MAX; i++) if (this.zone(i) && m.click) return this.join(dev); return; }
+      if (!s) { for (let i = this.slots.length; i < N; i++) if (this.zone(i) && m.click) return this.join(dev); return; }
       const z = this.zone(s.slot);
       if (!z || !(m.click || m.wheel)) return;
       if (s.locked) { if (m.click) this.back(s); return; }
@@ -213,6 +229,7 @@
     },
     update() {
       this.t++;
+      layout(this.columns());
       for (const s of this.slots) { if (s.slide && ++s.slide.t >= SLIDE) s.slide = null; if (s.noSkin) s.noSkin--; }
       if (G.fade.dir === 1) return; // leaving
       this.updateMouse();
@@ -244,7 +261,7 @@
       const { x, y, w, h } = FRAME;
       bevel(ctx, x, y, w, h);
       for (const cx of [x + 3, x + w - 6]) for (const cy of [y + 3, y + h - 6]) { px(ctx, BROWN, cx, cy, 3, 3); px(ctx, GOLD_L, cx, cy, 2, 2); }
-      for (let i = 1; i < MAX; i++) { const gx = colX(i) - 3; px(ctx, GOLD_D, gx, y + 5, 1, h - 10); px(ctx, GOLD_L, gx + 1, y + 5, 1, h - 10); }
+      for (let i = 1; i < N; i++) { const gx = colX(i) - 3; px(ctx, GOLD_D, gx, y + 5, 1, h - 10); px(ctx, GOLD_L, gx + 1, y + 5, 1, h - 10); }
       const m = I().mouse;
       G.text(ctx, '< VOLTAR', BACK.x + 5, BACK.y + 4, { c: m.over(BACK.x, BACK.y, BACK.w, BACK.h) ? GOLD : CREAM });
       if (this.ready()) {
@@ -258,19 +275,7 @@
       const mine = s && s.dev === I().byId.kb1, z = !s || mine ? this.zone(i) : '';
       box(ctx, INK, x - 1, WIN.y - 1, w + 2, WIN.h + 2);
       bevel(ctx, x, PLATE.y, w, PLATE.h);
-      if (!s) {
-        const free = !this.slots.some((q) => q.dev === I().byId.kb1), hot = z && free;
-        bevel(ctx, x, SEASON.y, w, SEASON.h);
-        px(ctx, hot ? '#4a3e78' : '#332a58', x, WIN.y, w, WIN.h);
-        nobodyClip(ctx, x);
-        const first = i === this.slots.length;
-        if (first || hot) {
-          if ((this.t >> 5) % 3 || hot) { fit(ctx, 'APERTE', mid, WIN.y + 18, w - 8, { c: CREAM, s: 2, ol: INK }); fit(ctx, 'START', mid, WIN.y + 36, w - 8, { c: GOLD, s: 2, ol: INK }); }
-        }
-        px(ctx, GOLD_D, x + 5, PLATE.y + 14, w - 10, 17); px(ctx, '#b07c30', x + 6, PLATE.y + 15, w - 12, 15);
-        G.text(ctx, 'VAGA ' + (i + 1), mid, PLATE.y + 19, { c: BROWN, a: 'c' });
-        return;
-      }
+      if (!s) return this.drawBot(ctx, i, z);
       const h = heroOf(s), T = G.RANGERTEAMS[s.want >= 0 ? s.want : s.team], group = defsOf(s);
       // season
       box(ctx, BROWN, x, SEASON.y, w, SEASON.h); box(ctx, z.startsWith('season') && !s.locked ? '#4a3468' : INK, x + 1, SEASON.y + 1, w - 2, SEASON.h - 2);
@@ -321,12 +326,34 @@
       });
       gem(ctx, mid, GEM.y, s.locked, z === 'gem');
     },
+    // a window nobody took: the ranger the computer will play, darker, with CPU on it
+    drawBot(ctx, i, z) {
+      const x = colX(i), w = L.w, mid = Math.round(x + w / 2), y = WIN.y, T = G.RANGERTEAMS[this.botTeam()];
+      const h = this.bots()[i - this.slots.length], hot = z && !this.slots.some((q) => q.dev === I().byId.kb1);
+      box(ctx, BROWN, x, SEASON.y, w, SEASON.h); box(ctx, INK, x + 1, SEASON.y + 1, w - 2, SEASON.h - 2);
+      const full = T.name.toUpperCase(), room = w - 10;
+      fit(ctx, G.textW(full) <= room * 1.4 ? full : T.short, mid, SEASON.y + 3, room, { c: '#8a80a8' });
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, WIN.h); ctx.clip();
+      if (h) { ctx.drawImage(burst(h.color, w, WIN.h), x, y); hero(ctx, h, x, y); } else px(ctx, '#332a58', x, y, w, WIN.h);
+      px(ctx, hot ? 'rgba(14,10,30,0.4)' : 'rgba(14,10,30,0.62)', x, y, w, WIN.h);
+      ctx.restore();
+      px(ctx, INK, x, y + 6, w, 15); fit(ctx, 'CPU', mid, y + 8, w - 8, { c: '#b0a8d0', s: 1 });
+      if (i === this.slots.length && ((this.t >> 5) % 3 || hot)) { // the next one to be taken by a person
+        px(ctx, 'rgba(14,10,30,0.75)', x, y + 52, w, 38);
+        fit(ctx, 'APERTE', mid, y + 55, w - 8, { c: CREAM, s: 2, ol: INK }); fit(ctx, 'START', mid, y + 73, w - 8, { c: GOLD, s: 2, ol: INK });
+      }
+      const P = PLATE.y;
+      G.text(ctx, 'CPU', x + 5, P + 4, { c: BROWN });
+      px(ctx, GOLD_D, x + 3, P + 13, w - 6, 18); px(ctx, '#b8a888', x + 4, P + 14, w - 8, 16);
+      if (h) { fit(ctx, h.name, mid, P + 15, w - 12, { c: '#3a3450', s: 2 }); fit(ctx, titleOf(h), mid, P + 34, w - 8, { c: BROWN }); }
+      fit(ctx, 'BOT', mid, P + 44, w - 8, { c: '#6a4a28' });
+    },
     draw(ctx) {
+      layout(this.columns());
       this.drawFrame(ctx);
-      for (let i = 0; i < MAX; i++) this.drawCol(ctx, i);
+      for (let i = 0; i < N; i++) this.drawCol(ctx, i);
       const pad = I().lastDevice && I().lastDevice.type === 'gp';
       G.text(ctx, this.ready() ? (pad ? 'A / START: COMECAR    B: MUDAR' : 'SOCO / ENTER: COMECAR    ESC: MUDAR') : 'CIMA/BAIXO: RANGER   LADOS: SKIN   ' + (pad ? 'LB/RB' : 'TAB') + ': TEMPORADA   ' + (pad ? 'A' : 'SOCO') + ': OK', G.W / 2, 256, { c: '#9a90c8', a: 'c' });
     },
   };
-  function nobodyClip(ctx, x) { ctx.save(); ctx.beginPath(); ctx.rect(x, WIN.y, L.w, WIN.h); ctx.clip(); nobody(ctx, x, WIN.y); ctx.restore(); }
 })();
