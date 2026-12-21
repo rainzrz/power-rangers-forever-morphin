@@ -13,7 +13,7 @@
   // layout (480x270 logical pixels)
   const FRAME = { x: 4, y: 19, w: G.W - 8, h: 231 };
   const SEASON = { y: 25, h: 13 }, WIN = { y: 41, h: 146 }, PLATE = { y: 190, h: 55 }, GEM = { y: 188, r: 11 };
-  const BACK = { x: 4, y: 2, w: 58, h: 15 }, START = { x: G.W / 2 - 90, y: 1, w: 180, h: 17 };
+  const BACK = { x: 4, y: 2, w: 58, h: 15 }, BOTS = { x: G.W - 96, y: 2, w: 92, h: 15 }, START = { x: G.W / 2 - 90, y: 1, w: 180, h: 17 };
   const L = { w: Math.floor((FRAME.w - 14 - (MAX - 1) * 5) / MAX), zoom: 3, rows: 40 }; // window width, scale of the sprite, how much of it shows
   // how many windows there are: the main team of player 1's season, or more when more people joined
   let N = MAX, X0 = 0;
@@ -133,6 +133,7 @@
     // season of the bots (player 1's) and the rangers they play: its main team, minus whoever the people are on
     botTeam() { return this.slots.length ? this.slots[0].team : 0; },
     autoCpu() {
+      if (!G.Settings.bots) return []; // playing alone: the free windows stay '?'
       const team = this.botTeam(), defs = G.RANGERTEAMS[team].defs;
       if (!defs) return [];
       const taken = new Set(this.slots.filter((s) => s.team === team).map((s) => s.cursor));
@@ -148,6 +149,12 @@
       const i = core(team).find((k) => !busy(k));
       c.cursor = i !== undefined ? i : Math.max(0, this.freeIndex(team, 0, 1, c));
       G.Audio.sfx('coin');
+    },
+    // bots on/off (remembered): off, the windows nobody took stay empty; a bot can still be put in one by hand
+    toggleBots() {
+      G.Settings.bots = !G.Settings.bots; G.Settings.save();
+      this.cpu = []; this.cpuAuto = true;
+      G.Audio.sfx(G.Settings.bots ? 'coin' : 'back');
     },
     removeCpu(c) { this.cpu.splice(this.cpu.indexOf(c), 1); this.cpuAuto = false; G.Audio.sfx('back'); },
     // is ranger i of a season already somebody's? a bot avoids people and the other bots; a person only confirmed people
@@ -244,6 +251,7 @@
       const m = I().mouse, dev = I().byId.kb1, s = this.slots.find((q) => q.dev === dev);
       if (this.ready() && m.over(START.x, START.y, START.w, START.h)) { if (m.click) this.start(); return; }
       if (m.over(BACK.x, BACK.y, BACK.w, BACK.h) && m.click) return this.exitMenu();
+      if (m.over(BOTS.x, BOTS.y, BOTS.w, BOTS.h)) { if (m.click) this.toggleBots(); return; }
       if (!s) { if (m.right) return this.exitMenu(); for (let i = this.slots.length; i < N; i++) if (this.zone(i) && m.click) return this.join(dev); return; }
       // the windows of the bots: click to change them, right click to take one out, click an empty one to add one
       for (let i = this.slots.length; i < N; i++) {
@@ -279,6 +287,8 @@
       this.updateMouse();
       if (G.fade.dir === 1) return;
       for (const d of I().devices) {
+        // bots on/off: K / space on a keyboard, SELECT on a pad (there SELECT stops being "back")
+        if (d.type === 'gp' ? d.p.back : d.p.jump) { this.toggleBots(); if (d.type === 'gp' && !d.p.special) d.p.cancel = false; }
         const s = this.slots.find((q) => q.dev === d);
         if (!s) {
           if (d.p.confirm) this.join(d);
@@ -332,6 +342,10 @@
       for (let i = 1; i < N; i++) { const gx = colX(i) - 3; px(ctx, GOLD_D, gx, y + 5, 1, h - 10); px(ctx, GOLD_L, gx + 1, y + 5, 1, h - 10); }
       const m = I().mouse;
       G.text(ctx, '< VOLTAR', BACK.x + 5, BACK.y + 4, { c: m.over(BACK.x, BACK.y, BACK.w, BACK.h) ? GOLD : CREAM });
+      // bots on/off, with its key
+      const on = G.Settings.bots, bh = m.over(BOTS.x, BOTS.y, BOTS.w, BOTS.h), key = I().lastDevice && I().lastDevice.type === 'gp' ? 'SELECT' : 'K';
+      box(ctx, bh ? GOLD_L : BROWN, BOTS.x, BOTS.y, BOTS.w, BOTS.h); box(ctx, on ? '#1c6a34' : '#5a1c24', BOTS.x + 1, BOTS.y + 1, BOTS.w - 2, BOTS.h - 2);
+      fit(ctx, key + ': BOTS ' + (on ? 'SIM' : 'NAO'), BOTS.x + BOTS.w / 2, BOTS.y + 4, BOTS.w - 8, { c: '#ffffff' });
       if (this.ready()) {
         const hot = m.over(START.x, START.y, START.w, START.h);
         box(ctx, GOLD_L, START.x, START.y, START.w, START.h); box(ctx, hot ? '#48d868' : (this.t >> 4) % 2 ? '#28a848' : '#1c8438', START.x + 1, START.y + 1, START.w - 2, START.h - 2);

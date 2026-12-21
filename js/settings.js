@@ -3,11 +3,11 @@
 (function () {
   const KEY = 'novasquad.settings';
   const A = G.Audio, I = G.Input;
-  const S = { rumble: true, crt: true, sel: 0, hold: 0 };
+  const S = { rumble: true, crt: true, bots: true, sel: 0, hold: 0 }; // bots: the computer fills the free windows of the select screen
   G.Settings = S;
 
   S.save = () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ vol: A.vol, muted: A.muted, rumble: S.rumble, crt: S.crt })); } catch (_) { /* storage blocked */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ vol: A.vol, muted: A.muted, rumble: S.rumble, crt: S.crt, bots: S.bots })); } catch (_) { /* storage blocked */ }
   };
   try {
     const o = JSON.parse(localStorage.getItem(KEY)) || {};
@@ -15,6 +15,7 @@
     A.muted = !!o.muted;
     S.rumble = o.rumble !== false;
     S.crt = o.crt !== false;
+    S.bots = o.bots !== false;
   } catch (_) { /* no saved settings */ }
 
   const ROWS = [
