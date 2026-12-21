@@ -400,7 +400,7 @@
       if (G.debug) {
         G.text(ctx, `CAM ${this.camX | 0} W${this.waveI} G${this.groupI} E${this.enemies.length} TK${this.tokens}/${this.maxTokens} Q${this.spawnQueue.length} L${this.locked}`, 4, 40, { c: '#0f0', ol: '#000' });
         this.enemies.forEach((e, i) => G.text(ctx, `${e.def.id} ${e.state} HP${e.hp} X${e.x | 0} Y${e.y | 0} Z${e.z | 0} ENT${e.entering} INV${e.inv}`, 4, 50 + i * 9, { c: '#0f0', ol: '#000' }));
-        this.players.forEach((e, i) => G.text(ctx, `P ${e.state} HP${e.hp} X${e.x | 0} Y${e.y | 0}`, 250, 50 + i * 9, { c: '#ff0', ol: '#000' }));
+        this.players.forEach((e, i) => G.text(ctx, `P ${e.state} HP${e.hp} X${e.x | 0} Y${e.y | 0}${e.brain ? ' ' + (e.brain.job || '-') + ' DX' + (e.brain.target ? (e.x - e.brain.target.x) | 0 : '') : ''}`, 250, 120 + i * 9, { c: '#ff0', ol: '#000' }));
       }
     },
   };
