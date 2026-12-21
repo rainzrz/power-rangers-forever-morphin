@@ -304,6 +304,12 @@ def main():
                 with open(mark, 'w', encoding='utf-8') as f:
                     json.dump({'template': model, 'sha': T['sha']}, f)
                 filled += 1
+            elif not drawn and sha(sheet(path)) != T['sha']:
+                # painted over the sheet of another drawn ranger (White Tommy over the green one): told by its size, it
+                # keeps that one's poses and moves; the colour stays its own
+                base = other_base(sheet(path), T)
+                if base:
+                    T = tpl[base]
             rid, packs = slug(team, d), body_pack[T['body']] if drawn else T['packs']
             own_sha, under = body_sha[model] if drawn else T['sha'], (lambda m=model: B.body(m)) if drawn else (lambda m=model: below(m))
             full = under

@@ -141,10 +141,10 @@ G.RANGERTEAMS = [
     "name": "TOMMY",
     "title": "WHITE",
     "color": "white",
-    "body": "red",
+    "body": "green",
     "packs": [
-     "body-red",
-     "template-white"
+     "body-green",
+     "mighty-morphin-tommy-white-ranger"
     ],
     "panel": "painel-mighty-morphin-tommy-white-ranger",
     "skins": []
