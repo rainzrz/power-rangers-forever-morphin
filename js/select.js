@@ -123,34 +123,57 @@
       this.t = 0;
       // {dev, team, cursor: ranger index in the team, skin, locked, lockT, slot, want: team being loaded, slide: {t, dx, dy, from}, noSkin}
       this.slots = [];
+      // the computer's rangers, after the people's windows: {cpu: true, team, cursor, skin, want, slide, noSkin}
+      // they follow player 1's season by themselves until somebody changes one of them (cpuAuto)
+      this.cpu = []; this.cpuAuto = true;
       G.Audio.play('select', { fade: 0.6 });
       G.Audio.preload('stage1');
     },
     lockedBy(team, i) { return this.slots.find((s) => s.locked && s.team === team && s.cursor === i); },
     // season of the bots (player 1's) and the rangers they play: its main team, minus whoever the people are on
     botTeam() { return this.slots.length ? this.slots[0].team : 0; },
-    bots() {
+    autoCpu() {
       const team = this.botTeam(), defs = G.RANGERTEAMS[team].defs;
       if (!defs) return [];
       const taken = new Set(this.slots.filter((s) => s.team === team).map((s) => s.cursor));
       const C = core(team), free = C.filter((i) => !taken.has(i));
-      return free.slice(0, Math.max(0, C.length - this.slots.length)).map((i) => defs[i]);
+      return free.slice(0, Math.max(0, C.length - this.slots.length)).map((i) => this.cpuAt(team, i));
     },
-    columns() { return Math.min(MAX, Math.max(this.slots.length, core(this.botTeam()).length)); },
-    freeIndex(team, from, dir) {
+    cpuAt(team, cursor) { return { cpu: true, team, cursor, skin: 0, want: -1, slide: null, noSkin: 0 }; },
+    // a person fills an empty window with a bot: the first ranger of the main team nobody is on
+    addCpu(team) {
+      if (this.slots.length + this.cpu.length >= MAX) return;
+      const c = this.cpuAt(team, 0), busy = (i) => this.taken(team, i, c);
+      this.cpu.push(c); this.cpuAuto = false;
+      const i = core(team).find((k) => !busy(k));
+      c.cursor = i !== undefined ? i : Math.max(0, this.freeIndex(team, 0, 1, c));
+      G.Audio.sfx('coin');
+    },
+    removeCpu(c) { this.cpu.splice(this.cpu.indexOf(c), 1); this.cpuAuto = false; G.Audio.sfx('back'); },
+    // is ranger i of a season already somebody's? a bot avoids people and the other bots; a person only confirmed people
+    taken(team, i, s) {
+      if (!s || !s.cpu) return !!this.lockedBy(team, i);
+      return this.slots.some((q) => q.team === team && q.cursor === i) || this.cpu.some((q) => q !== s && q.team === team && q.cursor === i);
+    },
+    columns() { return MAX; }, // always six windows: the ones no person or bot takes show a '?'
+    freeIndex(team, from, dir, s) {
       const n = G.RANGERTEAMS[team].defs.length;
       for (let k = 0; k < n; k++) {
         const i = (((from + dir * k) % n) + n) % n;
-        if (!this.lockedBy(team, i)) return i;
+        if (!this.taken(team, i, s)) return i;
       }
       return -1; // the whole team is taken
     },
     join(dev) {
       if (this.slots.length >= MAX) return null;
       // a newcomer takes over the bot of the next window (same season, same ranger)
-      const team = this.botTeam(), bot = this.bots()[0], defs = G.RANGERTEAMS[team].defs;
-      const cursor = bot ? defs.indexOf(bot) : Math.max(0, this.freeIndex(team, core(team)[0] || 0, 1));
-      const s = { dev, team, cursor, skin: 0, locked: false, lockT: 0, slot: this.slots.length, want: -1, slide: null, noSkin: 0 };
+      // with no room left, the newcomer takes over the first bot (its season and ranger)
+      if (this.cpuAuto) this.cpu = this.autoCpu();
+      const full = this.slots.length + this.cpu.length >= MAX, bot = this.cpuAuto || full ? this.cpu[0] : null;
+      if (bot && !this.cpuAuto) this.cpu.shift();
+      const team = bot ? bot.team : this.botTeam();
+      const cursor = bot ? bot.cursor : Math.max(0, this.freeIndex(team, core(team)[0] || 0, 1));
+      const s = { dev, team, cursor, skin: 0, locked: false, lockT: 0, slot: this.slots.length, want: -1, slide: null, noSkin: 0, edit: -1 };
       this.slots.push(s);
       G.Audio.sfx('coin');
       return s;
@@ -160,19 +183,21 @@
       s.locked = true; s.lockT = 0; s.slide = null; s.noSkin = 0; G.Audio.sfx('morph');
       // push the other players off this ranger
       for (const o of this.slots) if (o !== s && !o.locked && o.team === s.team && o.cursor === s.cursor) { const i = this.freeIndex(o.team, o.cursor, 1); if (i >= 0) this.show(o, 0, 1, () => { o.cursor = i; o.skin = 0; }); }
+      // and the bots too
+      if (!this.cpuAuto) for (const c of this.cpu) if (c.team === s.team && c.cursor === s.cursor) { const i = this.freeIndex(c.team, c.cursor, 1, c); if (i >= 0) this.show(c, 0, 1, () => { c.cursor = i; c.skin = 0; }); }
     },
     // one step back: confirmed -> choosing -> out
     back(s) {
-      if (s.locked) s.locked = false;
+      if (s.locked) { s.locked = false; s.edit = -1; }
       else { this.slots.splice(this.slots.indexOf(s), 1); this.slots.forEach((q, i) => (q.slot = i)); }
       G.Audio.sfx('back');
     },
     exitMenu() { G.Audio.sfx('back'); G.transition(() => G.setScene('title')); },
     // everybody confirmed (the short wait keeps a double press from starting the game by accident)
-    ready() { return this.slots.length > 0 && this.slots.every((s) => s.locked && s.lockT > 20); },
+    ready() { return this.slots.length > 0 && this.slots.every((s) => s.locked && s.lockT > 20) && this.cpu.every((c) => c.want < 0); },
     start() {
       const sel = this.slots.map((s) => ({ slot: s.slot, dev: s.dev, hero: heroOf(s) }));
-      this.bots().forEach((d, k) => sel.push({ slot: sel.length, bot: true, hero: d.skins[0] }));
+      this.cpu.forEach((c) => sel.push({ slot: sel.length, bot: true, hero: heroOf(c) }));
       G.Audio.sfx('go');
       G.transition(() => G.setScene('game', sel));
     },
@@ -180,13 +205,15 @@
     show(s, dx, dy, change) { const from = heroOf(s); change(); s.noSkin = 0; s.slide = { t: 0, dx, dy, from }; },
     nextRanger(s, dir) {
       if (s.want >= 0) return;
-      const i = this.freeIndex(s.team, s.cursor + dir, dir);
+      if (s.cpu) this.cpuAuto = false;
+      const i = this.freeIndex(s.team, s.cursor + dir, dir, s);
       if (i < 0 || i === s.cursor) return;
       this.show(s, 0, dir, () => { s.cursor = i; s.skin = 0; });
       G.Audio.sfx('select');
     },
     nextSkin(s, dir) {
       if (s.want >= 0) return;
+      if (s.cpu) this.cpuAuto = false;
       const n = defsOf(s)[s.cursor].skins.length;
       if (n < 2) { s.noSkin = 50; return; }
       this.show(s, dir, 0, () => { s.skin = (s.skin + dir + n) % n; });
@@ -194,9 +221,10 @@
     },
     // the sprites of a season are loaded the first time somebody looks at it; until then the window keeps the old ranger
     nextTeam(s, dir) {
+      if (s.cpu) this.cpuAuto = false;
       const n = G.RANGERTEAMS.length, t = s.want = ((s.want >= 0 ? s.want : s.team) + dir + n) % n;
       G.Audio.sfx('select');
-      const show = () => { if (s.want !== t || !defsOf(s)) return; s.want = -1; this.show(s, 0, dir, () => { s.team = t; s.skin = 0; s.cursor = Math.max(0, this.freeIndex(t, 0, 1)); }); };
+      const show = () => { if (s.want !== t || !defsOf(s)) return; s.want = -1; this.show(s, 0, dir, () => { s.team = t; s.skin = 0; s.cursor = Math.max(0, this.freeIndex(t, s.cpu && core(t).find((k) => !this.taken(t, k, s)) || 0, 1, s)); }); };
       if (G.RANGERTEAMS[t].defs) show();
       else G.Rangers.loadTeam(t).then(show, (e) => { console.error(e); if (s.want === t) s.want = -1; G.Audio.sfx('back'); });
     },
@@ -216,8 +244,22 @@
       const m = I().mouse, dev = I().byId.kb1, s = this.slots.find((q) => q.dev === dev);
       if (this.ready() && m.over(START.x, START.y, START.w, START.h)) { if (m.click) this.start(); return; }
       if (m.over(BACK.x, BACK.y, BACK.w, BACK.h) && m.click) return this.exitMenu();
-      if (m.right) return s ? this.back(s) : this.exitMenu();
-      if (!s) { for (let i = this.slots.length; i < N; i++) if (this.zone(i) && m.click) return this.join(dev); return; }
+      if (!s) { if (m.right) return this.exitMenu(); for (let i = this.slots.length; i < N; i++) if (this.zone(i) && m.click) return this.join(dev); return; }
+      // the windows of the bots: click to change them, right click to take one out, click an empty one to add one
+      for (let i = this.slots.length; i < N; i++) {
+        const zc = this.zone(i);
+        if (!zc) continue;
+        const c = this.cpu[i - this.slots.length];
+        if (!c) { if (m.click) this.addCpu(s.team); else if (m.right) this.back(s); return; }
+        if (m.right) return this.removeCpu(c);
+        if (m.wheel) return this.nextRanger(c, m.wheel);
+        if (!m.click) return;
+        if (zc === 'up' || zc === 'down') this.nextRanger(c, zc === 'up' ? -1 : 1);
+        else if (zc === 'left' || zc === 'right') this.nextSkin(c, zc === 'left' ? -1 : 1);
+        else if (zc.startsWith('season')) this.nextTeam(c, zc === 'season-' ? -1 : 1);
+        return;
+      }
+      if (m.right) return this.back(s);
       const z = this.zone(s.slot);
       if (!z || !(m.click || m.wheel)) return;
       if (s.locked) { if (m.click) this.back(s); return; }
@@ -230,7 +272,9 @@
     update() {
       this.t++;
       layout(this.columns());
-      for (const s of this.slots) { if (s.slide && ++s.slide.t >= SLIDE) s.slide = null; if (s.noSkin) s.noSkin--; }
+      if (!this.slots.length) this.cpuAuto = true;
+      if (this.cpuAuto) this.cpu = this.autoCpu();
+      for (const s of this.slots.concat(this.cpu)) { if (s.slide && ++s.slide.t >= SLIDE) s.slide = null; if (s.noSkin) s.noSkin--; }
       if (G.fade.dir === 1) return; // leaving
       this.updateMouse();
       if (G.fade.dir === 1) return;
@@ -242,8 +286,13 @@
           continue;
         }
         if (s.locked) s.lockT++;
+        if (s.edit >= 0) { if (this.editCpu(s, d)) return; continue; }
         if (d.p.cancel) { this.back(s); continue; }
-        if (s.locked) { if (d.p.confirm && this.ready()) return this.start(); continue; }
+        if (s.locked) {
+          if (d.p.right && this.slots.length < MAX) { s.edit = 0; G.Audio.sfx('select'); } // over to the bots
+          if (d.p.confirm && this.ready()) return this.start();
+          continue;
+        }
         if (d.p.up) this.nextRanger(s, -1);
         if (d.p.down) this.nextRanger(s, 1);
         if (d.p.left) this.nextSkin(s, -1);
@@ -253,6 +302,25 @@
         if (d.p.run) this.nextTeam(s, d.type === 'gp' ? 1 : -1);
         if (d.p.confirm) this.lock(s);
       }
+    },
+
+    // a confirmed person walks over the windows after the people's: left/right moves, up/down and TAB change the bot,
+    // ESC takes it out, confirm on an empty window puts one in (and on a bot starts the game when everybody is ready)
+    editCpu(s, d) {
+      const E = MAX - this.slots.length;
+      s.edit = Math.min(s.edit, E - 1);
+      if (s.edit < 0) return false;
+      const c = this.cpu[s.edit];
+      if (d.p.left) { s.edit--; G.Audio.sfx('select'); return false; }
+      if (d.p.right) { if (s.edit < E - 1) { s.edit++; G.Audio.sfx('select'); } return false; }
+      if (d.p.cancel) { if (c) this.removeCpu(c); else { s.edit = -1; G.Audio.sfx('back'); } return false; }
+      if (!c) { if (d.p.confirm) this.addCpu(s.team); return false; }
+      if (d.p.up) this.nextRanger(c, -1);
+      if (d.p.down) this.nextRanger(c, 1);
+      if (d.p.morph) this.nextTeam(c, d.type === 'gp' ? -1 : 1);
+      if (d.p.run) this.nextTeam(c, d.type === 'gp' ? 1 : -1);
+      if (d.p.confirm && this.ready()) { this.start(); return true; }
+      return false;
     },
 
     // ---------- drawing ----------
@@ -326,34 +394,54 @@
       });
       gem(ctx, mid, GEM.y, s.locked, z === 'gem');
     },
-    // a window nobody took: the ranger the computer will play, darker, with CPU on it
+    // a window no person took: the ranger the computer will play, darker, with CPU on it; or an empty one with a '?'
     drawBot(ctx, i, z) {
-      const x = colX(i), w = L.w, mid = Math.round(x + w / 2), y = WIN.y, T = G.RANGERTEAMS[this.botTeam()];
-      const h = this.bots()[i - this.slots.length], hot = z && !this.slots.some((q) => q.dev === I().byId.kb1);
-      box(ctx, BROWN, x, SEASON.y, w, SEASON.h); box(ctx, INK, x + 1, SEASON.y + 1, w - 2, SEASON.h - 2);
-      const full = T.name.toUpperCase(), room = w - 10;
-      fit(ctx, G.textW(full) <= room * 1.4 ? full : T.short, mid, SEASON.y + 3, room, { c: '#8a80a8' });
+      const x = colX(i), w = L.w, mid = Math.round(x + w / 2), y = WIN.y, c = this.cpu[i - this.slots.length];
+      const h = c && heroOf(c), T = G.RANGERTEAMS[c ? (c.want >= 0 ? c.want : c.team) : this.botTeam()];
+      const ed = this.slots.find((q) => q.edit >= 0 && this.slots.length + q.edit === i); // a person changing this one
+      const owner = this.slots.some((q) => q.dev === I().byId.kb1), hot = !!z || !!ed;
+      box(ctx, BROWN, x, SEASON.y, w, SEASON.h); box(ctx, c && (ed || (owner && z.startsWith('season'))) ? '#4a3468' : INK, x + 1, SEASON.y + 1, w - 2, SEASON.h - 2);
+      const full = T.name.toUpperCase(), room = w - (c && hot ? 24 : 10);
+      fit(ctx, G.textW(full) <= room * 1.4 ? full : T.short, mid, SEASON.y + 3, room, { c: c && hot ? CREAM : '#8a80a8' });
+      if (c && (ed || (owner && z))) for (const dd of [-1, 1]) for (let k = 0; k < 4; k++) px(ctx, GOLD, mid + dd * (w / 2 - 5 - k) - (dd > 0 ? 1 : 0), SEASON.y + 6 - k, 1, 2 * k + 1);
       ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, WIN.h); ctx.clip();
-      if (h) { ctx.drawImage(burst(h.color, w, WIN.h), x, y); hero(ctx, h, x, y); } else px(ctx, '#332a58', x, y, w, WIN.h);
-      px(ctx, hot ? 'rgba(14,10,30,0.4)' : 'rgba(14,10,30,0.62)', x, y, w, WIN.h);
+      const scene = (def, ox, oy) => { ctx.drawImage(burst(def.color, w, WIN.h), x + ox, y + oy); hero(ctx, def, x + ox, y + oy); };
+      if (c && c.slide) {
+        const q = c.slide, k = Math.pow(1 - q.t / SLIDE, 2), ox = Math.round(q.dx * k * w), oy = Math.round(q.dy * k * WIN.h);
+        scene(q.from, ox - q.dx * w, oy - q.dy * WIN.h); scene(h, ox, oy);
+      } else if (h) scene(h, 0, 0); else px(ctx, '#332a58', x, y, w, WIN.h);
+      px(ctx, ed ? 'rgba(14,10,30,0.2)' : hot ? 'rgba(14,10,30,0.4)' : 'rgba(14,10,30,0.62)', x, y, w, WIN.h);
+      if (!c) G.text(ctx, '?', mid, y + 50, { c: ed ? '#a098d0' : '#5a5088', s: 4, a: 'c' });
+      if (c && c.want >= 0) { px(ctx, 'rgba(21,17,42,0.7)', x, y, w, WIN.h); G.text(ctx, 'CARREGANDO', mid, y + 70, { c: CREAM, a: 'c' }); }
       ctx.restore();
-      px(ctx, INK, x, y + 6, w, 15); fit(ctx, 'CPU', mid, y + 8, w - 8, { c: '#b0a8d0', s: 1 });
-      if (i === this.slots.length && ((this.t >> 5) % 3 || hot)) { // the next one to be taken by a person
+      if (c) { px(ctx, INK, x, y + 6, w, 15); fit(ctx, 'CPU', mid, y + 8, w - 8, { c: '#b0a8d0', s: 1 }); }
+      if (ed) { // the frame of the person changing it, in their colour, and the arrows
+        const pc = PNUM[ed.slot];
+        px(ctx, pc, x - 1, y - 1, w + 2, 2); px(ctx, pc, x - 1, y + WIN.h - 1, w + 2, 2); px(ctx, pc, x - 1, y - 1, 2, WIN.h + 2); px(ctx, pc, x + w - 1, y - 1, 2, WIN.h + 2);
+        const tag = ed.slot + 1 + 'P', tw = G.textW(tag);
+        px(ctx, INK, x + w - tw - 6, y + 24, tw + 4, 10); G.text(ctx, tag, x + w - 4, y + 26, { c: pc, a: 'r' });
+        if (c) { const bob = Math.round(Math.sin(this.t * 0.12) * 1.5); chevron(ctx, mid, y + 26 - bob, -1, 14, false); chevron(ctx, mid, y + WIN.h - 18 + bob, 1, 14, false); }
+        else { px(ctx, 'rgba(14,10,30,0.75)', x, y + 88, w, 20); fit(ctx, '+ BOT', mid, y + 91, w - 8, { c: GOLD, s: 2, ol: INK }); }
+      } else if (i === this.slots.length && ((this.t >> 5) % 3 || (z && !owner))) { // the next one to be taken by a person
         px(ctx, 'rgba(14,10,30,0.75)', x, y + 52, w, 38);
         fit(ctx, 'APERTE', mid, y + 55, w - 8, { c: CREAM, s: 2, ol: INK }); fit(ctx, 'START', mid, y + 73, w - 8, { c: GOLD, s: 2, ol: INK });
       }
       const P = PLATE.y;
-      G.text(ctx, 'CPU', x + 5, P + 4, { c: BROWN });
+      if (c) G.text(ctx, 'CPU', x + 5, P + 4, { c: BROWN });
       px(ctx, GOLD_D, x + 3, P + 13, w - 6, 18); px(ctx, '#b8a888', x + 4, P + 14, w - 8, 16);
-      if (h) { fit(ctx, h.name, mid, P + 15, w - 12, { c: '#3a3450', s: 2 }); fit(ctx, titleOf(h), mid, P + 34, w - 8, { c: BROWN }); }
-      fit(ctx, 'BOT', mid, P + 44, w - 8, { c: '#6a4a28' });
+      if (h) { fit(ctx, h.name, mid, P + 15, w - 12, { c: '#3a3450', s: 2 }); fit(ctx, c.skin ? skinLabel(h) : titleOf(h), mid, P + 34, w - 8, { c: BROWN }); }
+      else fit(ctx, '?', mid, P + 15, w - 12, { c: '#3a3450', s: 2 });
+      fit(ctx, h ? 'BOT' : 'VAGO', mid, P + 44, w - 8, { c: '#6a4a28' });
     },
     draw(ctx) {
       layout(this.columns());
       this.drawFrame(ctx);
       for (let i = 0; i < N; i++) this.drawCol(ctx, i);
       const pad = I().lastDevice && I().lastDevice.type === 'gp';
-      G.text(ctx, this.ready() ? (pad ? 'A / START: COMECAR    B: MUDAR' : 'SOCO / ENTER: COMECAR    ESC: MUDAR') : 'CIMA/BAIXO: RANGER   LADOS: SKIN   ' + (pad ? 'LB/RB' : 'TAB') + ': TEMPORADA   ' + (pad ? 'A' : 'SOCO') + ': OK', G.W / 2, 256, { c: '#9a90c8', a: 'c' });
+      const ed = this.slots.find((q) => q.edit >= 0 && q.dev === I().lastDevice), ok = pad ? 'A' : 'SOCO', no = pad ? 'B' : 'ESC';
+      const help = ed ? (this.cpu[ed.edit] ? 'CIMA/BAIXO: RANGER   ' + (pad ? 'LB/RB' : 'TAB') + ': TEMPORADA   ' + no + ': TIRAR BOT   LADOS: ANDAR' : ok + ': POR UM BOT   LADOS: ANDAR   ' + no + ': VOLTAR')
+        : this.ready() ? ok + ': COMECAR   DIREITA: ESCOLHER OS BOTS   ' + no + ': MUDAR' : null;
+      G.text(ctx, help || 'CIMA/BAIXO: RANGER   LADOS: SKIN   ' + (pad ? 'LB/RB' : 'TAB') + ': TEMPORADA   ' + (pad ? 'A' : 'SOCO') + ': OK', G.W / 2, 256, { c: '#9a90c8', a: 'c' });
     },
   };
 })();
