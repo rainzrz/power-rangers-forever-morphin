@@ -143,6 +143,7 @@
       this.cpuAuto = true;
       this.cols = new Array(MAX);
       for (let i = 0; i < MAX; i++) this.cols[i] = this.makeEmpty(i, 0);
+      if (arg && arg.back && this.kept) { this.cols = this.kept; this.cols.forEach((c) => { if (c.kind === 'human') c.locked = false; }); this.cpuAuto = false; } // back from the phase choice
       this.syncAutoBots();
       G.Audio.play('select', { fade: 0.6 });
       G.Audio.preload('stage1');
@@ -317,8 +318,9 @@
         sel.push(o);
       });
       G.Audio.sfx('go');
-      const ch = (!this.versus && G.Save.active() && G.Save.active().chapter) || 0; // a save goes on from its phase
-      G.transition(() => (ch ? G.Story.begin(sel, ch) : G.setScene('game', sel)));
+      // story: the phase is chosen next (phases.js); back from there finds the same rangers
+      if (!this.versus) { this.kept = this.cols; G.transition(() => G.setScene('phases', sel)); return; }
+      G.transition(() => G.setScene('game', sel));
     },
     show(s, dx, dy, change) { const from = heroOf(s); change(); s.noSkin = 0; s.slide = { t: 0, dx, dy, from }; },
     nextRanger(s, dir) {

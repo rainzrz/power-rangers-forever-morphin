@@ -94,7 +94,7 @@
       if (cut) return G.Story.prepZord(+cut).then((zp) => { G.cutTest = G.Story.giantSteps(+cut, zp, G.HEROES[0], G.BOSS); });
       return null;
     }); // &chapter=N: story phase N (0 = the first)
-  guest.then(() => G.cutTest ? G.setScene('cutscene', { steps: G.cutTest, then: () => G.setScene('title') }) : G.setScene(G.scenes[q.get('scene')] ? q.get('scene') : 'boot', q.get('scene') === 'game' ? testSel
+  guest.then(() => G.cutTest ? G.setScene('cutscene', { steps: G.cutTest, then: () => G.setScene('title') }) : G.setScene(G.scenes[q.get('scene')] ? q.get('scene') : 'boot', q.get('scene') === 'game' || q.get('scene') === 'phases' ? testSel
     : q.get('scene') === 'select' && q.get('vs') ? { versus: true } : q.get('scene') === 'victory' ? squad : undefined));
 
   if (q.get('meter') && G.sceneName === 'game') for (const p of G.scene.players) p.meter = +q.get('meter');

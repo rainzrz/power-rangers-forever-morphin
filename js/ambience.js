@@ -78,8 +78,15 @@
     tubes(ctx, x, h, c, t, S) { ctx.fillStyle = c; ctx.fillRect(x, 0, 30, G.H); ctx.fillStyle = rgba(S.tubeC || '#40ff90', 0.35 + 0.15 * Math.sin(t * 0.05 + x)); ctx.fillRect(x + 6, 30, 18, G.H - 70); ctx.fillStyle = c; ctx.fillRect(x + 6, 60 + h * 40, 18, 3); },
   };
 
-  let reflCv = null;
+  let reflCv = null, bloomCv = null, tiltCv = null;
   const reflCanvas = () => { if (!reflCv || reflCv.width !== G.W) reflCv = G.makeCanvas(G.W, G.H); return reflCv; };
+  const BLOOM_K = 4; // the bloom works on a quarter-size copy of the frame
+  const bloomCanvas = () => { if (!bloomCv || bloomCv.width !== G.W / BLOOM_K) bloomCv = G.makeCanvas(G.W / BLOOM_K, G.H / BLOOM_K); return bloomCv; };
+  const hash = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+  // the core look of the game on every picture stage too (like the 3D Neon Harbor): puddles that mirror the place, the
+  // fighters and the lights; bloom on everything bright; the far top a little out of focus (tilt-shift). A phase can turn
+  // one off (puddles: false, bloom: 0, tilt: false) or make the whole floor wet (wet: true, in the rain).
+  const CORE = { puddles: true, bloom: 0.26, tilt: true };
   // the short lights of hits, explosions, fire: a glow where it happened and its pool on the floor below
   A.flashes = (ctx, camX, lights, boost = 1) => {
     if (!lights || !lights.length) return;
@@ -103,6 +110,7 @@
 
   A.make = (S) => {
     if (!S) return null;
+    S = Object.assign({}, CORE, S);
     const P = [], splashes = [];
     let lastCam = null, flash = 0, nextBolt = 200;
     for (const k in KINDS) if (S[k]) for (let i = 0; i < S[k]; i++) { const p = { k }; KINDS[k].born(p, true); P.push(p); }
@@ -122,9 +130,14 @@
       },
       // wet ground: the fighters, people and things upside down under their feet, rippling; the lights as streaks on the floor
       reflect(ctx, camX, ents, t, dyn) {
-        if (!S.wet) return;
+        const pud = S.wet ? null : S.puddles ? puddlesOn(camX) : [];
+        if (pud && !pud.length) return;
         const R = reflCanvas(), x = R.getContext('2d');
         x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, G.W, G.H);
+        // the place itself (walls, signs, sky) mirrored around the foot of the wall
+        x.save(); x.globalAlpha = 0.7; x.translate(0, 2 * (S.wall || 124)); x.scale(1, -1); // wall: where the wall meets the floor in the picture
+        x.drawImage(ctx.canvas, 0, 0, G.W, G.H);
+        x.restore();
         for (const e of ents) {
           if (!e.draw || e.remove || e.out) continue;
           const sy = Math.round(e.y);
@@ -137,17 +150,25 @@
         const g = x.createLinearGradient(0, G.FLOOR_TOP - 10, 0, G.H);
         g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0.25)');
         x.fillStyle = g; x.fillRect(0, 0, G.W, G.H);
+        const path = (c) => { c.beginPath(); for (const q of pud) c.ellipse(q.x, q.y, q.rx, q.ry, 0, 0, Math.PI * 2); };
+        if (pud) { path(x); x.fillStyle = '#000'; x.fill(); } // only inside the puddles
         x.globalCompositeOperation = 'source-over';
+        if (pud) { // the water: a little darker and cooler than the ground, a bright rim on its far edge
+          ctx.save(); path(ctx); ctx.fillStyle = 'rgba(8,14,34,0.32)'; ctx.fill();
+          ctx.strokeStyle = 'rgba(200,220,255,0.12)'; ctx.lineWidth = 1;
+          for (const q of pud) { ctx.beginPath(); ctx.ellipse(q.x, q.y, q.rx, q.ry, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke(); }
+          ctx.restore();
+        }
         // drawn in thin rows shifted by a ripple
         const y0 = G.FLOOR_TOP - 16;
-        ctx.save(); ctx.globalAlpha = S.wetA || 0.55;
+        ctx.save(); ctx.globalAlpha = S.wetA || (pud ? 0.85 : 0.55);
         for (let y = y0; y < G.H; y += 2) {
           const off = Math.sin(y * 0.35 + t * 0.12) * (0.6 + (y - y0) * 0.012) + Math.sin(y * 0.09 - t * 0.05) * 0.8;
           ctx.drawImage(R, 0, y, G.W, 2, Math.round(off), y, G.W, 2);
         }
         ctx.restore();
-        // the lights mirrored as long wavering streaks
-        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        // the lights mirrored as long wavering streaks (in the puddles only, when the floor is dry)
+        ctx.save(); if (pud) { path(ctx); ctx.clip(); } ctx.globalCompositeOperation = 'lighter';
         const streak = (lx, c, a, w) => {
           const sg = ctx.createLinearGradient(0, G.FLOOR_TOP, 0, G.H);
           sg.addColorStop(0, rgba(c, a)); sg.addColorStop(1, rgba(c, 0));
@@ -160,6 +181,18 @@
       },
       // behind the fighters: light shafts and the low fog
       back(ctx, camX, t) {
+        if (S.tilt) { // the top of the place a little out of focus, sharper toward the floor
+          if (!tiltCv || tiltCv.width !== G.W / 2) tiltCv = G.makeCanvas(G.W / 2, G.H / 2);
+          const b = tiltCv.getContext('2d'), top = Math.round(G.FLOOR_TOP * 0.55);
+          b.clearRect(0, 0, tiltCv.width, tiltCv.height); b.drawImage(ctx.canvas, 0, 0, tiltCv.width, tiltCv.height);
+          ctx.save(); ctx.imageSmoothingEnabled = true;
+          for (let i = 0; i < 4; i++) { // fading bands: the blur thins out toward the floor
+            const y = Math.round(top * i / 4), h = Math.round(top / 4) + 1;
+            ctx.globalAlpha = 0.75 * (1 - i / 4);
+            ctx.drawImage(tiltCv, 0, y / 2, tiltCv.width, h / 2, 0, y, G.W, h);
+          }
+          ctx.restore();
+        }
         if (S.shafts) {
           const sh = S.shafts, every = sh.every || 260;
           ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -220,6 +253,16 @@
             if (x > -120 && x < G.W + 120) FG[S.fg](ctx, x, Math.abs(h), c, t, S);
           }
         }
+        if (S.bloom) { // bloom: what is bright glows over its surroundings
+          const B = bloomCanvas(), b = B.getContext('2d');
+          b.globalCompositeOperation = 'copy'; b.filter = 'brightness(0.55) contrast(5.5)';
+          b.drawImage(ctx.canvas, 0, 0, B.width, B.height);
+          b.filter = 'none'; b.globalCompositeOperation = 'source-over';
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = S.bloom; ctx.imageSmoothingEnabled = true;
+          ctx.filter = 'blur(3px)'; ctx.drawImage(B, 0, 0, G.W, G.H);
+          ctx.filter = 'blur(8px)'; ctx.globalAlpha = S.bloom * 0.6; ctx.drawImage(B, 0, 0, G.W, G.H);
+          ctx.restore();
+        }
         if (S.grade) { ctx.save(); ctx.globalCompositeOperation = S.gradeMode || 'soft-light'; ctx.fillStyle = rgba(S.grade, S.gradeA || 0.3); ctx.fillRect(0, 0, G.W, G.H); ctx.restore(); }
         if (flash) { ctx.fillStyle = `rgba(220,230,255,${(flash / 14) * 0.55})`; ctx.fillRect(0, 0, G.W, G.H); }
         // vignette
@@ -227,6 +270,16 @@
         v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${S.vignette == null ? 0.45 : S.vignette})`);
         ctx.fillStyle = v; ctx.fillRect(0, 0, G.W, G.H);
       },
+    };
+    // puddles: fixed in the stage (they scroll with it), some stretches dry
+    const puddlesOn = (camX) => {
+      const out = [], every = 230, span = G.FLOOR_BOT - G.FLOOR_TOP - 24;
+      for (let k = Math.floor((camX - 160) / every); k * every < camX + G.W + 160; k++) {
+        if (hash(k) < 0.35) continue;
+        const rx = 34 + hash(k + 0.3) * 56;
+        out.push({ x: k * every + hash(k + 0.1) * 120 - camX, y: G.FLOOR_TOP + 14 + hash(k + 0.2) * span, rx, ry: 5 + rx * 0.09 });
+      }
+      return out;
     };
     // the lights of the stage repeat every `every` pixels of the stage (lamps, windows, screens), some flicker
     const lightsOn = (camX, t) => {

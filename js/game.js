@@ -45,7 +45,7 @@
       this.chapter = (sel && sel.chapter) || 0; this.prep = (sel && sel.prep) || null; this.waves = this.prep ? this.prep.waves : WAVES;
       if (this.prep) { this.flat = this.prep.flat; this.props = this.prep.props.map((p) => new G.Prop(p[0], p[1], p[2], p[3])); }
       // the atmosphere of the phase (ambience.js) and its people
-      this.amb = this.prep && G.Ambience ? G.Ambience.make(this.prep.amb) : null;
+      this.amb = this.prep && this.prep.flat && G.Ambience ? G.Ambience.make(this.prep.amb || {}) : null; // every picture stage gets the core look (ambience.js)
       if (this.prep && this.prep.npcs) this.npcs = this.prep.npcs.map(([d, x], i) => new G.Cast.Npc(d, x, G.FLOOR_TOP + 6 + ((i * 41) % 26)));
       this.banner = { title: 'FASE ' + (this.chapter + 1), sub: G.CHAPTERS[this.chapter].name, t: 0, dur: 150 };
       this.bossDying = false; this.nextPrep = null;
@@ -287,6 +287,8 @@
       if (!this.zordBack && !this.versus && G.CHAPTERS[this.chapter].giant) { this.toGiant(); return; }
       this.bossDone = true;
       this.state = 'clear'; this.clearT = 0;
+      const sv = !this.versus && G.Save.active(); // phases beaten in this save (marked on the phase choice)
+      if (sv) { sv.cleared = [...new Set((sv.cleared || []).concat(this.chapter))]; G.Save.store(); }
       if (!this.humanTookDamage && this.humans().length > 0 && G.Achievements) G.Achievements.add('noDamageClears', 1);
       this.banner = { title: 'FASE CONCLUIDA!', sub: G.CHAPTERS[this.chapter].clear || 'A FENDA FOI SELADA', t: 0, dur: 220 };
       if (G.CHAPTERS[this.chapter + 1]) this.nextPrep = G.Story.prep(this.chapter + 1); // loads while the rangers celebrate
