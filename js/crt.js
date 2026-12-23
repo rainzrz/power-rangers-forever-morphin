@@ -82,7 +82,7 @@
     set('scanlineCount', G.H); // one dark line between two lines of game pixels
     set('scanlineIntensity', 0.08 + 0.5 * p);
     set('adaptiveIntensity', 0.4);
-    set('curvature', 0.04 + 0.36 * p);
+    set('curvature', 0.02 + 0.12 * p); // gentle: menus and HUD stay straight enough to read
     set('vignetteStrength', 0.15 + 0.45 * p);
     set('rgbShift', 0.2 + 2.2 * p);
     set('bloomIntensity', 0.1 + 0.4 * p);

@@ -18,7 +18,7 @@
     ['crate', 2760, 200, 'core'], ['crate', 2980, 250, 'food'], ['barrel', 3500, 200, 'food'], ['crate', 3540, 248, 'core'],
   ];
 
-  const PAUSE = ['CONTINUAR', 'OPCOES', 'GOLPES', 'SAIR'], PX = 70, PY0 = 114, PSTEP = 22;
+  const PAUSE = ['CONTINUAR', 'OPCOES', 'GOLPES', 'SAIR'], PX = 129, PY0 = 114, PSTEP = 22;
   // more rangers, more enemies: each group is multiplied by the number of rangers (bots count as rangers), and each enemy
   // gets HP_PER_RANGER more of its life per extra ranger (0.5: 2 rangers = x1.5, 4 = x2.5; 1 would make 2 rangers = x2).
   // The boss has x1 its life per ranger. Only so many are on the floor at once; the rest wait their turn off screen.

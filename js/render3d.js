@@ -101,7 +101,7 @@
   // ---------------- init ----------------
   R.init = () => {
     cv = document.getElementById('gl');
-    renderer = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance', alpha: false });
+    renderer = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance', alpha: false, preserveDrawingBuffer: true }); // preserve: the CRT filter (crt.js) copies the frame
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     renderer.toneMapping = T.NeutralToneMapping || T.ACESFilmicToneMapping;
