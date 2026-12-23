@@ -1,6 +1,6 @@
 'use strict';
 // Main menu: a tilted band with a sky and mountains, a big character on the left (changes every few seconds) and the options on the right.
-// Art: art/Menu/fundo.png (background) and art/Menu/Personagens/*.png (one picture each, transparent, any size: fitted to the
+// Art: art/Menu/Fundos/*.jpg (backgrounds taking turns with the drawn sky; tools/make_menu_bgs.py), art/Menu/fundo.png (background) and art/Menu/Personagens/*.png (one picture each, transparent, any size: fitted to the
 // screen height, from the left edge; a full-screen picture also works). Listed in art/menu.js by tools/pack_rangers.py (F5).
 // Until there is art, the background is drawn here and the characters are the rangers' sprites.
 (function () {
@@ -16,9 +16,13 @@
   function band(ctx, o = 0) { ctx.beginPath(); ctx.moveTo(-1, top(-1) - o); ctx.lineTo(W + 1, top(W + 1) - o); ctx.lineTo(W + 1, bot(W + 1) + o); ctx.lineTo(-1, bot(-1) + o); ctx.closePath(); }
 
   // ---- art from art/Menu (or nothing) ----
-  const M = G.MENU || { bg: null, chars: [] };
+  const M = G.MENU || { bg: null, chars: [], bgs: [] };
   const img = (src) => { const im = new Image(); im.src = src; return im; };
   const bgImg = M.bg && img(M.bg), charImgs = M.chars.map(img);
+  // backgrounds that take turns (art/Menu/Fundos), the drawn sky among them; null = the drawn sky
+  const bgList = [null].concat((M.bgs || []).map(img));
+  let bgNow = 0, bgPrev = -1, bgFade = 1;
+  G.UI.nextMenuBg = () => { if (bgList.length < 2) return; bgPrev = bgNow; bgNow = (bgNow + 1) % bgList.length; bgFade = 0; };
   const ready = (im) => im && im.complete && im.naturalWidth > 0;
 
   // ---- drawn background: sky, clouds, two rows of mountains ----
@@ -50,7 +54,15 @@
   }
 
   // the same background behind the save screens
-  G.UI.menuBg = (ctx, t) => { if (ready(bgImg)) { ctx.imageSmoothingEnabled = true; ctx.drawImage(bgImg, 0, 0, W, H); ctx.imageSmoothingEnabled = false; } else ctx.drawImage(drawnSky(), -Math.round((t * 0.05) % 160), 0); };
+  function oneBg(ctx, i, t) {
+    const im = i >= 0 ? bgList[i] : null;
+    if (im && ready(im)) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, 0, 0, W, H); ctx.imageSmoothingEnabled = false; return; }
+    if (ready(bgImg)) { ctx.imageSmoothingEnabled = true; ctx.drawImage(bgImg, 0, 0, W, H); ctx.imageSmoothingEnabled = false; } else ctx.drawImage(drawnSky(), -Math.round((t * 0.05) % 160), 0);
+  }
+  G.UI.menuBg = (ctx, t) => {
+    if (bgFade < 1 && bgPrev >= 0) { bgFade = Math.min(1, bgFade + 1 / 30); oneBg(ctx, bgPrev, t); ctx.globalAlpha = bgFade; oneBg(ctx, bgNow, t); ctx.globalAlpha = 1; }
+    else oneBg(ctx, bgNow, t);
+  };
 
   // characters: the painted pictures, or the rangers and the boss
   const cast = () => charImgs.length ? charImgs : G.HEROES.concat(G.BOSS ? [G.BOSS] : []);
@@ -69,14 +81,18 @@
 
   G.scenes.title = {
     items: ITEMS,
-    enter() { this.t = 0; this.sel = 0; this.who = 0; this.since = 0; G.Audio.play('title', { fade: 0.6 }); },
+    enter() {
+      this.t = 0; this.sel = 0; this.who = 0; this.since = 0;
+      const q = +new URLSearchParams(location.search).get('menu'); // test hook: ?scene=title&menu=N opens on character N and background N
+      if (q) { this.who = q; for (let i = 0; i < q; i++) G.UI.nextMenuBg(); }
+      G.Audio.play('title', { fade: 0.6 }); },
     rowAt(m) { // option under the mouse
       for (let i = 0; i < ITEMS.length; i++) if (m.over(RX - G.textW(ITEMS[i], S) - 8, Y0 + i * STEP - 4, G.textW(ITEMS[i], S) + 16, STEP - 2)) return i;
       return -1;
     },
     update() {
       this.t++; this.since++;
-      if (this.since >= HOLD) { this.since = 0; this.who = (this.who + 1) % cast().length; }
+      if (this.since >= HOLD) { this.since = 0; this.who = (this.who + 1) % cast().length; G.UI.nextMenuBg(); }
       const n = ITEMS.length;
       if (I().any('up')) { this.sel = (this.sel + n - 1) % n; G.Audio.sfx('select'); }
       if (I().any('down')) { this.sel = (this.sel + 1) % n; G.Audio.sfx('select'); }

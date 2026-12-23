@@ -191,7 +191,7 @@
         const a = names[((this.animI % names.length) + names.length) % names.length];
         if (fr) {
           const L = Object.keys(fr).filter((k) => k.replace(/_\d+$/, '') === a).sort(), f = fr[L[Math.floor(this.t / 6) % L.length]];
-          if (f) { const z = Math.min(2, Math.max(1, Math.floor(110 / Math.max(f.h, 1)))); ctx.drawImage(f.c, Math.round(cx - f.ox * z), Math.round(fy - f.oy * z), f.w * z, f.h * z); }
+          if (f) { const z = zoomOf(r.cast, fr); ctx.drawImage(f.c, Math.round(cx - f.ox * z), Math.round(fy - f.oy * z), f.w * z, f.h * z); }
         } else G.text(ctx, 'CARREGANDO...', cx, PREV.y + 70, { c: '#8a7ab0', a: 'c' });
         G.text(ctx, '< ' + a.toUpperCase() + ' (' + (names.indexOf(a) + 1) + '/' + names.length + ') >', cx, PREV.y + PREV.h - 10, { c: '#fff27a', a: 'c' });
         if (r.cast.skins.length) G.text(ctx, 'SKINS: ' + (r.cast.skins.length + 1) + (TABS[this.tab] === 'HEROI' ? ' (CLIQUE DE NOVO)' : ''), cx, PREV.y + 4, { c: '#b8a8d8', a: 'c' });
@@ -205,6 +205,14 @@
       ctx.restore();
     },
   };
+  // one zoom per character, from its standing pose: every animation in the preview at the same size
+  const zooms = {};
+  function zoomOf(c, fr) {
+    if (zooms[c.id]) return zooms[c.id];
+    const idle = Object.keys(fr).filter((k) => /^idle_?\d*_\d+$/.test(k)).sort()[0] || Object.keys(fr).sort()[0];
+    const h = fr[idle] ? fr[idle].oy : 60;
+    return (zooms[c.id] = Math.min(2, Math.max(1, Math.floor(100 / Math.max(h, 1)))));
+  }
   // pictures and frames for the preview, loaded in the background
   const pics = {}, fsets = {};
   function picture(src) {

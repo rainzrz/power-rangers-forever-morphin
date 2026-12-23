@@ -77,8 +77,10 @@
   const testSel = [{ slot: 0, dev: G.Input.byId.kb1, hero: G.HEROES[+q.get('h') || 0] }].concat(q.get('p2') ? [{ slot: 1, dev: G.Input.byId.kb2, hero: G.HEROES[+q.get('h2') || 1] }] : [])
     .concat([1, 2, 3, 4, 5].slice(0, +q.get('cpu') || 0).map((k) => ({ slot: k + (q.get('p2') ? 1 : 0), bot: true, hero: G.HEROES[k % G.HEROES.length] }))); // &cpu=N: N bots
   if (q.get('vs')) { testSel.versus = true; testSel.forEach((s, i) => { s.side = i % 2; s.slot = s.side * 3 + (i >> 1); }); } // &vs=1: versus, alternating teams
-  G.setScene(G.scenes[q.get('scene')] ? q.get('scene') : 'boot', q.get('scene') === 'game' ? testSel
-    : q.get('scene') === 'select' && q.get('vs') ? { versus: true } : q.get('scene') === 'victory' ? squad : undefined);
+  // &guest=<cast id>: the first player is that guest (story mode with a guest)
+  const guest = q.get('guest') && q.get('scene') === 'game' ? G.Cast.hero(q.get('guest')).then((d) => { testSel[0].hero = d; }) : Promise.resolve();
+  guest.then(() => G.setScene(G.scenes[q.get('scene')] ? q.get('scene') : 'boot', q.get('scene') === 'game' ? testSel
+    : q.get('scene') === 'select' && q.get('vs') ? { versus: true } : q.get('scene') === 'victory' ? squad : undefined));
 
   if (q.get('meter') && G.sceneName === 'game') for (const p of G.scene.players) p.meter = +q.get('meter');
   // ---- dev/test hooks: ?bot=1 makes keyboard players play by themselves, ?sim=N fast-forwards N ticks
@@ -184,15 +186,17 @@
   const every = +q.get('every') || 0; // also render every N simulated ticks (exercises the renderer in tests)
   const stop = q.get('stop') && q.get('stop').split(':'); // &stop=throw:12 / &stop=c4:2: end the sim when that move lands
   G.simulate = (ticks) => { for (let i = 0; i < ticks; i++) { tick(); if (stop && (G.scene.players || []).concat(G.scene.enemies || []).some((p) => stop[0] === (p.atk ? p.atk.name : p.state) && (p.atk ? p.atk.fi : p.grab ? p.grab.t : 0) >= +stop[1] && (!p.atk || p.atk.count || p.team === 'enemy'))) break; if (every && i % every === 0) render(); } render(); };
-  const sim = +q.get('sim') || 0;
-  if (sim) { try { G.simulate(sim); } catch (e) { G.errors.push(String(e.stack || e).slice(0, 300)); render(); } }
-  if (q.get('seen') && window.SEEN) { // ?bot=1&seen=1: list every animation:move the bots went through
-    const el = document.createElement('pre');
-    el.style.cssText = 'position:fixed;left:0;top:0;margin:0;color:#fff;background:#000;font:13px monospace;white-space:pre-wrap;width:940px;z-index:9';
-    el.textContent = Object.keys(window.SEEN).sort().join('   ') + '\nERRORS: ' + G.errors.join(' / ') + '\nSCORE ' + (G.scene.players || []).map((p) => p.score + ' lives ' + p.lives).join(', ') + ' wave ' + G.scene.waveI + ' scene ' + G.sceneName;
-    document.body.appendChild(el);
-  }
-  if (q.get('freeze')) { const still = () => { render(); requestAnimationFrame(still); }; still(); return; }
-  requestAnimationFrame(loop);
+  guest.then(() => { // (after a guest of &guest= is loaded)
+    const sim = +q.get('sim') || 0;
+    if (sim) { try { G.simulate(sim); } catch (e) { G.errors.push(String(e.stack || e).slice(0, 300)); render(); } }
+    if (q.get('seen') && window.SEEN) { // ?bot=1&seen=1: list every animation:move the bots went through
+      const el = document.createElement('pre');
+      el.style.cssText = 'position:fixed;left:0;top:0;margin:0;color:#fff;background:#000;font:13px monospace;white-space:pre-wrap;width:940px;z-index:9';
+      el.textContent = Object.keys(window.SEEN).sort().join('   ') + '\nERRORS: ' + G.errors.join(' / ') + '\nSCORE ' + (G.scene.players || []).map((p) => p.score + ' lives ' + p.lives).join(', ') + ' wave ' + G.scene.waveI + ' scene ' + G.sceneName;
+      document.body.appendChild(el);
+    }
+    if (q.get('freeze')) { const still = () => { render(); requestAnimationFrame(still); }; still(); return; }
+    requestAnimationFrame(loop);
+  });
   }
 })();

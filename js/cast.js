@@ -96,8 +96,18 @@
   function move(fr, parts, o) {
     const f = cells(fr, parts, o.t || 4);
     if (!f.length) return null;
-    const n = f.length, act = Math.max(0, Math.min(n - 1, Math.floor(n * 0.35))), actTo = Math.min(n - 1, act + Math.max(1, Math.floor(n * 0.25)));
-    return Object.assign({ f, act, actTo, reach: [0, 52], zr: [8, 60], kb: 1.3, stun: 20, sfx: 'hit', hs: 4 }, o.d);
+    const n = f.length;
+    let act = Math.max(0, Math.min(n - 1, Math.floor(n * 0.35))), actTo = Math.min(n - 1, act + Math.max(1, Math.floor(n * 0.25)));
+    const m = Object.assign({ f, act, actTo, reach: [0, 52], zr: [8, 60], kb: 1.3, stun: 20, sfx: 'hit', hs: 4 }, o.d);
+    // the hitbox comes from the drawing: how far in front of the feet the pose reaches (a nunchaku or a staff reaches further
+    // than a fist), and the hit lands on the frames where it is stretched out. Not for shots and moves around the body
+    const front = f.map(([k]) => (fr[k] ? fr[k].w - fr[k].ox : 0)), far = Math.max(...front);
+    if (o.art !== false && far > 0 && m.reach[0] >= -10) {
+      const peak = front.findIndex((v) => v >= far * 0.85);
+      if (n > 2 && peak > 0) { act = peak; actTo = act; while (actTo + 1 < n && front[actTo + 1] >= far * 0.85) actTo++; actTo = Math.min(n - 1, Math.max(actTo, act + 1)); m.act = act; m.actTo = actTo; }
+      m.reach = [m.reach[0], Math.max(20, Math.round(far + 2))];
+    }
+    return m;
   }
   const NAMES = (c) => c.roles.attacks.map((parts) => parts[0]);
   const find = (c, ...pats) => { for (const p of pats) { const i = c.roles.attacks.findIndex((L) => new RegExp('^(' + p + ')$').test(L[0])); if (i >= 0) return c.roles.attacks[i]; } return null; };
@@ -133,7 +143,7 @@
       c.roles.attacks.forEach((parts, i) => {
         const ranged = /shoot|shot|arrow|bow|arbalet|kunai|shuriken|throw|fire|beam|blast|laser|missile|bolt|boomerang/.test(parts[0]);
         const heavy = /finisher|heavy|smash|slam|pound|charge|special|super|uppercut/.test(parts[0]);
-        const m = move(fr, parts, { d: { dmg: Math.round(K.dmg * (heavy ? 1.5 : 1) * (1 + (tier - 1) * 0.25)), reach: [0, ranged ? reach * 2.2 : reach], zr: [4, Math.round(tall)], dy: 14 + (big > 1.4 ? 8 : 0), knock: heavy, kbx: heavy ? 3.4 : undefined, kbz: heavy ? 3.6 : undefined, sfx: heavy ? 'hit2' : /slash|swing|katana|sword|axe|cut/.test(parts[0]) ? 'slash' : 'hit', hs: heavy ? 7 : 4, shake: big > 1.4 && heavy ? 3 : 0 } });
+        const m = move(fr, parts, { art: !ranged, d: { dmg: Math.round(K.dmg * (heavy ? 1.5 : 1) * (1 + (tier - 1) * 0.25)), reach: [0, ranged ? reach * 2.2 : reach], zr: [4, Math.round(tall)], dy: 14 + (big > 1.4 ? 8 : 0), knock: heavy, kbx: heavy ? 3.4 : undefined, kbz: heavy ? 3.6 : undefined, sfx: heavy ? 'hit2' : /slash|swing|katana|sword|axe|cut/.test(parts[0]) ? 'slash' : 'hit', hs: heavy ? 7 : 4, shake: big > 1.4 && heavy ? 3 : 0 } });
         if (!m) return;
         const name = 'cast:' + id + ':' + i;
         G.ATTACKS[name] = m;
