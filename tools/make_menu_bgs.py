@@ -1,6 +1,6 @@
 """art/Menu/Fundos/*.jpg: the main menu backgrounds, one picture each (the menu changes background with each character).
 From the TMNT stages (art/Cenarios/*(TMNT)*: a screen of the first ground strip, the sky layer behind it if there is one)
-and the old backgrounds (art/antigos/bg_title.png, art/raw/bg_*.png). Run by hand: python tools/make_menu_bgs.py"""
+and the old backgrounds (art/raw/bg_*.png; never art/antigos, a keepsake). Run by hand: python tools/make_menu_bgs.py"""
 import os, re, sys, json
 from PIL import Image
 
@@ -52,7 +52,7 @@ def main():
     for f in os.listdir(OUT):
         os.remove(os.path.join(OUT, f))
     n = 0
-    # the old title picture has the rangers standing in it: last, so it is not the first one under the first portrait
+    # never art/antigos: kept only as a keepsake
     old = [os.path.join(ART, 'raw', f) for f in ('bg_street.png', 'bg_plaza.png', 'bg_docks.png')]
     for p in old:
         if os.path.exists(p):
@@ -67,10 +67,6 @@ def main():
             n += 1
             name = re.sub(r'[^a-z0-9]+', '-', d.lower().replace('(tmnt)', '')).strip('-')[:40]
             cover(shot).save(os.path.join(OUT, '%02d-%s.jpg' % (n, name)), quality=86)
-    p = os.path.join(ART, 'antigos', 'bg_title.png')
-    if os.path.exists(p):
-        n += 1
-        cover(Image.open(p).convert('RGB')).save(os.path.join(OUT, '%02d-antigo-title.jpg' % n), quality=86)
     print(n, 'fundos em', OUT)
 
 

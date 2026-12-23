@@ -39,7 +39,11 @@
       this.camX = 0; this.locked = false; this.waveI = 0; this.groupI = 0; this.waveActive = false;
       this.tokens = 0; this.maxTokens = 2;
       this.shakeT = 0; this.flashT = 0; this.flashC = '#fff'; this.slowmo = 0;
-      this.banner = { title: 'FASE 1', sub: 'NEON HARBOR - PORTO NEON', t: 0, dur: 150 };
+      // story phase (story.js): 0 is the game's own street; the others come loaded in sel.prep
+      this.chapter = (sel && sel.chapter) || 0; this.prep = (sel && sel.prep) || null; this.waves = this.prep ? this.prep.waves : WAVES;
+      if (this.prep) { this.flat = this.prep.flat; this.props = this.prep.props.map((p) => new G.Prop(p[0], p[1], p[2], p[3])); }
+      this.banner = { title: 'FASE ' + (this.chapter + 1), sub: G.CHAPTERS[this.chapter].name, t: 0, dur: 150 };
+      this.bossDying = false; this.nextPrep = null;
       this.cutIn = null; this.talk = null;
       this.state = 'play';
       this.paused = false; this.pauseSel = 0; this.settingsOpen = false; this.movesOpen = false;
@@ -48,19 +52,21 @@
       this.cont = 0; this.clearT = 0; this.goT = 0; this.goShown = false;
       this.enemyCoolMul = 1; this.enemySpeedMul = 1;
       const jw = +new URLSearchParams(location.search).get('wave') || 0;
-      if (jw) { this.waveI = jw; this.camX = WAVES[jw].at - 40; this.props = this.props.filter((p) => p.x > this.camX); }
+      if (jw) { this.waveI = jw; this.camX = Math.max(0, this.waves[jw].at - 40); this.props = this.props.filter((p) => p.x > this.camX); }
       if (this.versus) { // one still screen, nothing to break, no waves: the rangers against each other
-        this.camX = VS.camX; this.locked = true; this.props = []; this.waveI = WAVES.length;
+        this.camX = VS.camX; this.locked = true; this.props = []; this.waveI = this.waves.length;
         this.round = 1; this.wins = [0, 0]; this.roundT = 0; this.winner = -1;
         this.banner = { title: 'ROUND 1', sub: 'LUTEM!', t: 0, dur: 120 };
       }
       for (const s of sel) { // beam in; slots nobody took are played by bots
         const p = this.addPlayer(s.slot, s.bot ? G.Bot.dev(s.slot) : s.dev, s.hero);
         if (s.bot) p.brain = G.Bot.brain();
+        if (s.carry) { p.lives = s.carry.lives; p.score = s.carry.score; p.meter = s.carry.meter; } // from the last phase
         if (this.versus) { p.side = s.side; p.lives = 1; }
         p.respawn(); p.inv = 60;
       }
       if (this.sandbox) G.Sandbox.setup(this, this.sandbox);
+      else if (!this.versus && G.Save.active()) { const sv = G.Save.active(); sv.chapter = this.chapter; sv.stage = G.CHAPTERS[this.chapter].name; G.Save.store(); }
       G.lastSquad = this.players;
       this.humanTookDamage = false;
       if (this.humans().length > 0 && G.Achievements) G.Achievements.add('morphs', 1);
@@ -198,7 +204,7 @@
     spawnGroup(group) {
       const n = this.strength(), list = group.slice();
       // one copy of the group per ranger; the copies swap a few for other grunts so it does not look cloned
-      for (let k = 1; k < n; k++) for (const type of group) list.push(type !== 'MEGA' && Math.random() < 0.35 ? G.pick(['PUNK', 'PUNK', 'AXE', 'BLADE', 'CLOWN', 'BOMB']) : type);
+      for (let k = 1; k < n; k++) for (const type of group) list.push(type !== 'MEGA' && Math.random() < 0.35 ? G.pick(this.prep ? this.prep.grunts : ['PUNK', 'PUNK', 'AXE', 'BLADE', 'CLOWN', 'BOMB']) : type);
       list.forEach((type, i) => {
         const how = this.waveI === 0 && this.groupI === 0 && i < group.length ? 'right' : i % 3 === 2 ? 'warp' : i % 2 ? 'left' : 'right';
         this.spawnQueue.push({ type, how, delay: i * 26 });
@@ -212,6 +218,17 @@
     },
     startBoss() {
       this.bossActive = true;
+      if (this.prep) { // a boss of the cast: warps in, says its lines
+        const b = this.boss = new G.Enemy(this.prep.boss, this.camX + G.W * 0.72, 214);
+        b.hp = b.maxHp = Math.round(this.prep.boss.hp * G.enemyHpMul(this.strength(), true) * (G.mod('tough') ? 1.5 : 1));
+        b.facing = -1; b.entering = false; b.startWarp();
+        this.enemies.push(b);
+        G.Audio.play('boss', { fade: 0.5 });
+        this.banner = { title: 'PERIGO!', sub: this.prep.boss.name + ' SE APROXIMA', t: 0, dur: 110 };
+        this.bossTalk(this.prep.chapter.intro, 220);
+        G.Audio.sfx('warp');
+        return;
+      }
       this.boss = new G.Boss(G.BOSS, this.camX + G.W * 0.72, 214);
       this.boss.facing = -1;
       this.enemies.push(this.boss);
@@ -221,7 +238,7 @@
     },
     onBossDefeated() {
       if (this.sandbox) return;
-      this.bossTalk([G.TEXT.bossDefeat], 160);
+      this.bossTalk([this.prep ? this.prep.chapter.defeat : G.TEXT.bossDefeat], 160);
       for (const e of this.enemies) if (e !== this.boss && e.state !== 'dying') { e.hp = 0; e.takeHit({ dmg: 0, dir: e.x < this.boss.x ? -1 : 1, knock: true, kbx: 3, kbz: 4 }, this.boss); }
       this.projectiles = this.projectiles.filter((p) => p.team === 'hero');
     },
@@ -230,7 +247,8 @@
       this.bossDone = true;
       this.state = 'clear'; this.clearT = 0;
       if (!this.humanTookDamage && this.humans().length > 0 && G.Achievements) G.Achievements.add('noDamageClears', 1);
-      this.banner = { title: 'FASE CONCLUIDA!', sub: 'A FENDA FOI SELADA', t: 0, dur: 220 };
+      this.banner = { title: 'FASE CONCLUIDA!', sub: G.CHAPTERS[this.chapter].clear || 'A FENDA FOI SELADA', t: 0, dur: 220 };
+      if (G.CHAPTERS[this.chapter + 1]) this.nextPrep = G.Story.prep(this.chapter + 1); // loads while the rangers celebrate
       G.Audio.play('victory');
     },
     onPlayerOut() {
@@ -376,7 +394,7 @@
       this.tokens = this.enemies.filter((e) => e.hasToken).length;
       // camera + waves
       if (!this.versus && (this.state === 'play' || this.state === 'clear')) {
-        const next = WAVES[this.waveI];
+        const next = this.waves[this.waveI];
         let maxCam = (this.flat ? this.flat.L : G.Stage.L) - G.W;
         if (next) maxCam = Math.min(maxCam, next.at);
         if (!this.locked && alive.length) {
@@ -401,10 +419,18 @@
         }
         if (this.goT > 0) this.goT--;
       }
+      if (this.prep && this.boss && !this.bossDone) { // the cast boss is a plain Enemy: watch it fall
+        if (this.boss.state === 'dying' && !this.bossDying) { this.bossDying = true; this.slowmo = 90; this.flashT = 14; this.flashC = '#ffffff'; G.Audio.stop(); this.onBossDefeated(); if (G.Achievements) G.Achievements.add('bosses', 1); }
+        if (this.boss.remove || (this.bossDying && !this.enemies.includes(this.boss))) this.onBossGone();
+      }
       if (this.state === 'clear') {
         this.clearT++;
         for (const p of this.players) if (!p.out && (p.state === 'idle' || p.state === 'walk')) { p.state = 'win'; p.setAnim(p.teen ? 'teen_idle' : 'win'); }
-        if (this.clearT === 260) { G.Save.finish(true); G.transition(() => G.setScene('victory', this.players)); }
+        if (this.clearT === 260 && this.nextPrep) { // on to the next phase, same rangers, lives and score
+          const sel = this.players.map((p) => ({ slot: p.slot, dev: p.brain ? null : p.dev, bot: !!p.brain, hero: p.def, carry: { lives: Math.max(1, p.lives), score: p.score, meter: p.meter } }));
+          const ch = this.chapter + 1;
+          this.nextPrep.then((prep) => G.transition(() => { sel.chapter = ch; sel.prep = prep; G.setScene('game', sel); }), (e) => { G.errors.push(String(e)); G.Save.finish(true); G.transition(() => G.setScene('victory', this.players)); });
+        } else if (this.clearT === 260) { G.Save.finish(true); G.transition(() => G.setScene('victory', this.players)); }
       }
     },
     // pause panel: slanted right edge, title on a lighter band, play time, the options
@@ -458,7 +484,7 @@
       const shy = this.shakeT > 0 ? Math.round(G.rnd(-this.shakeT, this.shakeT) * 0.5) : 0;
       ctx.save();
       const cam = this.camX;
-      if (G.R3.ok && !this.sandbox) { // the sandbox draws flat: picture stages, NPCs
+      if (G.R3.ok && !this.sandbox && !this.flat) { // the sandbox and the picture stages draw flat
         G.R3.req = { game: this, camX: cam, t: this.t, shake: [sh, shy] };
         G.R3.prep(G.R3.req);
         this.drawOverlay3D(ctx);

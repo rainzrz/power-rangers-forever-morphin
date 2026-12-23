@@ -77,8 +77,9 @@
   const testSel = [{ slot: 0, dev: G.Input.byId.kb1, hero: G.HEROES[+q.get('h') || 0] }].concat(q.get('p2') ? [{ slot: 1, dev: G.Input.byId.kb2, hero: G.HEROES[+q.get('h2') || 1] }] : [])
     .concat([1, 2, 3, 4, 5].slice(0, +q.get('cpu') || 0).map((k) => ({ slot: k + (q.get('p2') ? 1 : 0), bot: true, hero: G.HEROES[k % G.HEROES.length] }))); // &cpu=N: N bots
   if (q.get('vs')) { testSel.versus = true; testSel.forEach((s, i) => { s.side = i % 2; s.slot = s.side * 3 + (i >> 1); }); } // &vs=1: versus, alternating teams
-  // &guest=<cast id>: the first player is that guest (story mode with a guest)
-  const guest = q.get('guest') && q.get('scene') === 'game' ? G.Cast.hero(q.get('guest')).then((d) => { testSel[0].hero = d; }) : Promise.resolve();
+  // &guest=<cast id>: the first player is that guest (story mode with a guest); &chapter=N: start on story phase N
+  const guest = (q.get('guest') && q.get('scene') === 'game' ? G.Cast.hero(q.get('guest')).then((d) => { testSel[0].hero = d; }) : Promise.resolve())
+    .then(() => (+q.get('chapter') && q.get('scene') === 'game' ? G.Story.prep(+q.get('chapter')).then((prep) => { testSel.chapter = +q.get('chapter'); testSel.prep = prep; }) : null)); // &chapter=N: story phase N (0 = the first)
   guest.then(() => G.setScene(G.scenes[q.get('scene')] ? q.get('scene') : 'boot', q.get('scene') === 'game' ? testSel
     : q.get('scene') === 'select' && q.get('vs') ? { versus: true } : q.get('scene') === 'victory' ? squad : undefined));
 

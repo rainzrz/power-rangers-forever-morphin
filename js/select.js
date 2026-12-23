@@ -317,7 +317,8 @@
         sel.push(o);
       });
       G.Audio.sfx('go');
-      G.transition(() => G.setScene('game', sel));
+      const ch = (!this.versus && G.Save.active() && G.Save.active().chapter) || 0; // a save goes on from its phase
+      G.transition(() => (ch ? G.Story.begin(sel, ch) : G.setScene('game', sel)));
     },
     show(s, dx, dy, change) { const from = heroOf(s); change(); s.noSkin = 0; s.slide = { t: 0, dx, dy, from }; },
     nextRanger(s, dir) {
