@@ -2,6 +2,14 @@
 
 Beat 'em up 2.5D cooperativo, para até 6 jogadores locais. Foi feito em JavaScript puro, sem engine. As músicas são os MP3 de `art/Soundtracks` e os efeitos sonoros são gerados por código; os rangers vêm de `art/rangers.js`, os inimigos de `art/enemies.js` e o cenário pintado de `art/pack.js`.
 
+> **⚠️ Aviso: projeto de fã, sem fins lucrativos**
+>
+> Este é um projeto de fã, feito apenas para estudar e testar tecnologias (JavaScript, three.js, shaders, áudio e controles no navegador). Ele **não tem fins lucrativos**: não é vendido, não tem anúncios e não aceita doações.
+>
+> *Power Rangers*, *Teenage Mutant Ninja Turtles* e os personagens, nomes, imagens e músicas ligados a essas marcas pertencem aos seus respectivos donos (Hasbro, Paramount/Nickelodeon e demais detentores de direitos). Este projeto não tem vínculo com eles, nem é aprovado ou patrocinado por eles.
+>
+> Se algum detentor de direitos fizer um pedido formal, o conteúdo indicado será removido, ou o projeto inteiro, ou este README será ajustado, conforme o pedido. Para isso, basta entrar em contato com o dono deste repositório.
+
 Os gráficos usam **three.js** no estilo "HD-2D":
 - **Cenário 3D de verdade:** prédios com fachadas em pixel art, toldos, postes, containers, armazém e fontes.
 - **Personagens:** continuam em pixel art, como sprites que recebem luz e projetam sombra.
