@@ -202,6 +202,7 @@
   const every = +q.get('every') || 0; // also render every N simulated ticks (exercises the renderer in tests)
   const stop = q.get('stop') && q.get('stop').split(':'); // &stop=throw:12 / &stop=c4:2: end the sim when that move lands
   G.simulate = (ticks) => { for (let i = 0; i < ticks; i++) { tick(); if (stop && (G.scene.players || []).concat(G.scene.enemies || []).some((p) => stop[0] === (p.atk ? p.atk.name : p.state) && (p.atk ? p.atk.fi : p.grab ? p.grab.t : 0) >= +stop[1] && (!p.atk || p.atk.count || p.team === 'enemy'))) break; if (every && i % every === 0) render(); } render(); };
+  if (q.get('seen')) { const set = G.setScene, trail = window.TRAIL = []; G.setScene = (n, a) => { trail.push(n + (n === 'game' && a && a.chapter != null ? a.chapter + (a.zord ? 'z' : '') : '')); return set(n, a); }; }
   guest.then(() => { // (after a guest of &guest= is loaded)
     const sim = +q.get('sim') || 0;
     if (sim) { try { G.simulate(sim); } catch (e) { G.errors.push(String(e.stack || e).slice(0, 300)); render(); } }
@@ -214,7 +215,7 @@
     if (q.get('seen') && window.SEEN) { // ?bot=1&seen=1: list every animation:move the bots went through
       const el = document.createElement('pre');
       el.style.cssText = 'position:fixed;left:0;top:0;margin:0;color:#fff;background:#000;font:13px monospace;white-space:pre-wrap;width:940px;z-index:9';
-      el.textContent = Object.keys(window.SEEN).sort().join('   ') + '\nERRORS: ' + G.errors.join(' / ') + '\nSCORE ' + (G.scene.players || []).map((p) => p.score + ' lives ' + p.lives).join(', ') + ' wave ' + G.scene.waveI + ' scene ' + G.sceneName;
+      el.textContent = Object.keys(window.SEEN).sort().join('   ') + '\nERRORS: ' + G.errors.join(' / ') + '\nSCORE ' + (G.scene.players || []).map((p) => p.score + ' lives ' + p.lives).join(', ') + ' wave ' + G.scene.waveI + ' scene ' + G.sceneName + ' TRAIL ' + (window.TRAIL || []).join('>');
       document.body.appendChild(el);
     }
     if (q.get('freeze')) { const still = () => { render(); requestAnimationFrame(still); }; still(); return; }

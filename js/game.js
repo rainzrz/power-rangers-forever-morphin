@@ -272,7 +272,7 @@
     },
     // like the series: the beaten boss grows, the rangers call their zord (cutscene), then the zord battle
     toGiant() {
-      this.bossDone = true; this.state = 'giant';
+      this.bossDone = true; this.state = 'giant'; this.giantT = 0; this.giantGo = null;
       const lead = this.humans()[0] || this.players[0], bossDef = this.boss.def;
       const back = this.carrySel();
       G.Story.prepZord(this.chapter).then((zp) => {
@@ -281,7 +281,8 @@
         let steps = null;
         try { steps = G.Story.giantSteps(this.chapter, zp, lead.def, bossDef); } catch (e) { G.errors.push(String(e)); }
         // no cutscene (it failed): straight to the zord battle, never stuck here
-        G.transition(() => (steps ? G.setScene('cutscene', { steps, then: () => G.setScene('game', zsel) }) : G.setScene('game', zsel)));
+        this.giantGo = () => (steps ? G.setScene('cutscene', { steps, then: () => G.setScene('game', zsel) }) : G.setScene('game', zsel));
+        G.transition(this.giantGo);
       }).catch((e) => { G.errors.push(String(e)); this.zordBack = back; this.state = 'play'; this.onBossGone(); });
     },
     // the rangers as a select list, with their lives, score and meter (the next phase, the zord battle)
@@ -464,8 +465,14 @@
         if (this.boss.state === 'dying' && !this.bossDying) { this.bossDying = true; this.slowmo = 90; this.flashT = 14; this.flashC = '#ffffff'; G.Audio.stop(); this.onBossDefeated(); if (G.Achievements) G.Achievements.add('bosses', 1); }
         if (this.boss.remove || (this.bossDying && !this.enemies.includes(this.boss))) this.onBossGone();
       }
+      // never stuck after the boss: a lost transition is asked again; nothing loaded after a long while: on with the story
+      if (this.state === 'giant' && ++this.giantT % 240 === 0) {
+        if (this.giantGo && !G.fade.dir) G.transition(this.giantGo);
+        else if (!this.giantGo && this.giantT >= 1200) { this.zordBack = this.carrySel(); this.state = 'play'; this.onBossGone(); }
+      }
       if (this.state === 'clear') {
         this.clearT++;
+        if (this.clearT > 260 && this.clearT % 240 === 20 && !G.fade.dir) this.clearT = 259; // its transition was lost: ask again
         for (const p of this.players) if (!p.out && (p.state === 'idle' || p.state === 'walk')) { p.state = 'win'; p.setAnim(p.teen ? 'teen_idle' : 'win'); }
         if (this.clearT === 260 && this.nextPrep) { // on to the next phase, same rangers, lives and score
           const sel = this.zordBack ? this.zordBack.map((s) => Object.assign({}, s)) : this.carrySel();
