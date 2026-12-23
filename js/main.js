@@ -27,7 +27,9 @@
     g.fillStyle = v; g.fillRect(0, 0, w, h);
     g.fillStyle = '#07030e'; g.beginPath(); g.rect(0, 0, w, h); g.roundRect(0, 0, w, h, h * 0.018); g.fill('evenodd');
   }
-  G.showCrt = (on) => { if (crt) crt.style.display = on ? 'block' : 'none'; };
+  // the moving CRT shader (crt.js) when there is WebGL; this still overlay otherwise
+  G.CRT.init();
+  G.showCrt = (on) => { const sh = G.CRT.show(on); if (crt) crt.style.display = on && !sh ? 'block' : 'none'; };
   G.showCrt(G.Settings.crt);
 
   function resize() {
@@ -51,6 +53,7 @@
     wrap.style.left = Math.floor((ww - bw * div) / 2) / dpr + 'px'; wrap.style.top = Math.floor((wh - bh * div) / 2) / dpr + 'px';
     if (G.R3.ok) G.R3.resize(bw, bh, w, h);
     drawCrt(bw * div, bh * div);
+    G.CRT.resize(bw * div, bh * div);
   }
   window.addEventListener('resize', resize);
 
@@ -160,6 +163,7 @@
     G.Achievements && G.Achievements.drawToast(ctx);
     if (G.fade.a > 0) { ctx.fillStyle = `rgba(8,4,16,${G.fade.a})`; ctx.fillRect(0, 0, G.W, G.H); }
     if (G.errors.length) G.errors.slice(-4).forEach((e, i) => G.text(ctx, e.slice(0, 78), 2, 60 + i * 9, { c: '#ff4040', ol: '#000' }));
+    G.CRT.frame();
   }
   // painted logo as a DOM <img> between the WebGL and HUD canvases (stays crisp at any window size)
   const logoEl = document.getElementById('logo'), introEl = document.getElementById('intro');

@@ -3,11 +3,11 @@
 (function () {
   const KEY = 'novasquad.settings';
   const A = G.Audio, I = G.Input;
-  const S = { rumble: true, crt: true, bots: true, sel: 0, hold: 0 }; // bots: the computer fills the free windows of the select screen
+  const S = { rumble: true, crt: true, crtPower: 50, crtMove: 40, bots: true, sel: 0, hold: 0 }; // crtPower / crtMove: 0..100, the CRT filter (crt.js) // bots: the computer fills the free windows of the select screen
   G.Settings = S;
 
   S.save = () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ vol: A.vol, muted: A.muted, rumble: S.rumble, crt: S.crt, bots: S.bots })); } catch (_) { /* storage blocked */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ vol: A.vol, muted: A.muted, rumble: S.rumble, crt: S.crt, crtPower: S.crtPower, crtMove: S.crtMove, bots: S.bots })); } catch (_) { /* storage blocked */ }
   };
   try {
     const o = JSON.parse(localStorage.getItem(KEY)) || {};
@@ -15,6 +15,7 @@
     A.muted = !!o.muted;
     S.rumble = o.rumble !== false;
     S.crt = o.crt !== false;
+    for (const k of ['crtPower', 'crtMove']) if (Number.isFinite(o[k])) S[k] = G.clamp(Math.round(o[k]), 0, 100);
     S.bots = o.bots !== false;
   } catch (_) { /* no saved settings */ }
 
@@ -25,17 +26,22 @@
     { label: 'MUDO (M)', get: () => A.muted, toggle: () => A.toggleMute() },
     { label: 'TELA CHEIA (F2)', get: () => !!document.fullscreenElement, toggle: () => I.toggleFullscreen() },
     { label: 'FILTRO CRT', get: () => S.crt, toggle: () => G.showCrt(S.crt = !S.crt) },
+    { label: 'FORCA DO CRT', num: 'crtPower' },
+    { label: 'MOVIMENTO DO CRT', num: 'crtMove' },
     { label: 'VIBRACAO', get: () => S.rumble, toggle: () => { S.rumble = !S.rumble; const d = I.lastDevice; if (S.rumble) I.rumble(d, 0.7, 200); } },
-    { label: 'RESTAURAR PADRAO', act: () => { A.setVolume('master', 100); A.setVolume('music', 50); A.setVolume('sfx', 50); if (A.muted) A.toggleMute(); S.rumble = true; G.showCrt(S.crt = true); } },
+    { label: 'RESTAURAR PADRAO', act: () => { A.setVolume('master', 100); A.setVolume('music', 50); A.setVolume('sfx', 50); if (A.muted) A.toggleMute(); S.rumble = true; S.crtPower = 50; S.crtMove = 40; G.showCrt(S.crt = true); } },
   ];
 
   // panel like the other menus: labels end at CX, values start after it
-  const BOX = { x: 52, y: 6, w: 376, h: 258 }, CX = 276, ROW_Y = 52, ROW_H = 22;
+  const BOX = { x: 52, y: 6, w: 376, h: 258 }, CX = 276, ROW_Y = 48, ROW_H = 19;
   S.open = () => { S.sel = 0; S.hold = 0; };
+  // the 0..100 rows: a volume, or a number of the settings (the CRT filter)
+  const valOf = (r) => (r.vol ? A.vol[r.vol] : S[r.num]);
   function change(r, v) {
     v = G.clamp(v, 0, 100);
-    if (v === A.vol[r.vol]) return;
-    A.setVolume(r.vol, v); S.save();
+    if (v === valOf(r)) return;
+    if (r.vol) A.setVolume(r.vol, v); else S[r.num] = v;
+    S.save();
     if (r.vol !== 'music') A.sfx('hit');
   }
   // returns true when the player leaves the panel
@@ -52,12 +58,12 @@
     const r = ROWS[S.sel], click = M.click && over >= 0;
     const held = (b) => I.devices.some((d) => d.s[b]);
     const dir = (held('right') ? 1 : 0) - (held('left') ? 1 : 0);
-    if (r.vol) {
-      if (click && M.x > CX) change(r, A.vol[r.vol] + (M.x < CX + 26 ? -10 : 10)); // left arrow / right arrow
-      if (M.wheel && over === S.sel) change(r, A.vol[r.vol] - Math.sign(M.wheel) * 10);
+    if (r.vol || r.num) {
+      if (click && M.x > CX) change(r, valOf(r) + (M.x < CX + 26 ? -10 : 10)); // left arrow / right arrow
+      if (M.wheel && over === S.sel) change(r, valOf(r) - Math.sign(M.wheel) * 10);
       // one step per press, then auto-repeat while held
       S.hold = dir ? S.hold + 1 : 0;
-      if (dir && (S.hold === 1 || (S.hold > 20 && S.hold % 6 === 0))) change(r, Math.round(A.vol[r.vol] / 10) * 10 + dir * 10);
+      if (dir && (S.hold === 1 || (S.hold > 20 && S.hold % 6 === 0))) change(r, Math.round(valOf(r) / 10) * 10 + dir * 10);
       return false;
     }
     if (I.any('confirm') || click || (r.toggle && (I.any('left') || I.any('right')))) { (r.toggle || r.act)(); S.save(); A.sfx('confirm'); }
@@ -70,10 +76,10 @@
     ROWS.forEach((r, i) => {
       const y = ROW_Y + i * ROW_H, on = i === S.sel, st = (a) => Object.assign({ a }, on ? U.GOLD : U.WHITE);
       if (on) U.brush(ctx, G.W / 2, y - 3, 330);
-      if (!r.vol && !r.get) { G.text(ctx, r.label, G.W / 2, y, st('c')); return; }
+      if (!r.vol && !r.num && !r.get) { G.text(ctx, r.label, G.W / 2, y, st('c')); return; }
       G.text(ctx, r.label + ':', CX - 6, y, st('r'));
-      if (r.vol) {
-        const v = Math.round(A.vol[r.vol] / 10), c = A.muted ? '#8a7aa8' : on ? '#fff48a' : '#f2f0fa';
+      if (r.vol || r.num) {
+        const v = Math.round(valOf(r) / 10), c = (r.vol && A.muted) || (r.num && !S.crt) ? '#8a7aa8' : on ? '#fff48a' : '#f2f0fa';
         if (on) G.text(ctx, '<', CX + 10, y, { c, s: 2, ol: '#0e081c', ol1: true });
         G.text(ctx, String(v), CX + 34, y, { c, s: 2, a: 'c', ol: '#0e081c', ol1: true });
         if (on) G.text(ctx, '>', CX + 48, y, { c, s: 2, ol: '#0e081c', ol1: true });
