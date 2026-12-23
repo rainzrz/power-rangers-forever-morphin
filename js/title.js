@@ -1,6 +1,6 @@
 'use strict';
 // Main menu: a tilted band with a sky and mountains, a big character on the left (changes every few seconds) and the options on the right.
-// Art: art/Menu/Fundos/*.jpg (backgrounds taking turns with the drawn sky; tools/make_menu_bgs.py), art/Menu/fundo.png (background) and art/Menu/Personagens/*.png (one picture each, transparent, any size: fitted to the
+// Art: art/Menu/Fundos/*.jpg (backgrounds taking turns; tools/make_menu_bgs.py), art/Menu/fundo.png (background) and art/Menu/Personagens/*.png (one picture each, transparent, any size: fitted to the
 // screen height, from the left edge; a full-screen picture also works). Listed in art/menu.js by tools/pack_rangers.py (F5).
 // Until there is art, the background is drawn here and the characters are the rangers' sprites.
 (function () {
@@ -19,8 +19,8 @@
   const M = G.MENU || { bg: null, chars: [], bgs: [] };
   const img = (src) => { const im = new Image(); im.src = src; return im; };
   const bgImg = M.bg && img(M.bg), charImgs = M.chars.map(img);
-  // backgrounds that take turns (art/Menu/Fundos), the drawn sky among them; null = the drawn sky
-  const bgList = [null].concat((M.bgs || []).map(img));
+  // backgrounds that take turns (art/Menu/Fundos); null = the drawn sky, only when there are none
+  const bgList = (M.bgs || []).length ? M.bgs.map(img) : [null];
   let bgNow = 0, bgPrev = -1, bgFade = 1;
   G.UI.nextMenuBg = () => { if (bgList.length < 2) return; bgPrev = bgNow; bgNow = (bgNow + 1) % bgList.length; bgFade = 0; };
   const ready = (im) => im && im.complete && im.naturalWidth > 0;
@@ -69,10 +69,11 @@
   function drawChar(ctx, who, x, t) {
     if (who instanceof Image) {
       if (!ready(who)) return;
-      const k = H / who.naturalHeight;
-      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(who, Math.round(x), 0, who.naturalWidth * k, H);
+      // pixel art: a whole number of screen pixels per picture pixel (no smoothing), as big as fits the height, feet at the bottom
+      const U = G.UIK || 1, n = Math.max(1, Math.floor(H * U / who.naturalHeight)), k = n / U;
+      const w = who.naturalWidth * k, h = who.naturalHeight * k, px = Math.round(x * U) / U, py = Math.round((H - h) * U) / U;
       ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(who, px, py, w, h);
       return;
     }
     const pose = who.frames.win ? 'win' : 'roar';

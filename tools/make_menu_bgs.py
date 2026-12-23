@@ -52,7 +52,8 @@ def main():
     for f in os.listdir(OUT):
         os.remove(os.path.join(OUT, f))
     n = 0
-    old = [os.path.join(ART, 'antigos', 'bg_title.png')] + [os.path.join(ART, 'raw', f) for f in ('bg_street.png', 'bg_plaza.png', 'bg_docks.png')]
+    # the old title picture has the rangers standing in it: last, so it is not the first one under the first portrait
+    old = [os.path.join(ART, 'raw', f) for f in ('bg_street.png', 'bg_plaza.png', 'bg_docks.png')]
     for p in old:
         if os.path.exists(p):
             n += 1
@@ -66,6 +67,10 @@ def main():
             n += 1
             name = re.sub(r'[^a-z0-9]+', '-', d.lower().replace('(tmnt)', '')).strip('-')[:40]
             cover(shot).save(os.path.join(OUT, '%02d-%s.jpg' % (n, name)), quality=86)
+    p = os.path.join(ART, 'antigos', 'bg_title.png')
+    if os.path.exists(p):
+        n += 1
+        cover(Image.open(p).convert('RGB')).save(os.path.join(OUT, '%02d-antigo-title.jpg' % n), quality=86)
     print(n, 'fundos em', OUT)
 
 
