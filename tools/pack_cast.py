@@ -318,6 +318,16 @@ def sheet_frames(path):
     jf = os.path.join(os.path.dirname(path), '_anims.json')
     if os.path.exists(jf):
         rename = json.load(open(jf, encoding='utf-8'))
+    # _key.json: more colours to clear (marker fills some rips put behind a few frames), as "#rrggbb"
+    kf = os.path.join(os.path.dirname(path), '_key.json')
+    if os.path.exists(kf):
+        cols = [tuple(int(h.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)) for h in json.load(open(kf, encoding='utf-8'))]
+        for r in rows:
+            for f in r:
+                px = np.asarray(f['img']).copy()
+                for c in cols:
+                    px[(px[..., 0] == c[0]) & (px[..., 1] == c[1]) & (px[..., 2] == c[2])] = 0
+                f['img'] = Image.fromarray(px, 'RGBA')
     out = {}
     rows = [r for r in rows if not silhouette(r)]
     for i, r in enumerate(rows, 1):

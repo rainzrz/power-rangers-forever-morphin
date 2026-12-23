@@ -205,6 +205,12 @@
   guest.then(() => { // (after a guest of &guest= is loaded)
     const sim = +q.get('sim') || 0;
     if (sim) { try { G.simulate(sim); } catch (e) { G.errors.push(String(e.stack || e).slice(0, 300)); render(); } }
+    // &then=N: N more ticks once what the sim started loading has loaded (the next phase, the zord battle, cutscenes)
+    const more = +q.get('then') || 0;
+    if (more) return setTimeout(function step(k) { try { G.simulate(Math.min(600, more - k)); } catch (e) { G.errors.push(String(e.stack || e).slice(0, 300)); } if (k + 600 < more) setTimeout(step, 150, k + 600); else report(); }, 400, 0);
+    report();
+  });
+  function report() {
     if (q.get('seen') && window.SEEN) { // ?bot=1&seen=1: list every animation:move the bots went through
       const el = document.createElement('pre');
       el.style.cssText = 'position:fixed;left:0;top:0;margin:0;color:#fff;background:#000;font:13px monospace;white-space:pre-wrap;width:940px;z-index:9';
@@ -213,6 +219,6 @@
     }
     if (q.get('freeze')) { const still = () => { render(); requestAnimationFrame(still); }; still(); return; }
     requestAnimationFrame(loop);
-  });
+  }
   }
 })();

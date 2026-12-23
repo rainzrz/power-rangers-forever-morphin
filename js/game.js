@@ -58,8 +58,8 @@
       this.spawnQueue = [];
       this.cont = 0; this.clearT = 0; this.goT = 0; this.goShown = false;
       this.enemyCoolMul = 1; this.enemySpeedMul = 1;
-      const jw = +new URLSearchParams(location.search).get('wave') || 0;
-      if (jw) { this.waveI = jw; this.camX = Math.max(0, this.waves[jw].at - 40); this.props = this.props.filter((p) => p.x > this.camX); }
+      const jw = (this.chapter === +(new URLSearchParams(location.search).get("chapter") || 0) && !this.zordBack && +new URLSearchParams(location.search).get("wave")) || 0; // test hook: only the phase it was asked for
+      if (jw && this.waves[jw]) { this.waveI = jw; this.camX = Math.max(0, this.waves[jw].at - 40); this.props = this.props.filter((p) => p.x > this.camX); }
       if (this.versus) { // one still screen, nothing to break, no waves: the rangers against each other
         this.camX = VS.camX; this.locked = true; this.props = []; this.waveI = this.waves.length;
         this.round = 1; this.wins = [0, 0]; this.roundT = 0; this.winner = -1;
@@ -278,8 +278,11 @@
       G.Story.prepZord(this.chapter).then((zp) => {
         const zsel = [{ slot: 0, dev: lead.brain ? null : lead.dev, bot: !!lead.brain, hero: zp.zord, carry: { lives: Math.max(2, lead.lives), score: lead.score, meter: 100 } }];
         zsel.chapter = this.chapter; zsel.prep = zp; zsel.zord = back;
-        G.transition(() => G.setScene('cutscene', { steps: G.Story.giantSteps(this.chapter, zp, lead.def, bossDef), then: () => G.setScene('game', zsel) }));
-      }, (e) => { G.errors.push(String(e)); this.zordBack = back; this.onBossGone(); });
+        let steps = null;
+        try { steps = G.Story.giantSteps(this.chapter, zp, lead.def, bossDef); } catch (e) { G.errors.push(String(e)); }
+        // no cutscene (it failed): straight to the zord battle, never stuck here
+        G.transition(() => (steps ? G.setScene('cutscene', { steps, then: () => G.setScene('game', zsel) }) : G.setScene('game', zsel)));
+      }).catch((e) => { G.errors.push(String(e)); this.zordBack = back; this.state = 'play'; this.onBossGone(); });
     },
     // the rangers as a select list, with their lives, score and meter (the next phase, the zord battle)
     carrySel() {

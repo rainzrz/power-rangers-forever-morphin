@@ -151,8 +151,8 @@
   ST.giantSteps = (ch, zp, leader, bossDef) => {
     const P = G.CHAPTERS[ch], Z = P.giant, CS = G.Cutscene, C = G.Cast;
     const rita = new Image(); rita.src = 'art/Menu/Personagens/13-rita.png';
-    const fr = (def, ...names) => { for (const n of names) { const k = Object.keys(def.frames).filter((x) => x.startsWith(n)).sort()[0]; if (k) return def.frames[k]; } return def.frames[Object.keys(def.frames)[0]]; };
-    const bossF = fr(bossDef, 'idle', 'r01'), giantF = fr(zp.boss, 'idle', 'r01'), zordF = fr(zp.zord, 'r02', 'taunt', 'idle', 'r01'), zordIdle = fr(zp.zord, 'idle', 'r01');
+    const fr = (def, ...names) => { if (!def || !def.frames) return null; for (const n of names) { const k = Object.keys(def.frames).filter((x) => x.startsWith(n)).sort()[0]; if (k) return def.frames[k]; } return def.frames[Object.keys(def.frames)[0]]; };
+    const giantF = fr(zp.boss, 'idle', 'r01'), bossF = fr(bossDef, 'idle', 'r01') || giantF, /* the game's own Goldar has no cast frames: his cast drawing */ zordF = fr(zp.zord, 'r02', 'taunt', 'idle', 'r01'), zordIdle = fr(zp.zord, 'idle', 'r01');
     const face = (leader && (leader.panel || leader.portraitBig)) || null;
     const city = (ctx, t, dark) => { zp.flat.draw(ctx, Math.max(0, (zp.flat.L - G.W) / 2) + Math.sin(t * 0.01) * 10, t); if (dark) { ctx.fillStyle = `rgba(20,0,30,${dark})`; ctx.fillRect(0, 0, G.W, G.H); } };
     return [
@@ -161,7 +161,7 @@
       { dur: 200, sfx: 'roar', lines: [Z.name + '!'],
         draw(ctx, t) {
           city(ctx, t, 0.25); CS.rays(ctx, G.W / 2, G.H - 60, t, '#c040ff');
-          const s = 0.8 + Math.min(1, t / 140) * 1.6, sh = t < 150 ? Math.sin(t * 1.7) * 3 : 0;
+          const s = (0.8 + Math.min(1, t / 140) * 1.6) / (t < 100 ? 1 : Z.scale || 1), sh = t < 150 ? Math.sin(t * 1.7) * 3 : 0;
           CS.figure(ctx, t < 100 ? bossF : giantF, G.W / 2 + sh, G.H - 40, s, true);
           CS.lightning(ctx, t, 28);
           if (t % 28 === 0) G.Audio.sfx('boom');
@@ -172,7 +172,7 @@
         draw(ctx, t) {
           city(ctx, t, 0.2); CS.rays(ctx, G.W / 2, G.H - 70, t, '#ffe070');
           const rise = Math.max(0, 1 - t / 120), y = G.H - 40 + rise * 220;
-          CS.figure(ctx, t < 150 ? zordIdle : zordF, G.W / 2, y, 2.2, false);
+          CS.figure(ctx, t < 150 ? zordIdle : zordF, G.W / 2, y, 2.2 / (Z.zordScale || 1), false);
           if (t === 120) G.Audio.sfx('boom');
           if (t > 118 && t < 132) { ctx.fillStyle = `rgba(255,255,255,${1 - (t - 118) / 14})`; ctx.fillRect(0, 0, G.W, G.H); }
         } },
