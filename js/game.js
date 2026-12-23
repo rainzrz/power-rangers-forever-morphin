@@ -28,13 +28,15 @@
   const VS = { camX: 1100, wins: 2, colors: ['#40a0ff', '#ff4060'], names: ['TIME AZUL', 'TIME VERMELHO'] };
   G.VS = VS;
 
+  // the light a particle gives: [radius, colour, frames]
+  const LIGHT_OF = { spark: [46, '#fff0c0', 7], ring: [70, '#ffe080', 12], boom: [130, '#ffa040', 22], fire: [44, '#ff7020', 8], zap: [54, '#80c0ff', 7] };
   const S = {
     enter(sel) {
       G.Stage.build();
       this.t = 0;
       this.versus = !!(sel && sel.versus);
       this.sandbox = (sel && sel.sandbox) || null; this.flat = null; this.npcs = [];
-      this.players = []; this.enemies = []; this.projectiles = []; this.items = []; this.particles = [];
+      this.players = []; this.enemies = []; this.projectiles = []; this.items = []; this.particles = []; this.lights = [];
       this.props = PROPS.map((p) => new G.Prop(p[0], p[1], p[2], p[3]));
       this.camX = 0; this.locked = false; this.waveI = 0; this.groupI = 0; this.waveActive = false;
       this.tokens = 0; this.maxTokens = 2;
@@ -110,7 +112,18 @@
     },
     canJoin() { return !this.versus && (this.players.length < 6 || this.players.some((p) => p.brain)) && G.Input.devices.some((d) => d.connected && !this.players.some((p) => p.dev === d)); },
     // ---------- helpers used by entities ----------
-    particle(type, x, y, z, o) { if (this.particles.length < 400) this.particles.push(new G.Particle(type, x, y, z, o || {})); },
+    particle(type, x, y, z, o) {
+      if (this.particles.length < 400) this.particles.push(new G.Particle(type, x, y, z, o || {}));
+      // hits, explosions, fire and sparks light up the place for a moment (picture stages: ambience.js draws them)
+      const L = LIGHT_OF[type];
+      if (L && this.flat && !(type === 'fire' && G.frame % 3)) this.flash(x, y, z, L[0], (o && (o.lc || o.c)) || L[1], L[2]);
+      else if (type === 'anim' && o && o.lc && this.flat) this.flash(x, y, z, 70 + (o.li || 1) * 20, o.lc, 16);
+    },
+    flash(x, y, z, r, c, life) {
+      const near = this.lights.find((l) => Math.abs(l.x - x) < 24 && Math.abs(l.y - y) < 16 && l.c === c);
+      if (near) { near.life = near.max = Math.max(near.life, life); near.r = Math.min(160, Math.max(near.r, r) + 6); return; }
+      if (this.lights.length < 24) this.lights.push({ x, y, z: z || 0, r, c, life, max: life });
+    },
     popText(text, x, y, c, s) { this.particles.push(new G.Particle('text', x, y, 0, { text, c, s, z: 0 })); },
     shake(n) { this.shakeT = Math.max(this.shakeT, n); },
     specialFlash(p, sup) {
@@ -350,7 +363,7 @@
     },
     nextRound() {
       this.round++; this.roundOver = false; this.roundT = 0;
-      this.projectiles = []; this.particles = [];
+      this.projectiles = []; this.particles = []; this.lights = [];
       for (const p of this.players) { p.out = false; p.lives = 1; p.meter = Math.max(p.meter, 50); p.respawn(); p.inv = 90; }
       this.banner = { title: 'ROUND ' + this.round, sub: this.wins[0] === VS.wins - 1 && this.wins[1] === VS.wins - 1 ? 'ROUND DECISIVO!' : 'LUTEM!', t: 0, dur: 120 };
       this.updateTokens();
@@ -382,6 +395,8 @@
     },
     updateFx() {
       for (const n of this.npcs) n.update(this);
+      for (const l of this.lights) l.life--;
+      this.lights = this.lights.filter((l) => l.life > 0);
       if (this.amb) this.amb.update(this.camX, this.t, this);
       for (const p of this.particles) p.update();
       this.particles = this.particles.filter((p) => !p.remove);
@@ -522,9 +537,11 @@
       const ents = [].concat(this.props, this.items, this.npcs, this.players.filter((p) => !p.out), this.enemies, this.projectiles);
       for (const e of ents) e.drawShadow && e.drawShadow(ctx, cam);
       ents.sort((a, b) => a.y - b.y || (a.uid || 0) - (b.uid || 0));
+      if (this.amb) this.amb.reflect(ctx, cam, ents, this.t, this.lights);
       for (const e of ents) e.draw(ctx, cam);
       for (const p of this.particles) p.draw(ctx, cam);
       if (this.amb) this.amb.front(ctx, cam, this.t, this);
+      else if (this.flat && G.Ambience) G.Ambience.flashes(ctx, cam, this.lights);
       // player tags
       for (const p of this.players) {
         if (!this.showTag(p)) continue;

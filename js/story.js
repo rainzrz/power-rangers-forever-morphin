@@ -42,7 +42,7 @@
       clear: 'OS ANIMAIS ESTAO A SALVO!',
     },
     {
-      name: 'CANAIS DO PORTO', stage: 'episode-05-king-of-the-spill-tmnt', from: 0, to: 2300, npcs: ['npc-punk-frogs-tmnt', 'npc-turtles', 'npc-willy'], amb: { rain: 150, storm: true, fog: { c: '#8090b0', a: 0.12 }, dark: 0.42, darkC: '#060a1c', lights: [{ every: 420, x: 200, y: 40, r: 110, c: '#ffd890', cone: true, flick: true }, { every: 700, x: 520, y: 90, r: 70, c: '#60a0ff', pulse: 0.05 }], grade: '#4060a0', gradeA: 0.3, fg: 'lamps', fgEvery: 520, vignette: 0.5 },
+      name: 'CANAIS DO PORTO', stage: 'episode-05-king-of-the-spill-tmnt', from: 0, to: 2300, npcs: ['npc-punk-frogs-tmnt', 'npc-turtles', 'npc-willy'], amb: { rain: 150, storm: true, wet: true, wetA: 0.75, fog: { c: '#8090b0', a: 0.12 }, dark: 0.42, darkC: '#060a1c', lights: [{ every: 420, x: 200, y: 40, r: 110, c: '#ffd890', cone: true, flick: true }, { every: 700, x: 520, y: 90, r: 70, c: '#60a0ff', pulse: 0.05 }], grade: '#4060a0', gradeA: 0.3, fg: 'lamps', fgEvery: 520, vignette: 0.5 },
       waves: [
         [['enemy-mouser-tmnt', 'enemy-mouser-tmnt', 'foot-wrench'], ['foot-lugwrench', 'foot-wrench', 'enemy-mouser-tmnt']],
         [['enemy-roadkill-rodney-tmnt', 'foot-wrench', 'foot-tonfa'], ['enemy-mother-mouser-tmnt', 'enemy-mouser-tmnt', 'foot-lugwrench']],

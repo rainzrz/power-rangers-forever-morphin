@@ -8,7 +8,12 @@
     if (!lightCv || lightCv.width !== G.W) lightCv = G.makeCanvas(G.W, G.H);
     return lightCv;
   };
-  const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+  const rgba = (hex, a) => {
+    let h = typeof hex === 'string' && hex[0] === '#' ? hex.slice(1) : 'ffffff';
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    const n = parseInt(h.slice(0, 6), 16) || 0;
+    return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${Math.max(0, Math.min(1, a))})`;
+  };
 
   // kinds of particles: how they are born, move and are drawn (screen space; `d` = depth, how much the camera moves them)
   const KINDS = {
@@ -73,6 +78,29 @@
     tubes(ctx, x, h, c, t, S) { ctx.fillStyle = c; ctx.fillRect(x, 0, 30, G.H); ctx.fillStyle = rgba(S.tubeC || '#40ff90', 0.35 + 0.15 * Math.sin(t * 0.05 + x)); ctx.fillRect(x + 6, 30, 18, G.H - 70); ctx.fillStyle = c; ctx.fillRect(x + 6, 60 + h * 40, 18, 3); },
   };
 
+  let reflCv = null;
+  const reflCanvas = () => { if (!reflCv || reflCv.width !== G.W) reflCv = G.makeCanvas(G.W, G.H); return reflCv; };
+  // the short lights of hits, explosions, fire: a glow where it happened and its pool on the floor below
+  A.flashes = (ctx, camX, lights, boost = 1) => {
+    if (!lights || !lights.length) return;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const many = 1 / Math.sqrt(Math.max(1, lights.length / 3)); // a crowd of explosions does not burn the screen white
+    for (const l of lights) {
+      const k = l.life / l.max, a = Math.min(1, k * 1.4) * Math.min(1.25, boost) * many, x = l.x - camX, y = l.y - l.z, r = l.r * (0.8 + 0.2 * k);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, rgba(l.c, 0.36 * a)); g.addColorStop(0.3, rgba(l.c, 0.14 * a)); g.addColorStop(1, rgba(l.c, 0));
+      ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      // the pool of light on the ground under it, flattened (lower the brighter the closer it is to the ground)
+      const fy = l.y, fr = r * 1.1, fa = 0.35 * a * Math.max(0.3, 1 - l.z / 120);
+      ctx.save(); ctx.translate(x, fy); ctx.scale(1, 0.3);
+      const fg = ctx.createRadialGradient(0, 0, 0, 0, 0, fr);
+      fg.addColorStop(0, rgba(l.c, fa)); fg.addColorStop(1, rgba(l.c, 0));
+      ctx.fillStyle = fg; ctx.fillRect(-fr, -fr, fr * 2, fr * 2);
+      ctx.restore();
+    }
+    ctx.restore();
+  };
+
   A.make = (S) => {
     if (!S) return null;
     const P = [], splashes = [];
@@ -91,6 +119,44 @@
         for (let i = splashes.length - 1; i >= 0; i--) { splashes[i].x -= dc; if (--splashes[i].t <= 0) splashes.splice(i, 1); }
         if (S.storm && --nextBolt <= 0) { flash = 14; nextBolt = G.rndi(240, 700); G.Audio && G.Audio.sfx && setTimeout(() => G.Audio.sfx('boom'), 300); }
         if (flash > 0) flash--;
+      },
+      // wet ground: the fighters, people and things upside down under their feet, rippling; the lights as streaks on the floor
+      reflect(ctx, camX, ents, t, dyn) {
+        if (!S.wet) return;
+        const R = reflCanvas(), x = R.getContext('2d');
+        x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, G.W, G.H);
+        for (const e of ents) {
+          if (!e.draw || e.remove || e.out) continue;
+          const sy = Math.round(e.y);
+          x.save(); x.translate(0, 2 * sy); x.scale(1, -1);
+          try { e.draw(x, camX); } catch (err) { /* a drawing that needs the scene: no reflection */ }
+          x.restore();
+        }
+        // fade with the distance from the feet: only the upper part of each body shows (a puddle, not a mirror)
+        x.globalCompositeOperation = 'destination-in';
+        const g = x.createLinearGradient(0, G.FLOOR_TOP - 10, 0, G.H);
+        g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0.25)');
+        x.fillStyle = g; x.fillRect(0, 0, G.W, G.H);
+        x.globalCompositeOperation = 'source-over';
+        // drawn in thin rows shifted by a ripple
+        const y0 = G.FLOOR_TOP - 16;
+        ctx.save(); ctx.globalAlpha = S.wetA || 0.55;
+        for (let y = y0; y < G.H; y += 2) {
+          const off = Math.sin(y * 0.35 + t * 0.12) * (0.6 + (y - y0) * 0.012) + Math.sin(y * 0.09 - t * 0.05) * 0.8;
+          ctx.drawImage(R, 0, y, G.W, 2, Math.round(off), y, G.W, 2);
+        }
+        ctx.restore();
+        // the lights mirrored as long wavering streaks
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        const streak = (lx, c, a, w) => {
+          const sg = ctx.createLinearGradient(0, G.FLOOR_TOP, 0, G.H);
+          sg.addColorStop(0, rgba(c, a)); sg.addColorStop(1, rgba(c, 0));
+          ctx.fillStyle = sg;
+          for (let y = G.FLOOR_TOP; y < G.H; y += 3) { const ww = w * (0.6 + 0.4 * Math.sin(y * 0.7 + t * 0.2)); ctx.fillRect(lx - ww / 2 + Math.sin(y * 0.3 + t * 0.1) * 2, y, ww, 2); }
+        };
+        for (const l of lightsOn(camX, t)) streak(l.x, l.c, 0.35 * l.f, 10 + l.r * 0.08);
+        for (const l of dyn || []) streak(l.x - camX, l.c, 0.5 * l.life / l.max, 8 + l.r * 0.1);
+        ctx.restore();
       },
       // behind the fighters: light shafts and the low fog
       back(ctx, camX, t) {
@@ -130,6 +196,7 @@
           x.globalCompositeOperation = 'destination-out';
           const hole = (hx, hy, r, a) => { const g = x.createRadialGradient(hx, hy, 0, hx, hy, r); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(hx - r, hy - r, r * 2, r * 2); };
           for (const l of lightsOn(camX, t)) hole(l.x, l.y, l.r * 1.2, 0.9 * l.f);
+          if (sc && sc.lights) for (const l of sc.lights) hole(l.x - camX, l.y - l.z, l.r * 1.4, Math.min(1, 1.2 * l.life / l.max));
           if (sc) for (const e of [].concat(sc.players || [], sc.enemies || [])) if (!e.out && !e.remove) hole(e.x - camX, e.y - (e.hh || 40) * 0.6, 60, 0.55);
           if (flash) { x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, G.W, G.H); }
           ctx.drawImage(L, 0, 0);
@@ -144,6 +211,7 @@
         }
         for (const p of P) if (KINDS[p.k].glow) KINDS[p.k].draw(ctx, p, S, t);
         ctx.restore();
+        if (sc && sc.lights) A.flashes(ctx, camX, sc.lights, 1 + (S.dark || 0));
         // silhouettes in front (they move faster than the stage)
         if (S.fg) {
           const every = S.fgEvery || 420, k = 1.5, c = S.fgC || '#06030c';
