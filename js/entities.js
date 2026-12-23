@@ -266,12 +266,13 @@
       this.slot = slot; this.dev = dev;
       this.lives = 3; this.score = 0; this.meter = 50;
       this.combo = null; this.comboT = 0; this.buffer = 0;
-      this.hitCount = 0; this.hitCountT = 0;
+      this.hitCount = 0; this.hitCountT = 0; this.noHitStreak = 0;
       this.out = false; this.usedAirAtk = false;
       this.color = def.color;
       this.inv = 90;
       this.teen = false; // civilian form
       this.grabbed = null; this.idleT = 0; this.tapK = null; this.tapT = -99; this.pivotT = 0;
+      this.guard = 100; this.guardT = 0; // guard: what the block still takes before it breaks; guardT: blockstun
     }
     get team() { return 'hero'; }
     hittable() { return !this.out && super.hittable(); }
@@ -289,6 +290,10 @@
       this.release();
       this.z = 220; this.vz = 0; this.vx = 0; this.vy = 0;
       this.x = G.clamp(this.scene.camX + G.W * 0.3 + (this.slot % 3 - 1) * 40 + (this.slot > 2 ? 20 : 0), this.scene.camX + 30, this.scene.camX + G.W - 30);
+      if (this.scene.versus) { // each team on its own side, facing the other
+        const mates = this.scene.players.filter((q) => q.side === this.side), k = Math.max(0, mates.indexOf(this));
+        this.x = this.scene.spawnX(this); this.y = 196 + k * 24; this.facing = this.side ? -1 : 1;
+      }
       this.inv = 150;
       this.meter = Math.max(this.meter, 50);
       this.setAnim('entrance');
@@ -299,8 +304,22 @@
       this.out = false; this.lives = 3; this.respawn();
     }
     // ---- moves ----
+    // holding block, facing the hit: a little chip damage, pushed back, and the guard wears down (empty = guard break)
+    blocks(h) { return this.state === 'guard' && h.dir !== this.facing && !h.unblockable; }
     takeHit(h, att) {
       const behind = h.dir === this.facing;
+      if (this.blocks(h)) {
+        const chip = Math.round(h.dmg * 0.15);
+        this.hp = Math.max(1, this.hp - chip);
+        this.guard -= h.dmg * (h.knock ? 3.2 : 2.4);
+        this.vx = h.dir * Math.min(3.2, 1 + (h.kbx || h.kb || 1) * 0.5);
+        this.guardT = 12; this.flash = 3;
+        if (this.guard <= 0) { // guard break: dizzy for a moment
+          this.guard = 0; this.state = 'hurt'; this.stateT = 56; this.setAnim('stun'); this.animT = 0;
+          return 'guardbreak';
+        }
+        return 'block';
+      }
       this.release();
       const res = super.takeHit(h, att);
       if (res) this.teen = false; // a hit snaps the suit back on
@@ -378,6 +397,7 @@
       this.state = 'morph'; this.toTeen = toTeen; this.teen = false; this.buffer = 0; this.combo = null; this.vx = this.vy = 0;
       this.stateT = G.animLen(this.def, a); this.inv = Math.max(this.inv, this.stateT + 2);
       this.setAnim(a); G.Audio.sfx('morph');
+      if (!toTeen && !this.brain && G.Achievements) G.Achievements.add('morphs', 1);
     }
     airMove(name, o) {
       this.usedAirAtk = true;
@@ -405,6 +425,8 @@
         this.setAnim('jump'); G.Audio.sfx('jump');
       };
       if (this.pivotT > 0) this.pivotT--;
+      if (this.state !== 'guard' && this.guard < 100) this.guard = Math.min(100, this.guard + 0.45);
+      this.tint = this.state === 'guard' ? 0.12 + 0.08 * Math.sin(G.frame * 0.3) : 0;
       switch (this.state) {
         case 'spawn':
           this.z -= 5; this.setAnim('entrance');
@@ -439,6 +461,7 @@
           else this.setAnim(this.pivotT > 0 ? 'pivot' : this.state);
           // walking into an enemy grabs it
           this.grabHold = mx && mx === this.facing && this.grabTarget() ? (this.grabHold || 0) + 1 : 0;
+          if (s.block && !p.special) { this.state = 'guard'; this.vx = 0; this.setAnim('guard'); G.Audio.sfx('guard'); break; }
           if (p.special) this.trySpecial();
           else if (p.morph) this.morph(true);
           else if (p.jump) jump(mx * spd * 1.05);
@@ -468,6 +491,15 @@
           else if (this.buffer > 0) { this.buffer = 0; this.startAttack('runkick', MV.runkick); }
           else if (this.runBtn && !s.run && mx === this.facing) this.state = 'walk';
           else if (mx !== this.facing) { this.state = 'slide'; this.stateT = 10; this.vx = this.facing * spd * 1.6; this.setAnim('slide'); }
+          break;
+        case 'guard': // held: stands still, turns to face whoever comes; let go (or after the blockstun) to act again
+          this.x += this.vx; this.vx *= 0.8;
+          this.setAnim('guard');
+          if (this.guardT > 0) { this.guardT--; break; }
+          if (mx && mx !== this.facing) this.facing = mx;
+          if (!s.block) { this.state = 'idle'; this.setAnim('idle'); }
+          else if (p.jump) jump(0);
+          else if (p.special) this.trySpecial();
           break;
         case 'slide':
           this.x += this.vx; this.vx *= 0.84;
@@ -542,7 +574,7 @@
         sc.flashT = 8; sc.flashC = this.def.glowColor;
         fx('super_hole', 0, 1, { front: -2 });
         for (const k of [-88, 88, 0]) { fx('super_flame', k, k ? -6 : -2, { light: k ? 2 : 4, front: -4 }); fx('super_base', k, 4, {}); }
-        for (const e of sc.enemies) if (e.hittable() && Math.abs(e.x - this.x) < 135 && Math.abs(e.y - this.y) < 44) {
+        for (const e of sc.foes(this)) if (e.hittable() && Math.abs(e.x - this.x) < 135 && Math.abs(e.y - this.y) < 44) {
           sc.resolveHit(this, e, { dmg: 30, knock: true, kbx: 4.5, kbz: 5.5, sfx: 'hit2', hs: 2, zr: [20, 50], fxb: true });
         }
       }
@@ -554,7 +586,7 @@
     constructor(def, x, y) {
       super(def, x, y);
       const n = G.scene.strength();
-      this.hp = this.maxHp = Math.round(def.hp * (1 + 0.12 * (n - 1)) * (G.mod('tough') ? 1.5 : 1));
+      this.hp = this.maxHp = Math.round(def.hp * G.enemyHpMul(n, false) * (G.mod('tough') ? 1.5 : 1));
       this.cool = G.rndi(20, 60);
       this.mode = 'approach';
       this.target = null;
@@ -715,7 +747,7 @@
     constructor(def, x, y) {
       super(def, x, y);
       const n = G.scene.strength();
-      this.hp = this.maxHp = Math.round(def.hp * (1 + 0.45 * (n - 1)) * (G.mod('tough') ? 1.5 : 1));
+      this.hp = this.maxHp = Math.round(def.hp * G.enemyHpMul(n, true) * (G.mod('tough') ? 1.5 : 1));
       this.hw = 20; this.hh = 94; this.dr = 6;
       this.state = 'intro'; this.stateT = 0;
       this.z = 260;

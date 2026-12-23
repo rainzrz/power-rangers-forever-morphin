@@ -6,10 +6,10 @@
 (function () {
   const I = () => G.Input;
   const W = G.W, H = G.H;
-  const ITEMS = ['MODO HISTORIA', 'JOGAR ONLINE', 'MODOS BONUS', 'CONTROLES', 'OPCOES'];
-  const GO = ['saves', 'online', 'bonus', 'controls', 'settings'];
+  const ITEMS = ['MODO HISTORIA', 'CONQUISTAS', 'JOGAR ONLINE', 'MODOS BONUS', 'CONTROLES', 'OPCOES'];
+  const GO = ['saves', 'achievements', 'online', 'bonus', 'controls', 'settings'];
   const HOLD = 360, SLIDE = 24; // ticks one character stays / slides in
-  const RX = 452, Y0 = 62, STEP = 30, S = 3; // options: right edge, first line, line gap, letter scale
+  const RX = 456, Y0 = 56, STEP = 25, S = 2; // options: right edge, first line, line gap, letter scale
 
   // ---- band: two sloped edges, violet border, dark outside ----
   const top = (x) => 8 + x * 0.034, bot = (x) => 232 + x * 0.034;
@@ -99,13 +99,27 @@
       ctx.globalAlpha = k;
       drawChar(ctx, L[this.who % L.length], Math.round(-60 * (1 - k)), this.t);
       ctx.globalAlpha = 1;
+      // dark contrast scrim behind the right-side menu options
+      const sc = ctx.createLinearGradient(185, 0, W, 0);
+      sc.addColorStop(0, 'rgba(10,6,24,0)');
+      sc.addColorStop(0.27, 'rgba(10,6,24,0.78)');
+      sc.addColorStop(1, 'rgba(10,6,24,0.92)');
+      ctx.fillStyle = sc;
+      ctx.fillRect(185, 0, W - 185, H);
       ctx.restore();
-      // options, right-aligned; the chosen one is gold and steps out
+      // options, right-aligned; the chosen one is gold with a sleek highlight bar
       ITEMS.forEach((it, i) => {
-        const on = i === this.sel, y = Y0 + i * STEP;
-        G.text(ctx, it, RX - (on ? 6 : 0), y, on
-          ? { grad: ['#fff27a', '#f0a818'], s: S, a: 'r', ol: '#1a0e08', sh: '#5a2a08' }
-          : { c: '#f4f0ff', s: S, a: 'r', ol: '#1a1430', sh: '#4a4468' });
+        const on = i === this.sel, y = Y0 + i * STEP, tw = G.textW(it, S);
+        if (on) {
+          const bx = RX - tw - 14, bw = tw + 22;
+          ctx.fillStyle = 'rgba(110,52,200,0.42)';
+          ctx.fillRect(bx, y - 3, bw, 20);
+          ctx.fillStyle = '#ffd040';
+          ctx.fillRect(bx + bw - 2, y - 3, 2, 20);
+        }
+        G.text(ctx, it, RX - (on ? 4 : 0), y, on
+          ? { grad: ['#fff48a', '#f2ae20'], s: S, a: 'r', ol: '#1a0e08', ol1: true }
+          : { c: '#f2f0fa', s: S, a: 'r', ol: '#0e081c', ol1: true });
       });
       if (G.Audio.muted) G.text(ctx, 'SOM DESLIGADO', 4, H - 9, { c: '#c8b8e8', ol: '#120a1a' });
       G.text(ctx, 'MVP 2026', W - 4, H - 9, { c: '#c8b8e8', a: 'r', ol: '#120a1a' });

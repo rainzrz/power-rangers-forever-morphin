@@ -4,7 +4,7 @@ G.PACKS = {};
 G.RANGERTEAMS = [
  {
   "name": "Mighty Morphin",
-  "short": "MMPR",
+  "short": "MIGHTY MORPHIN",
   "rangers": [
    {
     "id": "mighty-morphin-jason-red-ranger",

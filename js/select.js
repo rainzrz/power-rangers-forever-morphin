@@ -1,53 +1,72 @@
 'use strict';
-// Character select, Castle Crashers style: one tall window per player inside a single golden frame.
+// Character select, Castle Crashers style: 6 slots inside a single golden frame.
 // Up/down = ranger, left/right = skin, TAB (LB/RB) = season, confirm = the gem turns green.
-// There is one window per ranger of the main team of player 1's season (G.CORE); the ones nobody takes are bots, shown darker.
-// Everything is drawn by code; the busts come from the _painel.png of each ranger or skin folder (until then: a close-up of the sprite).
+// Each non-human slot has an on-screen BOT: SIM / BOT: NAO toggle.
+// When a new player (P2, P3...) joins, they take over a bot slot and their slot is strictly protected.
+// Versus (from the bonus modes): windows 1-3 are one team and 4-6 the other; the same ranger can be on both sides.
 (function () {
   const I = () => G.Input;
   const INK = '#15112a', CREAM = '#fdeec8', GOLD = '#f0b840', GOLD_L = '#ffe9a8', GOLD_M = '#d59a3c', GOLD_D = '#8c5520', BROWN = '#4a2a18';
   const TITLE_PT = { RED: 'VERMELHO', BLUE: 'AZUL', YELLOW: 'AMARELO', PINK: 'ROSA', BLACK: 'PRETO', GREEN: 'VERDE', WHITE: 'BRANCO', GOLD: 'DOURADO', SILVER: 'PRATA', ORANGE: 'LARANJA', PURPLE: 'ROXO', GRAPHITE: 'GRAFITE', NAVY: 'MARINHO', CRIMSON: 'CARMESIM', 'GREEN SAMURAI': 'VERDE' };
   const PNUM = ['#ff9a30', '#6ab0ff', '#ffe040', '#60e080', '#ff80b8', '#c0a0ff'];
-  const MAX = 6, SLIDE = 9; // players / ticks of the slide between two rangers
+  const MAX = 6, SLIDE = 9;
 
-  // layout (480x270 logical pixels)
-  const FRAME = { x: 4, y: 19, w: G.W - 8, h: 231 };
-  const SEASON = { y: 25, h: 13 }, WIN = { y: 41, h: 146 }, PLATE = { y: 190, h: 55 }, GEM = { y: 188, r: 11 };
-  const BACK = { x: 4, y: 2, w: 58, h: 15 }, BOTS = { x: G.W - 96, y: 2, w: 92, h: 15 }, START = { x: G.W / 2 - 90, y: 1, w: 180, h: 17 };
-  const L = { w: Math.floor((FRAME.w - 14 - (MAX - 1) * 5) / MAX), zoom: 3, rows: 40 }; // window width, scale of the sprite, how much of it shows
-  // how many windows there are: the main team of player 1's season, or more when more people joined
-  let N = MAX, X0 = 0;
-  function layout(n) {
-    N = n; X0 = Math.round((G.W - N * L.w - (N - 1) * 5) / 2);
-    FRAME.x = X0 - 7; FRAME.w = N * L.w + (N - 1) * 5 + 14;
-  }
+  // layout (480x270 logical pixels) — reclaimed bottom legend space for cleaner plates
+  const FRAME = { x: 4, y: 20, w: G.W - 8, h: 244 };
+  const SEASON = { y: 26, h: 14 }, WIN = { y: 43, h: 146 }, GEM = { y: 189, r: 10 }, PLATE = { y: 192, h: 66 };
+  const BACK = { x: 4, y: 2, w: 62, h: 15 }, START = { x: G.W / 2 - 68, y: 2, w: 136, h: 16 };
+  const L = { w: Math.floor((FRAME.w - 14 - (MAX - 1) * 5) / MAX), zoom: 3, rows: 40 };
+  const N = MAX, X0 = Math.round((G.W - N * L.w - (N - 1) * 5) / 2);
+  FRAME.x = X0 - 7;
+  FRAME.w = N * L.w + (N - 1) * 5 + 14;
   const colX = (i) => X0 + i * (L.w + 5);
+  const botBtnRect = (i) => ({ x: colX(i) + 4, y: PLATE.y + 46, w: L.w - 8, h: 13 });
+
   // the main team of a season, as indices into its rangers
   function core(team) {
     const T = G.RANGERTEAMS[team], names = G.CORE[T.name];
-    const L = names ? names.map((n) => T.rangers.findIndex((r) => r.name === n)).filter((i) => i >= 0) : [];
-    return L.length ? L : T.rangers.slice(0, 5).map((r, i) => i);
+    const list = names ? names.map((n) => T.rangers.findIndex((r) => r.name === n)).filter((i) => i >= 0) : [];
+    return list.length ? list : T.rangers.slice(0, 5).map((_, i) => i);
   }
 
   const defsOf = (s) => G.RANGERTEAMS[s.team].defs;
-  const heroOf = (s) => { const L = defsOf(s)[s.cursor].skins; return L[s.skin % L.length]; };
+  const heroOf = (s) => { const list = defsOf(s)[s.cursor].skins; return list[s.skin % list.length]; };
   const titleOf = (def) => TITLE_PT[def.title] || def.title;
-  // "ARMORED RED RANGER" -> "ARMORED": the plate already says which ranger it is
   const skinLabel = (def) => def.skinName.split(' ').filter((w) => w !== def.title && w !== 'RANGER').join(' ') || def.skinName;
 
   const px = (ctx, c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
-  // box with clipped corners
   const box = (ctx, c, x, y, w, h) => { px(ctx, c, x + 1, y, w - 2, h); px(ctx, c, x, y + 1, w, h - 2); };
-  function bevel(ctx, x, y, w, h, up = true) { // golden slab, raised or sunken
+  function bevel(ctx, x, y, w, h, up = true) {
     box(ctx, BROWN, x, y, w, h); box(ctx, up ? GOLD_L : GOLD_D, x + 1, y + 1, w - 2, h - 2);
     px(ctx, up ? GOLD_D : GOLD_L, x + 2, y + 2, w - 3, h - 3); px(ctx, GOLD_M, x + 2, y + 2, w - 4, h - 4);
   }
-  // text squeezed sideways when it is wider than the room it has
-  function fit(ctx, str, x, y, maxW, o) {
-    const t = G.textCanvas(str, o), p = t.pad, w = t.width - 2 * p, k = Math.min(1, maxW / w);
-    ctx.imageSmoothingEnabled = k < 1; // squeezed letters keep all their strokes
-    ctx.drawImage(t, Math.round(x - (w * k) / 2 - p * k), y - p, t.width * k, t.height);
-    ctx.imageSmoothingEnabled = false;
+  // uniform-aspect text (never squashes X independently of Y), centered at (cx, cy)
+  function uText(ctx, str, cx, cy, maxW, o, baseScale = 1) {
+    const rawW = G.textW(str, 1);
+    const k = Math.min(baseScale, maxW / Math.max(1, rawW));
+    if (k === 1) {
+      const c = G.textCanvas(str, Object.assign({}, o, { s: 1 }));
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(c, Math.round(cx - (c.width - c.pad * 2) / 2 - c.pad), Math.round(cy - (c.height - c.pad * 2) / 2 - c.pad));
+      return;
+    }
+    // render at s:2 then scale down uniformly for clean crisp anti-aliased strokes
+    const c = G.textCanvas(str, Object.assign({}, o, { s: 2 }));
+    const drawK = k * 0.5;
+    const dw = c.width * drawK, dh = c.height * drawK;
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(c, cx - dw / 2, cy - dh / 2, dw, dh);
+    ctx.restore();
+  }
+  // compact 3px side arrow for the season bar
+  function miniArrow(ctx, x, y, dir, hot) {
+    const col = hot ? '#ffffff' : GOLD;
+    for (let k = 0; k < 3; k++) {
+      const ax = dir < 0 ? x + k : x - k;
+      px(ctx, col, ax, y - k, 1, 2 * k + 1);
+    }
   }
   // wide glowing chevron (dir -1 = up, 1 = down) and the small side arrows of the skins
   function chevron(ctx, x, y, dir, w, hot) {
@@ -63,7 +82,6 @@
   }
 
   // ---------- pictures ----------
-  // Scale2x: doubles pixel art rounding the staircases, without new colours or blur
   function scale2x(src) {
     const w = src.width, h = src.height, A = new Uint32Array(src.getContext('2d').getImageData(0, 0, w, h).data.buffer);
     const out = G.makeCanvas(w * 2, h * 2), g = out.getContext('2d'), im = g.createImageData(w * 2, h * 2), B = new Uint32Array(im.data.buffer);
@@ -77,28 +95,28 @@
     return out;
   }
   const bigOf = (fr) => fr.big4 || (fr.big4 = scale2x(scale2x(fr.c)));
-  function sharp(art) { // pixel-art portrait blown up 8x in hard squares: shrinking that to any screen size stays crisp
-    if (art.width > 300) return art; // painted, not pixel art
+  function sharp(art) {
+    if (art.width > 300) return art;
     if (art.big8) return art.big8;
     const c = G.makeCanvas(art.width * 8, art.height * 8), g = c.getContext('2d');
     g.imageSmoothingEnabled = false; g.drawImage(art, 0, 0, c.width, c.height);
     return (art.big8 = c);
   }
   const bgs = {};
-  function burst(color, w, h) { // sunburst in two darks of the ranger's colour
+  function burst(color, w, h) {
     const key = color + w;
     if (bgs[key]) return bgs[key];
-    const c = G.makeCanvas(w, h), g = c.getContext('2d'), D = G.shade(color, 0.3), M = G.shade(color, 0.45), L = G.shade(color, 0.62);
+    const c = G.makeCanvas(w, h), g = c.getContext('2d'), D = G.shade(color, 0.3), M = G.shade(color, 0.45), Lm = G.shade(color, 0.62);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const dx = x - w / 2, dy = y - h * 0.42, ray = Math.floor((Math.atan2(dy, dx) / Math.PI + 1) * 10 + 0.25) % 2, r = Math.hypot(dx, dy) + (((x + y) & 1) ? 7 : 0);
-      px(g, ray ? (r < h * 0.36 ? L : M) : r < h * 0.36 ? M : D, x, y, 1, 1);
+      px(g, ray ? (r < h * 0.36 ? Lm : M) : r < h * 0.36 ? M : D, x, y, 1, 1);
     }
     return (bgs[key] = c);
   }
-  function hero(ctx, def, x, y) { // head and chest, filling the window
-    const art = def.panel; // a skin without its own panel shows the sprite
+  function hero(ctx, def, x, y) {
+    const art = def.panel;
     if (art) {
-      const k = 192 / art.height, b = sharp(art); // head to hands; the rest is cut by the window
+      const k = 192 / art.height, b = sharp(art);
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(b, x + (L.w - art.width * k) / 2, y, art.width * k, art.height * k);
       ctx.imageSmoothingEnabled = false;
@@ -108,7 +126,7 @@
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(b, Math.round(x + L.w / 2 - def.portrait.headX * z), y + WIN.h - L.rows * z, f.w * z, f.h * z);
   }
-  function gem(ctx, x, y, ok, hot, t) { // octagon: red X = choosing, green check = ready
+  function gem(ctx, x, y, ok, hot) {
     const r = GEM.r, oct = (c, k) => { for (let j = -k; j <= k; j++) { const w = Math.min(k, Math.round(k * 1.45) - Math.abs(j)); px(ctx, c, x - w, y + j, 2 * w + 1, 1); } };
     const C = ok ? ['#0c5a28', '#28b84c', '#90f8a0'] : ['#7a0c18', '#d8242c', '#ff8878'];
     oct(INK, r + 1); oct(GOLD, r); oct(BROWN, r - 2); oct(C[0], r - 3); oct(hot ? C[2] : C[1], r - 4);
@@ -119,126 +137,223 @@
   }
 
   G.scenes.select = {
-    enter() {
+    enter(arg) {
       this.t = 0;
-      // {dev, team, cursor: ranger index in the team, skin, locked, lockT, slot, want: team being loaded, slide: {t, dx, dy, from}, noSkin}
-      this.slots = [];
-      // the computer's rangers, after the people's windows: {cpu: true, team, cursor, skin, want, slide, noSkin}
-      // they follow player 1's season by themselves until somebody changes one of them (cpuAuto)
-      this.cpu = []; this.cpuAuto = true;
+      this.versus = !!(arg && arg.versus);
+      this.cpuAuto = true;
+      this.cols = new Array(MAX);
+      for (let i = 0; i < MAX; i++) this.cols[i] = this.makeEmpty(i, 0);
+      this.syncAutoBots();
       G.Audio.play('select', { fade: 0.6 });
       G.Audio.preload('stage1');
     },
-    lockedBy(team, i) { return this.slots.find((s) => s.locked && s.team === team && s.cursor === i); },
-    // season of the bots (player 1's) and the rangers they play: its main team, minus whoever the people are on
-    botTeam() { return this.slots.length ? this.slots[0].team : 0; },
-    autoCpu() {
-      if (!G.Settings.bots) return []; // playing alone: the free windows stay '?'
-      const team = this.botTeam(), defs = G.RANGERTEAMS[team].defs;
-      if (!defs) return [];
-      const taken = new Set(this.slots.filter((s) => s.team === team).map((s) => s.cursor));
-      const C = core(team), free = C.filter((i) => !taken.has(i));
-      return free.slice(0, Math.max(0, C.length - this.slots.length)).map((i) => this.cpuAt(team, i));
+    // versus: the team of a window (0 = left three, 1 = right three); one team for everybody otherwise
+    sideOf(i) { return this.versus && i >= MAX / 2 ? 1 : 0; },
+    sameSide(a, b) { return a === undefined || b === undefined || this.sideOf(a) === this.sideOf(b); },
+    makeEmpty(slot, team) { return { kind: 'empty', slot, team }; },
+    makeBot(slot, team, cursor) { return { kind: 'bot', slot, team, cursor, skin: 0, want: -1, slide: null, noSkin: 0 }; },
+    humans() { return this.cols.filter((c) => c.kind === 'human'); },
+    bots() { return this.cols.filter((c) => c.kind === 'bot'); },
+    nextPnum() {
+      const used = new Set(this.humans().map((h) => h.pnum));
+      for (let n = 1; n <= MAX; n++) if (!used.has(n)) return n;
+      return 1;
     },
-    cpuAt(team, cursor) { return { cpu: true, team, cursor, skin: 0, want: -1, slide: null, noSkin: 0 }; },
-    // a person fills an empty window with a bot: the first ranger of the main team nobody is on
-    addCpu(team) {
-      if (this.slots.length + this.cpu.length >= MAX) return;
-      const c = this.cpuAt(team, 0), busy = (i) => this.taken(team, i, c);
-      this.cpu.push(c); this.cpuAuto = false;
-      const i = core(team).find((k) => !busy(k));
-      c.cursor = i !== undefined ? i : Math.max(0, this.freeIndex(team, 0, 1, c));
-      G.Audio.sfx('coin');
+    botTeam() {
+      const hs = this.humans().sort((a, b) => a.pnum - b.pnum);
+      return hs.length ? hs[0].team : 0;
     },
-    // bots on/off (remembered): off, the windows nobody took stay empty; a bot can still be put in one by hand
-    toggleBots() {
-      G.Settings.bots = !G.Settings.bots; G.Settings.save();
-      this.cpu = []; this.cpuAuto = true;
-      G.Audio.sfx(G.Settings.bots ? 'coin' : 'back');
+    // while cpuAuto is true, non-human slots follow player 1's season core team (never touching human slots!)
+    syncAutoBots() {
+      const team = this.botTeam();
+      const defs = G.RANGERTEAMS[team].defs;
+      if (!G.Settings.bots || !defs) {
+        for (let i = 0; i < MAX; i++) if (this.cols[i].kind !== 'human') this.cols[i] = this.makeEmpty(i, team);
+        return;
+      }
+      const hs = this.humans();
+      if (this.versus) { // as many on each side as the bigger team of people (at least one): the computer fills the rest
+        const want = Math.max(1, ...[0, 1].map((sd) => hs.filter((h) => this.sideOf(h.slot) === sd).length));
+        for (const sd of [0, 1]) {
+          const idx = [0, 1, 2].map((k) => k + sd * MAX / 2), mine = hs.filter((h) => this.sideOf(h.slot) === sd);
+          const used = new Set(mine.filter((h) => h.team === team).map((h) => h.cursor)), C = core(team).filter((k) => !used.has(k));
+          let n = mine.length, b = 0;
+          for (const i of idx) {
+            if (this.cols[i].kind === 'human') continue;
+            if (n < want && b < C.length) {
+              n++; const r = C[(b++ + sd * 2) % C.length], cur = this.cols[i]; // the other team starts on other rangers
+              if (!(cur.kind === 'bot' && cur.team === team && cur.cursor === r)) this.cols[i] = this.makeBot(i, team, r);
+            } else this.cols[i] = this.makeEmpty(i, team);
+          }
+        }
+        return;
+      }
+      const taken = new Set(hs.filter((h) => h.team === team).map((h) => h.cursor));
+      const C = core(team), free = C.filter((k) => !taken.has(k));
+      const wantBots = Math.max(0, C.length - hs.length);
+      let b = 0;
+      for (let i = 0; i < MAX; i++) {
+        if (this.cols[i].kind === 'human') continue;
+        if (b < wantBots && b < free.length) {
+          const cur = this.cols[i], r = free[b++];
+          if (cur.kind === 'bot' && cur.team === team && cur.cursor === r) continue;
+          this.cols[i] = this.makeBot(i, team, r);
+        } else {
+          this.cols[i] = this.makeEmpty(i, team);
+        }
+      }
     },
-    removeCpu(c) { this.cpu.splice(this.cpu.indexOf(c), 1); this.cpuAuto = false; G.Audio.sfx('back'); },
-    // is ranger i of a season already somebody's? a bot avoids people and the other bots; a person only confirmed people
+    // the person who locked ranger i of a season (on the same team as window `from`, in versus)
+    lockedBy(team, i, from) {
+      return this.cols.find((s) => s.kind === 'human' && s.locked && s.team === team && s.cursor === i && this.sameSide(s.slot, from));
+    },
     taken(team, i, s) {
-      if (!s || !s.cpu) return !!this.lockedBy(team, i);
-      return this.slots.some((q) => q.team === team && q.cursor === i) || this.cpu.some((q) => q !== s && q.team === team && q.cursor === i);
+      if (!s || s.kind !== 'bot') return !!this.lockedBy(team, i, s && s.slot);
+      return this.cols.some((q) => q !== s && q.kind !== 'empty' && q.team === team && q.cursor === i && this.sameSide(q.slot, s.slot));
     },
-    columns() { return MAX; }, // always six windows: the ones no person or bot takes show a '?'
     freeIndex(team, from, dir, s) {
       const n = G.RANGERTEAMS[team].defs.length;
       for (let k = 0; k < n; k++) {
         const i = (((from + dir * k) % n) + n) % n;
         if (!this.taken(team, i, s)) return i;
       }
-      return -1; // the whole team is taken
+      return -1;
     },
-    join(dev) {
-      if (this.slots.length >= MAX) return null;
-      // a newcomer takes over the bot of the next window (same season, same ranger)
-      // with no room left, the newcomer takes over the first bot (its season and ranger)
-      if (this.cpuAuto) this.cpu = this.autoCpu();
-      const full = this.slots.length + this.cpu.length >= MAX, bot = this.cpuAuto || full ? this.cpu[0] : null;
-      if (bot && !this.cpuAuto) this.cpu.shift();
-      const team = bot ? bot.team : this.botTeam();
-      const cursor = bot ? bot.cursor : Math.max(0, this.freeIndex(team, core(team)[0] || 0, 1));
-      const s = { dev, team, cursor, skin: 0, locked: false, lockT: 0, slot: this.slots.length, want: -1, slide: null, noSkin: 0, edit: -1 };
-      this.slots.push(s);
+    nextNonHuman(from, dir) {
+      for (let i = from + dir; i >= 0 && i < MAX; i += dir) {
+        if (this.cols[i].kind !== 'human') return i;
+      }
+      return -1;
+    },
+    // turn a non-human slot into a bot or empty slot
+    toggleSlotBot(idx) {
+      const cur = this.cols[idx];
+      if (!cur || cur.kind === 'human') return; // strictly protect human slots
+      this.cpuAuto = false;
+      if (cur.kind === 'bot') {
+        this.cols[idx] = this.makeEmpty(idx, cur.team);
+        G.Audio.sfx('back');
+        return;
+      }
+      const team = this.botTeam();
+      if (!G.RANGERTEAMS[team].defs) return;
+      const b = this.makeBot(idx, team, 0);
+      this.cols[idx] = b;
+      const freeCore = core(team).find((k) => !this.taken(team, k, b));
+      b.cursor = freeCore !== undefined ? freeCore : Math.max(0, this.freeIndex(team, 0, 1, b));
+      G.Audio.sfx('coin');
+    },
+    // join a human device, directly replacing a bot slot first (or an empty slot if no bots exist)
+    join(dev, preferIdx = -1) {
+      const existing = this.cols.find((q) => q.kind === 'human' && q.dev === dev);
+      if (existing) return existing;
+      let idx = -1;
+      if (preferIdx >= 0 && preferIdx < MAX && this.cols[preferIdx].kind !== 'human') idx = preferIdx;
+      else if (this.versus) { // the team with fewer people (a bot's window first)
+        const n = (sd) => this.humans().filter((h) => this.sideOf(h.slot) === sd).length, order = n(1) < n(0) ? [1, 0] : [0, 1];
+        for (const sd of order) for (const kind of ['bot', 'empty']) if (idx < 0) idx = this.cols.findIndex((c, i) => c.kind === kind && this.sideOf(i) === sd);
+      } else idx = this.cols.findIndex((c) => c.kind === 'bot');
+      if (idx < 0) idx = this.cols.findIndex((c) => c.kind === 'empty');
+      if (idx < 0) return null; // all 6 slots already occupied by humans
+      const prev = this.cols[idx];
+      const team = prev.kind === 'bot' ? prev.team : this.botTeam();
+      const defs = G.RANGERTEAMS[team].defs;
+      const fallback = defs ? Math.max(0, this.freeIndex(team, core(team)[0] || 0, 1, { kind: 'human', slot: idx })) : 0;
+      const cursor = prev.kind === 'bot' ? prev.cursor : fallback;
+      const s = {
+        kind: 'human', slot: idx, dev, pnum: this.nextPnum(),
+        team, cursor, skin: 0, locked: false, lockT: 0,
+        want: -1, slide: null, noSkin: 0, edit: -1,
+      };
+      this.cols[idx] = s;
+      // guarantee the newly claimed slot: kick out any other player's bot-edit cursor from this slot
+      for (const h of this.humans()) if (h.edit === idx) h.edit = -1;
+      if (this.cpuAuto) this.syncAutoBots();
       G.Audio.sfx('coin');
       return s;
     },
     lock(s) {
-      if (s.want >= 0 || this.lockedBy(s.team, s.cursor)) { G.Audio.sfx('back'); return; }
+      if (s.want >= 0 || this.lockedBy(s.team, s.cursor, s.slot)) { G.Audio.sfx('back'); return; }
       s.locked = true; s.lockT = 0; s.slide = null; s.noSkin = 0; G.Audio.sfx('morph');
-      // push the other players off this ranger
-      for (const o of this.slots) if (o !== s && !o.locked && o.team === s.team && o.cursor === s.cursor) { const i = this.freeIndex(o.team, o.cursor, 1); if (i >= 0) this.show(o, 0, 1, () => { o.cursor = i; o.skin = 0; }); }
-      // and the bots too
-      if (!this.cpuAuto) for (const c of this.cpu) if (c.team === s.team && c.cursor === s.cursor) { const i = this.freeIndex(c.team, c.cursor, 1, c); if (i >= 0) this.show(c, 0, 1, () => { c.cursor = i; c.skin = 0; }); }
+      // push other unlocked humans off this ranger
+      for (const o of this.humans()) {
+        if (o !== s && !o.locked && o.team === s.team && o.cursor === s.cursor && this.sameSide(o.slot, s.slot)) {
+          const i = this.freeIndex(o.team, o.cursor, 1, o);
+          if (i >= 0) this.show(o, 0, 1, () => { o.cursor = i; o.skin = 0; });
+        }
+      }
+      // push manual bots off this ranger too
+      if (!this.cpuAuto) {
+        for (const c of this.bots()) {
+          if (c.team === s.team && c.cursor === s.cursor && this.sameSide(c.slot, s.slot)) {
+            const i = this.freeIndex(c.team, c.cursor, 1, c);
+            if (i >= 0) this.show(c, 0, 1, () => { c.cursor = i; c.skin = 0; });
+          }
+        }
+      }
     },
-    // one step back: confirmed -> choosing -> out
     back(s) {
       if (s.locked) { s.locked = false; s.edit = -1; }
-      else { this.slots.splice(this.slots.indexOf(s), 1); this.slots.forEach((q, i) => (q.slot = i)); }
+      else { this.cols[s.slot] = this.makeEmpty(s.slot, s.team); }
       G.Audio.sfx('back');
     },
-    exitMenu() { G.Audio.sfx('back'); G.transition(() => G.setScene('title')); },
-    // everybody confirmed (the short wait keeps a double press from starting the game by accident)
-    ready() { return this.slots.length > 0 && this.slots.every((s) => s.locked && s.lockT > 20) && this.cpu.every((c) => c.want < 0); },
+    exitMenu() { G.Audio.sfx('back'); G.transition(() => G.setScene(this.versus ? 'bonus' : 'title')); },
+    ready() {
+      const hs = this.humans();
+      const teams = !this.versus || [0, 1].every((sd) => this.cols.some((c, i) => c.kind !== 'empty' && this.sideOf(i) === sd));
+      return teams && hs.length > 0 && hs.every((s) => s.locked && s.lockT > 20) && this.bots().every((c) => c.want < 0);
+    },
     start() {
-      const sel = this.slots.map((s) => ({ slot: s.slot, dev: s.dev, hero: heroOf(s) }));
-      this.cpu.forEach((c) => sel.push({ slot: sel.length, bot: true, hero: heroOf(c) }));
+      const sel = [];
+      sel.versus = this.versus;
+      this.cols.forEach((c, i) => {
+        if (c.kind === 'empty') return;
+        // versus: each one keeps its window (its panel in the HUD sits on its team's half)
+        const o = { slot: this.versus ? i : sel.length, side: this.sideOf(i), hero: heroOf(c) };
+        if (c.kind === 'human') o.dev = c.dev; else o.bot = true;
+        sel.push(o);
+      });
       G.Audio.sfx('go');
       G.transition(() => G.setScene('game', sel));
     },
-    // change what a window shows, sliding the new picture in from (dx, dy)
     show(s, dx, dy, change) { const from = heroOf(s); change(); s.noSkin = 0; s.slide = { t: 0, dx, dy, from }; },
     nextRanger(s, dir) {
-      if (s.want >= 0) return;
-      if (s.cpu) this.cpuAuto = false;
+      if (s.want >= 0 || !defsOf(s)) return;
+      if (s.kind === 'bot') this.cpuAuto = false;
       const i = this.freeIndex(s.team, s.cursor + dir, dir, s);
       if (i < 0 || i === s.cursor) return;
       this.show(s, 0, dir, () => { s.cursor = i; s.skin = 0; });
       G.Audio.sfx('select');
     },
     nextSkin(s, dir) {
-      if (s.want >= 0) return;
-      if (s.cpu) this.cpuAuto = false;
+      if (s.want >= 0 || !defsOf(s)) return;
+      if (s.kind === 'bot') this.cpuAuto = false;
       const n = defsOf(s)[s.cursor].skins.length;
       if (n < 2) { s.noSkin = 50; return; }
       this.show(s, dir, 0, () => { s.skin = (s.skin + dir + n) % n; });
       G.Audio.sfx('select');
     },
-    // the sprites of a season are loaded the first time somebody looks at it; until then the window keeps the old ranger
     nextTeam(s, dir) {
-      if (s.cpu) this.cpuAuto = false;
+      if (s.kind === 'bot') this.cpuAuto = false;
       const n = G.RANGERTEAMS.length, t = s.want = ((s.want >= 0 ? s.want : s.team) + dir + n) % n;
       G.Audio.sfx('select');
-      const show = () => { if (s.want !== t || !defsOf(s)) return; s.want = -1; this.show(s, 0, dir, () => { s.team = t; s.skin = 0; s.cursor = Math.max(0, this.freeIndex(t, s.cpu && core(t).find((k) => !this.taken(t, k, s)) || 0, 1, s)); }); };
+      const show = () => {
+        if (s.want !== t || !G.RANGERTEAMS[t].defs) return;
+        s.want = -1;
+        this.show(s, 0, dir, () => {
+          s.team = t; s.skin = 0;
+          const pref = s.kind === 'bot' ? (core(t).find((k) => !this.taken(t, k, s)) || 0) : 0;
+          s.cursor = Math.max(0, this.freeIndex(t, pref, 1, s));
+        });
+      };
       if (G.RANGERTEAMS[t].defs) show();
       else G.Rangers.loadTeam(t).then(show, (e) => { console.error(e); if (s.want === t) s.want = -1; G.Audio.sfx('back'); });
     },
-    // part of a window under the mouse
     zone(i) {
-      const m = I().mouse, x = colX(i), mid = x + L.w / 2;
-      if (m.over(mid - GEM.r, GEM.y - GEM.r, 2 * GEM.r, 2 * GEM.r)) return 'gem';
+      const m = I().mouse, x = colX(i), mid = x + L.w / 2, c = this.cols[i];
+      const bb = botBtnRect(i);
+      if (c.kind !== 'human' && m.over(bb.x, bb.y, bb.w, bb.h)) return 'botbtn';
+      if (c.kind === 'human' && m.over(mid - GEM.r, GEM.y - GEM.r, 2 * GEM.r, 2 * GEM.r)) return 'gem';
       if (m.over(x, SEASON.y, L.w, SEASON.h)) return m.x < mid ? 'season-' : 'season+';
       if (m.over(x, WIN.y, L.w, 34)) return 'up';
       if (m.over(x, WIN.y + WIN.h - 44, L.w, 44)) return 'down';
@@ -246,60 +361,73 @@
       if (m.over(x + L.w - 20, WIN.y, 20, WIN.h)) return 'right';
       return m.over(x, FRAME.y, L.w, FRAME.h) ? 'card' : '';
     },
-    // the mouse belongs to the KEYBOARD 1 player; right click = one step back
     updateMouse() {
-      const m = I().mouse, dev = I().byId.kb1, s = this.slots.find((q) => q.dev === dev);
+      const m = I().mouse, dev = I().byId.kb1;
+      const mine = this.cols.find((q) => q.kind === 'human' && q.dev === dev);
       if (this.ready() && m.over(START.x, START.y, START.w, START.h)) { if (m.click) this.start(); return; }
-      if (m.over(BACK.x, BACK.y, BACK.w, BACK.h) && m.click) return this.exitMenu();
-      if (m.over(BOTS.x, BOTS.y, BOTS.w, BOTS.h)) { if (m.click) this.toggleBots(); return; }
-      if (!s) { if (m.right) return this.exitMenu(); for (let i = this.slots.length; i < N; i++) if (this.zone(i) && m.click) return this.join(dev); return; }
-      // the windows of the bots: click to change them, right click to take one out, click an empty one to add one
-      for (let i = this.slots.length; i < N; i++) {
-        const zc = this.zone(i);
-        if (!zc) continue;
-        const c = this.cpu[i - this.slots.length];
-        if (!c) { if (m.click) this.addCpu(s.team); else if (m.right) this.back(s); return; }
-        if (m.right) return this.removeCpu(c);
+      if (m.over(BACK.x, BACK.y, BACK.w, BACK.h)) { if (m.click) this.exitMenu(); return; }
+      for (let i = 0; i < MAX; i++) {
+        const z = this.zone(i);
+        if (!z) continue;
+        const c = this.cols[i];
+        // strictly ignore other human players' slots!
+        if (c.kind === 'human' && c.dev !== dev) return;
+        if (c.kind !== 'human') {
+          if (z === 'botbtn') { if (m.click) this.toggleSlotBot(i); return; }
+          if (!mine) {
+            if (m.click) return this.join(dev, i);
+            if (m.right) return this.exitMenu();
+            return;
+          }
+          if (c.kind === 'empty') { if (m.right) this.back(mine); return; }
+          if (m.right) return this.toggleSlotBot(i);
+          if (m.wheel) return this.nextRanger(c, m.wheel);
+          if (!m.click) return;
+          if (z === 'up' || z === 'down') this.nextRanger(c, z === 'up' ? -1 : 1);
+          else if (z === 'left' || z === 'right') this.nextSkin(c, z === 'left' ? -1 : 1);
+          else if (z.startsWith('season')) this.nextTeam(c, z === 'season-' ? -1 : 1);
+          return;
+        }
+        // mouse interacting with kb1's own human slot
+        if (m.right) return this.back(c);
+        if (!(m.click || m.wheel)) return;
+        if (c.locked) { if (m.click) this.back(c); return; }
         if (m.wheel) return this.nextRanger(c, m.wheel);
-        if (!m.click) return;
-        if (zc === 'up' || zc === 'down') this.nextRanger(c, zc === 'up' ? -1 : 1);
-        else if (zc === 'left' || zc === 'right') this.nextSkin(c, zc === 'left' ? -1 : 1);
-        else if (zc.startsWith('season')) this.nextTeam(c, zc === 'season-' ? -1 : 1);
+        if (z === 'gem' || z === 'card') this.lock(c);
+        else if (z === 'up' || z === 'down') this.nextRanger(c, z === 'up' ? -1 : 1);
+        else if (z === 'left' || z === 'right') this.nextSkin(c, z === 'left' ? -1 : 1);
+        else if (z.startsWith('season')) this.nextTeam(c, z === 'season-' ? -1 : 1);
         return;
       }
-      if (m.right) return this.back(s);
-      const z = this.zone(s.slot);
-      if (!z || !(m.click || m.wheel)) return;
-      if (s.locked) { if (m.click) this.back(s); return; }
-      if (m.wheel) return this.nextRanger(s, m.wheel);
-      if (z === 'gem' || z === 'card') this.lock(s);
-      else if (z === 'up' || z === 'down') this.nextRanger(s, z === 'up' ? -1 : 1);
-      else if (z === 'left' || z === 'right') this.nextSkin(s, z === 'left' ? -1 : 1);
-      else this.nextTeam(s, z === 'season-' ? -1 : 1);
+      if (m.right) { if (mine) this.back(mine); else this.exitMenu(); }
     },
     update() {
       this.t++;
-      layout(this.columns());
-      if (!this.slots.length) this.cpuAuto = true;
-      if (this.cpuAuto) this.cpu = this.autoCpu();
-      for (const s of this.slots.concat(this.cpu)) { if (s.slide && ++s.slide.t >= SLIDE) s.slide = null; if (s.noSkin) s.noSkin--; }
-      if (G.fade.dir === 1) return; // leaving
+      if (!this.humans().length) this.cpuAuto = true;
+      if (this.cpuAuto) this.syncAutoBots();
+      for (const c of this.cols) {
+        if (c.kind === 'empty') continue;
+        if (c.slide && ++c.slide.t >= SLIDE) c.slide = null;
+        if (c.noSkin) c.noSkin--;
+      }
+      if (G.fade.dir === 1) return;
       this.updateMouse();
       if (G.fade.dir === 1) return;
       for (const d of I().devices) {
-        // bots on/off: K / space on a keyboard, SELECT on a pad (there SELECT stops being "back")
-        if (d.type === 'gp' ? d.p.back : d.p.jump) { this.toggleBots(); if (d.type === 'gp' && !d.p.special) d.p.cancel = false; }
-        const s = this.slots.find((q) => q.dev === d);
+        const s = this.cols.find((q) => q.kind === 'human' && q.dev === d);
         if (!s) {
           if (d.p.confirm) this.join(d);
-          else if (d.p.cancel && !this.slots.length) this.exitMenu();
+          else if (d.p.cancel && !this.humans().length) this.exitMenu();
           continue;
         }
         if (s.locked) s.lockT++;
-        if (s.edit >= 0) { if (this.editCpu(s, d)) return; continue; }
+        if (s.edit >= 0) { if (this.editSlot(s, d)) return; continue; }
         if (d.p.cancel) { this.back(s); continue; }
         if (s.locked) {
-          if (d.p.right && this.slots.length < MAX) { s.edit = 0; G.Audio.sfx('select'); } // over to the bots
+          if (d.p.right) {
+            const nx = this.nextNonHuman(-1, 1);
+            if (nx >= 0) { s.edit = nx; G.Audio.sfx('select'); }
+          }
           if (d.p.confirm && this.ready()) return this.start();
           continue;
         }
@@ -307,29 +435,40 @@
         if (d.p.down) this.nextRanger(s, 1);
         if (d.p.left) this.nextSkin(s, -1);
         if (d.p.right) this.nextSkin(s, 1);
-        // TAB = next season, SHIFT = previous; on a gamepad RB = next, LB = previous
         if (d.p.morph) this.nextTeam(s, d.type === 'gp' ? -1 : 1);
         if (d.p.run) this.nextTeam(s, d.type === 'gp' ? 1 : -1);
         if (d.p.confirm) this.lock(s);
       }
     },
-
-    // a confirmed person walks over the windows after the people's: left/right moves, up/down and TAB change the bot,
-    // ESC takes it out, confirm on an empty window puts one in (and on a bot starts the game when everybody is ready)
-    editCpu(s, d) {
-      const E = MAX - this.slots.length;
-      s.edit = Math.min(s.edit, E - 1);
-      if (s.edit < 0) return false;
-      const c = this.cpu[s.edit];
-      if (d.p.left) { s.edit--; G.Audio.sfx('select'); return false; }
-      if (d.p.right) { if (s.edit < E - 1) { s.edit++; G.Audio.sfx('select'); } return false; }
-      if (d.p.cancel) { if (c) this.removeCpu(c); else { s.edit = -1; G.Audio.sfx('back'); } return false; }
-      if (!c) { if (d.p.confirm) this.addCpu(s.team); return false; }
+    // navigate and edit ONLY non-human slots (never enters another human player's slot!)
+    editSlot(s, d) {
+      if (s.edit < 0 || s.edit >= MAX || this.cols[s.edit].kind === 'human') {
+        s.edit = -1;
+        return false;
+      }
+      const c = this.cols[s.edit];
+      if (d.p.left) {
+        s.edit = this.nextNonHuman(s.edit, -1);
+        G.Audio.sfx('select');
+        return false;
+      }
+      if (d.p.right) {
+        const nx = this.nextNonHuman(s.edit, 1);
+        if (nx >= 0) { s.edit = nx; G.Audio.sfx('select'); }
+        return false;
+      }
+      if (c.kind === 'empty') {
+        if (d.p.cancel) { s.edit = -1; G.Audio.sfx('back'); return false; }
+        if (d.p.confirm) this.toggleSlotBot(s.edit);
+        return false;
+      }
+      // editing a bot slot
+      if (d.p.cancel) { this.toggleSlotBot(s.edit); return false; }
       if (d.p.up) this.nextRanger(c, -1);
       if (d.p.down) this.nextRanger(c, 1);
       if (d.p.morph) this.nextTeam(c, d.type === 'gp' ? -1 : 1);
       if (d.p.run) this.nextTeam(c, d.type === 'gp' ? 1 : -1);
-      if (d.p.confirm && this.ready()) { this.start(); return true; }
+      if (d.p.start && this.ready()) { this.start(); return true; }
       return false;
     },
 
@@ -342,120 +481,148 @@
       for (let i = 1; i < N; i++) { const gx = colX(i) - 3; px(ctx, GOLD_D, gx, y + 5, 1, h - 10); px(ctx, GOLD_L, gx + 1, y + 5, 1, h - 10); }
       const m = I().mouse;
       G.text(ctx, '< VOLTAR', BACK.x + 5, BACK.y + 4, { c: m.over(BACK.x, BACK.y, BACK.w, BACK.h) ? GOLD : CREAM });
-      // bots on/off, with its key
-      const on = G.Settings.bots, bh = m.over(BOTS.x, BOTS.y, BOTS.w, BOTS.h), key = I().lastDevice && I().lastDevice.type === 'gp' ? 'SELECT' : 'K';
-      box(ctx, bh ? GOLD_L : BROWN, BOTS.x, BOTS.y, BOTS.w, BOTS.h); box(ctx, on ? '#1c6a34' : '#5a1c24', BOTS.x + 1, BOTS.y + 1, BOTS.w - 2, BOTS.h - 2);
-      fit(ctx, key + ': BOTS ' + (on ? 'SIM' : 'NAO'), BOTS.x + BOTS.w / 2, BOTS.y + 4, BOTS.w - 8, { c: '#ffffff' });
       if (this.ready()) {
         const hot = m.over(START.x, START.y, START.w, START.h);
-        box(ctx, GOLD_L, START.x, START.y, START.w, START.h); box(ctx, hot ? '#48d868' : (this.t >> 4) % 2 ? '#28a848' : '#1c8438', START.x + 1, START.y + 1, START.w - 2, START.h - 2);
-        G.text(ctx, 'INICIAR JOGO', G.W / 2, START.y + 2, { c: '#ffffff', s: 2, a: 'c', ol: '#0c4020', olw: 0.5 });
-      } else G.text(ctx, 'ESCOLHA SEU RANGER', G.W / 2, 6, { grad: [GOLD_L, GOLD], a: 'c' });
+        box(ctx, GOLD_L, START.x, START.y, START.w, START.h);
+        box(ctx, hot ? '#48d868' : (this.t >> 4) % 2 ? '#28a848' : '#1c8438', START.x + 1, START.y + 1, START.w - 2, START.h - 2);
+        G.text(ctx, 'INICIAR JOGO', G.W / 2, START.y + 5, { c: '#ffffff', s: 1, a: 'c', ol: '#0c4020' });
+      } else if (this.versus) G.text(ctx, 'VS', G.W / 2, 6, { grad: [GOLD_L, GOLD], s: 1, a: 'c' });
+      else G.text(ctx, 'ESCOLHA SEU RANGER', G.W / 2, 6, { grad: [GOLD_L, GOLD], s: 1, a: 'c' });
+      if (this.versus) { // the name of each team over its half, and its colour under the season bars
+        for (const sd of [0, 1]) {
+          const cx = Math.round((colX(sd * 3) + colX(sd * 3 + 2) + L.w) / 2);
+          G.text(ctx, G.VS.names[sd], cx + (sd ? 18 : 10), 6, { c: G.VS.colors[sd], a: 'c', ol: INK });
+        }
+        for (let i = 0; i < N; i++) px(ctx, G.VS.colors[this.sideOf(i)], colX(i), WIN.y - 2, L.w, 2);
+      }
+    },
+    drawSeasonBar(ctx, x, mid, w, T, showArrows, hot) {
+      box(ctx, BROWN, x, SEASON.y, w, SEASON.h);
+      box(ctx, hot ? '#4a3468' : INK, x + 1, SEASON.y + 1, w - 2, SEASON.h - 2);
+      const room = w - 14;
+      uText(ctx, T.name.toUpperCase(), mid, SEASON.y + SEASON.h / 2, room, { c: hot ? CREAM : '#c8c0dc' }, 0.68);
+      if (showArrows) {
+        miniArrow(ctx, x + 2, SEASON.y + 7, -1, hot);
+        miniArrow(ctx, x + w - 3, SEASON.y + 7, 1, hot);
+      }
     },
     drawCol(ctx, i) {
-      const s = this.slots[i], x = colX(i), w = L.w, mid = Math.round(x + w / 2), bot = WIN.y + WIN.h;
-      const mine = s && s.dev === I().byId.kb1, z = !s || mine ? this.zone(i) : '';
+      const c = this.cols[i];
+      if (c.kind !== 'human') return this.drawNonHuman(ctx, i, c);
+      const x = colX(i), w = L.w, mid = Math.round(x + w / 2), bot = WIN.y + WIN.h;
+      const mine = c.dev === I().byId.kb1, z = mine ? this.zone(i) : '';
       box(ctx, INK, x - 1, WIN.y - 1, w + 2, WIN.h + 2);
       bevel(ctx, x, PLATE.y, w, PLATE.h);
-      if (!s) return this.drawBot(ctx, i, z);
-      const h = heroOf(s), T = G.RANGERTEAMS[s.want >= 0 ? s.want : s.team], group = defsOf(s);
-      // season
-      box(ctx, BROWN, x, SEASON.y, w, SEASON.h); box(ctx, z.startsWith('season') && !s.locked ? '#4a3468' : INK, x + 1, SEASON.y + 1, w - 2, SEASON.h - 2);
-      const full = T.name.toUpperCase(), room = w - 24;
-      fit(ctx, G.textW(full) <= room * 1.4 ? full : T.short, mid, SEASON.y + 3, room, { c: CREAM });
-      if (!s.locked) for (const d of [-1, 1]) for (let k = 0; k < 4; k++) px(ctx, GOLD, mid + d * (w / 2 - 5 - k) - (d > 0 ? 1 : 0), SEASON.y + 6 - k, 1, 2 * k + 1);
+      const h = heroOf(c), T = G.RANGERTEAMS[c.want >= 0 ? c.want : c.team], group = defsOf(c);
+      this.drawSeasonBar(ctx, x, mid, w, T, !c.locked, z.startsWith('season') && !c.locked);
       // window
-      const y = WIN.y, morph = s.locked && h.teen && s.lockT < G.animLen(h, 'morph');
+      const y = WIN.y, morph = c.locked && h.teen && c.lockT < G.animLen(h, 'morph');
       ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, WIN.h); ctx.clip();
       const scene = (def, ox, oy) => { ctx.drawImage(burst(def.color, w, WIN.h), x + ox, y + oy); hero(ctx, def, x + ox, y + oy); };
-      if (s.locked && s.lockT < 5) px(ctx, '#ffffff', x, y, w, WIN.h);
+      if (c.locked && c.lockT < 5) px(ctx, '#ffffff', x, y, w, WIN.h);
       else if (morph) {
         ctx.drawImage(burst(h.color, w, WIN.h), x, y);
-        G.drawFigure(ctx, h, G.animPose(h, 'morph', s.lockT), mid, bot - 18, 1);
-      } else if (s.slide) {
-        const q = s.slide, k = Math.pow(1 - q.t / SLIDE, 2), ox = Math.round(q.dx * k * w), oy = Math.round(q.dy * k * WIN.h);
-        scene(q.from, ox - q.dx * w, oy - q.dy * WIN.h); scene(h, ox, oy);
-      } else scene(h, 0, 0);
-      if (s.want >= 0) { px(ctx, 'rgba(21,17,42,0.7)', x, y, w, WIN.h); G.text(ctx, 'CARREGANDO', mid, y + 70, { c: CREAM, a: 'c' }); }
-      ctx.restore();
-      if (!s.locked) {
-        const bob = Math.round(Math.sin(this.t * 0.12) * 1.5);
-        chevron(ctx, mid, y + 8 - bob, -1, 14, z === 'up'); chevron(ctx, mid, bot - 18 + bob, 1, 14, z === 'down');
-        // where we are in the team: one dot per ranger
-        const n = group.length, dy = Math.min(8, Math.floor((WIN.h - 60) / n)), y0 = y + Math.round((WIN.h - n * dy) / 2);
-        group.forEach((d, k) => {
-          const on = k === s.cursor, taken = this.lockedBy(s.team, k);
-          px(ctx, on ? '#ffffff' : INK, x + 3, y0 + k * dy, on ? 6 : 4, 6); px(ctx, taken ? '#443c5c' : d.color, x + 4, y0 + k * dy + 1, on ? 4 : 2, 4);
-        });
-        const sk = group[s.cursor].skins.length;
-        if (sk > 1 && s.want < 0) {
-          sideArrow(ctx, x + 12 - bob, y + 84, -1, z === 'left'); sideArrow(ctx, x + w - 4 + bob, y + 84, 1, z === 'right');
-        }
-        if (s.noSkin) { px(ctx, INK, x, y + 66, w, 13); G.text(ctx, 'SEM SKINS', mid, y + 69, { c: GOLD, a: 'c' }); }
-      } else if (!morph) { px(ctx, INK, x, bot - 31, w, 18); px(ctx, '#28a848', x, bot - 30, w, 16); fit(ctx, 'PRONTO!', mid, bot - 29, w - 6, { c: '#ffffff', s: 2 }); }
-      // plate: device and player at both sides of the gem, name, colour or skin, stats
-      const P = PLATE.y, num = s.dev.name.slice(-1), pad = s.dev.type === 'gp';
-      G.text(ctx, (pad ? 'C' : 'T') + num, x + 5, P + 4, { c: BROWN });
-      const pn = i + 1 + 'P', pw = G.textW(pn);
-      px(ctx, INK, x + w - pw - 8, P + 2, pw + 5, 10); G.text(ctx, pn, x + w - 5, P + 4, { c: PNUM[i], a: 'r' });
-      px(ctx, GOLD_D, x + 3, P + 13, w - 6, 18); px(ctx, CREAM, x + 4, P + 14, w - 8, 16);
-      fit(ctx, h.name, mid, P + 15, w - 12, { c: INK, s: 2 });
-      fit(ctx, s.skin ? skinLabel(h) : titleOf(h), mid, P + 34, w - 8, { c: BROWN });
-      [['F', 'POWER'], ['V', 'SPEED'], ['A', 'RANGE']].forEach(([l, k], r) => { // forca, velocidade, alcance
-        const sx = Math.round(mid - 29) + r * 21;
-        G.text(ctx, l, sx, P + 44, { c: BROWN });
-        for (let q = 0; q < 5; q++) px(ctx, q < h.stats[k] ? BROWN : '#b07c30', sx + 7 + q * 2, P + 45, 1, 5);
-      });
-      gem(ctx, mid, GEM.y, s.locked, z === 'gem');
-    },
-    // a window no person took: the ranger the computer will play, darker, with CPU on it; or an empty one with a '?'
-    drawBot(ctx, i, z) {
-      const x = colX(i), w = L.w, mid = Math.round(x + w / 2), y = WIN.y, c = this.cpu[i - this.slots.length];
-      const h = c && heroOf(c), T = G.RANGERTEAMS[c ? (c.want >= 0 ? c.want : c.team) : this.botTeam()];
-      const ed = this.slots.find((q) => q.edit >= 0 && this.slots.length + q.edit === i); // a person changing this one
-      const owner = this.slots.some((q) => q.dev === I().byId.kb1), hot = !!z || !!ed;
-      box(ctx, BROWN, x, SEASON.y, w, SEASON.h); box(ctx, c && (ed || (owner && z.startsWith('season'))) ? '#4a3468' : INK, x + 1, SEASON.y + 1, w - 2, SEASON.h - 2);
-      const full = T.name.toUpperCase(), room = w - (c && hot ? 24 : 10);
-      fit(ctx, G.textW(full) <= room * 1.4 ? full : T.short, mid, SEASON.y + 3, room, { c: c && hot ? CREAM : '#8a80a8' });
-      if (c && (ed || (owner && z))) for (const dd of [-1, 1]) for (let k = 0; k < 4; k++) px(ctx, GOLD, mid + dd * (w / 2 - 5 - k) - (dd > 0 ? 1 : 0), SEASON.y + 6 - k, 1, 2 * k + 1);
-      ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, WIN.h); ctx.clip();
-      const scene = (def, ox, oy) => { ctx.drawImage(burst(def.color, w, WIN.h), x + ox, y + oy); hero(ctx, def, x + ox, y + oy); };
-      if (c && c.slide) {
+        G.drawFigure(ctx, h, G.animPose(h, 'morph', c.lockT), mid, bot - 18, 1);
+      } else if (c.slide) {
         const q = c.slide, k = Math.pow(1 - q.t / SLIDE, 2), ox = Math.round(q.dx * k * w), oy = Math.round(q.dy * k * WIN.h);
         scene(q.from, ox - q.dx * w, oy - q.dy * WIN.h); scene(h, ox, oy);
-      } else if (h) scene(h, 0, 0); else px(ctx, '#332a58', x, y, w, WIN.h);
-      px(ctx, ed ? 'rgba(14,10,30,0.2)' : hot ? 'rgba(14,10,30,0.4)' : 'rgba(14,10,30,0.62)', x, y, w, WIN.h);
-      if (!c) G.text(ctx, '?', mid, y + 50, { c: ed ? '#a098d0' : '#5a5088', s: 4, a: 'c' });
-      if (c && c.want >= 0) { px(ctx, 'rgba(21,17,42,0.7)', x, y, w, WIN.h); G.text(ctx, 'CARREGANDO', mid, y + 70, { c: CREAM, a: 'c' }); }
+      } else scene(h, 0, 0);
+      if (c.want >= 0) { px(ctx, 'rgba(21,17,42,0.7)', x, y, w, WIN.h); uText(ctx, 'CARREGANDO', mid, y + 73, w - 6, { c: CREAM }, 1); }
       ctx.restore();
-      if (c) { px(ctx, INK, x, y + 6, w, 15); fit(ctx, 'CPU', mid, y + 8, w - 8, { c: '#b0a8d0', s: 1 }); }
-      if (ed) { // the frame of the person changing it, in their colour, and the arrows
-        const pc = PNUM[ed.slot];
-        px(ctx, pc, x - 1, y - 1, w + 2, 2); px(ctx, pc, x - 1, y + WIN.h - 1, w + 2, 2); px(ctx, pc, x - 1, y - 1, 2, WIN.h + 2); px(ctx, pc, x + w - 1, y - 1, 2, WIN.h + 2);
-        const tag = ed.slot + 1 + 'P', tw = G.textW(tag);
-        px(ctx, INK, x + w - tw - 6, y + 24, tw + 4, 10); G.text(ctx, tag, x + w - 4, y + 26, { c: pc, a: 'r' });
-        if (c) { const bob = Math.round(Math.sin(this.t * 0.12) * 1.5); chevron(ctx, mid, y + 26 - bob, -1, 14, false); chevron(ctx, mid, y + WIN.h - 18 + bob, 1, 14, false); }
-        else { px(ctx, 'rgba(14,10,30,0.75)', x, y + 88, w, 20); fit(ctx, '+ BOT', mid, y + 91, w - 8, { c: GOLD, s: 2, ol: INK }); }
-      } else if (i === this.slots.length && ((this.t >> 5) % 3 || (z && !owner))) { // the next one to be taken by a person
-        px(ctx, 'rgba(14,10,30,0.75)', x, y + 52, w, 38);
-        fit(ctx, 'APERTE', mid, y + 55, w - 8, { c: CREAM, s: 2, ol: INK }); fit(ctx, 'START', mid, y + 73, w - 8, { c: GOLD, s: 2, ol: INK });
+      if (!c.locked) {
+        const bob = Math.round(Math.sin(this.t * 0.12) * 1.5);
+        chevron(ctx, mid, y + 8 - bob, -1, 14, z === 'up'); chevron(ctx, mid, bot - 18 + bob, 1, 14, z === 'down');
+        const n = group.length, dy = Math.min(8, Math.floor((WIN.h - 60) / n)), y0 = y + Math.round((WIN.h - n * dy) / 2);
+        group.forEach((d, k) => {
+          const on = k === c.cursor, taken = this.lockedBy(c.team, k, i);
+          px(ctx, on ? '#ffffff' : INK, x + 3, y0 + k * dy, on ? 6 : 4, 6); px(ctx, taken ? '#443c5c' : d.color, x + 4, y0 + k * dy + 1, on ? 4 : 2, 4);
+        });
+        const sk = group[c.cursor].skins.length;
+        if (sk > 1 && c.want < 0) {
+          sideArrow(ctx, x + 12 - bob, y + 84, -1, z === 'left'); sideArrow(ctx, x + w - 4 + bob, y + 84, 1, z === 'right');
+        }
+        if (c.noSkin) { px(ctx, INK, x, y + 66, w, 13); uText(ctx, 'SEM SKINS', mid, y + 72.5, w - 6, { c: GOLD }, 1); }
+      } else if (!morph) {
+        px(ctx, INK, x, bot - 28, w, 15); px(ctx, '#28a848', x, bot - 27, w, 13);
+        uText(ctx, 'PRONTO!', mid, bot - 20.5, w - 6, { c: '#ffffff' }, 1);
       }
+      // plate: device + player tag, uniform ranger name, subtitle, stats
+      const P = PLATE.y, num = c.dev.name.slice(-1), pad = c.dev.type === 'gp';
+      G.text(ctx, (pad ? 'C' : 'T') + num, x + 5, P + 4, { c: BROWN });
+      const pn = c.pnum + 'P', pw = G.textW(pn);
+      px(ctx, INK, x + w - pw - 8, P + 2, pw + 5, 10); G.text(ctx, pn, x + w - 5, P + 4, { c: PNUM[(c.pnum - 1) % PNUM.length], a: 'r' });
+      px(ctx, GOLD_D, x + 3, P + 13, w - 6, 16); px(ctx, CREAM, x + 4, P + 14, w - 8, 14);
+      uText(ctx, h.name, mid, P + 21, w - 8, { c: INK }, 1);
+      uText(ctx, c.skin ? skinLabel(h) : titleOf(h), mid, P + 35, w - 6, { c: BROWN }, 1);
+      [['F', 'POWER'], ['V', 'SPEED'], ['A', 'RANGE']].forEach(([l, k], r) => {
+        const sx = Math.round(mid - 29) + r * 21;
+        G.text(ctx, l, sx, P + 49, { c: BROWN });
+        for (let q = 0; q < 5; q++) px(ctx, q < h.stats[k] ? BROWN : '#b07c30', sx + 7 + q * 2, P + 50, 1, 5);
+      });
+      gem(ctx, mid, GEM.y, c.locked, z === 'gem');
+    },
+    drawNonHuman(ctx, i, c) {
+      const x = colX(i), w = L.w, mid = Math.round(x + w / 2), y = WIN.y;
+      const isBot = c.kind === 'bot';
+      const h = isBot ? heroOf(c) : null;
+      const T = G.RANGERTEAMS[isBot ? (c.want >= 0 ? c.want : c.team) : this.botTeam()];
+      const ed = this.cols.find((q) => q.kind === 'human' && q.edit === i);
+      const z = this.zone(i);
+      const kbJoined = this.cols.some((q) => q.kind === 'human' && q.dev === I().byId.kb1);
+      const hot = !!z || !!ed;
+      const firstFree = this.cols.findIndex((q) => q.kind !== 'human');
+      box(ctx, INK, x - 1, WIN.y - 1, w + 2, WIN.h + 2);
+      bevel(ctx, x, PLATE.y, w, PLATE.h);
+      this.drawSeasonBar(ctx, x, mid, w, T, isBot && (!!ed || (kbJoined && z.startsWith('season'))), isBot && (!!ed || (kbJoined && z.startsWith('season'))));
+      // window
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, WIN.h); ctx.clip();
+      const scene = (def, ox, oy) => { ctx.drawImage(burst(def.color, w, WIN.h), x + ox, y + oy); hero(ctx, def, x + ox, y + oy); };
+      if (isBot && c.slide) {
+        const q = c.slide, k = Math.pow(1 - q.t / SLIDE, 2), ox = Math.round(q.dx * k * w), oy = Math.round(q.dy * k * WIN.h);
+        scene(q.from, ox - q.dx * w, oy - q.dy * WIN.h); scene(h, ox, oy);
+      } else if (h) scene(h, 0, 0);
+      else px(ctx, '#261e44', x, y, w, WIN.h);
+      px(ctx, ed ? 'rgba(14,10,30,0.22)' : hot ? 'rgba(14,10,30,0.4)' : 'rgba(14,10,30,0.62)', x, y, w, WIN.h);
+      if (!isBot) G.text(ctx, '?', mid, y + 54, { c: ed ? '#a098d0' : '#5e548a', s: 3, a: 'c' });
+      if (isBot && c.want >= 0) { px(ctx, 'rgba(21,17,42,0.7)', x, y, w, WIN.h); uText(ctx, 'CARREGANDO', mid, y + 73, w - 6, { c: CREAM }, 1); }
+      ctx.restore();
+      if (isBot) { px(ctx, INK, x, y + 6, w, 14); uText(ctx, 'CPU', mid, y + 13, w - 8, { c: '#c4bce0' }, 1); }
+      if (ed) {
+        const pc = PNUM[(ed.pnum - 1) % PNUM.length];
+        px(ctx, pc, x - 1, y - 1, w + 2, 2); px(ctx, pc, x - 1, y + WIN.h - 1, w + 2, 2); px(ctx, pc, x - 1, y - 1, 2, WIN.h + 2); px(ctx, pc, x + w - 1, y - 1, 2, WIN.h + 2);
+        const tag = ed.pnum + 'P', tw = G.textW(tag);
+        px(ctx, INK, x + w - tw - 6, y + 23, tw + 4, 10); G.text(ctx, tag, x + w - 4, y + 25, { c: pc, a: 'r' });
+        if (isBot) {
+          const bob = Math.round(Math.sin(this.t * 0.12) * 1.5);
+          chevron(ctx, mid, y + 28 - bob, -1, 14, false); chevron(ctx, mid, y + WIN.h - 18 + bob, 1, 14, false);
+        } else {
+          px(ctx, 'rgba(14,10,30,0.78)', x, y + 90, w, 18);
+          uText(ctx, '+ BOT', mid, y + 99, w - 8, { c: GOLD, ol: INK }, 1);
+        }
+      } else if (i === firstFree && ((this.t >> 5) % 3 || (z && !kbJoined))) {
+        px(ctx, 'rgba(14,10,30,0.78)', x, y + 58, w, 28);
+        uText(ctx, 'APERTE', mid, y + 66, w - 8, { c: CREAM, ol: INK }, 1);
+        uText(ctx, 'START', mid, y + 78, w - 8, { c: GOLD, ol: INK }, 1);
+      }
+      // plate
       const P = PLATE.y;
-      if (c) G.text(ctx, 'CPU', x + 5, P + 4, { c: BROWN });
-      px(ctx, GOLD_D, x + 3, P + 13, w - 6, 18); px(ctx, '#b8a888', x + 4, P + 14, w - 8, 16);
-      if (h) { fit(ctx, h.name, mid, P + 15, w - 12, { c: '#3a3450', s: 2 }); fit(ctx, c.skin ? skinLabel(h) : titleOf(h), mid, P + 34, w - 8, { c: BROWN }); }
-      else fit(ctx, '?', mid, P + 15, w - 12, { c: '#3a3450', s: 2 });
-      fit(ctx, h ? 'BOT' : 'VAGO', mid, P + 44, w - 8, { c: '#6a4a28' });
+      if (isBot) G.text(ctx, 'CPU', x + 5, P + 4, { c: BROWN });
+      px(ctx, GOLD_D, x + 3, P + 13, w - 6, 16); px(ctx, '#b8a888', x + 4, P + 14, w - 8, 14);
+      if (h) {
+        uText(ctx, h.name, mid, P + 21, w - 8, { c: '#2e2844' }, 1);
+        uText(ctx, c.skin ? skinLabel(h) : titleOf(h), mid, P + 35, w - 6, { c: BROWN }, 1);
+      } else {
+        uText(ctx, 'VAGO', mid, P + 21, w - 8, { c: '#3a3450' }, 1);
+      }
+      // on-screen per-slot BOT toggle button
+      const bb = botBtnRect(i), bh = z === 'botbtn';
+      box(ctx, bh ? '#fff27a' : isBot ? '#68d888' : '#706898', bb.x, bb.y, bb.w, bb.h);
+      box(ctx, isBot ? (bh ? '#287a44' : '#1e5c34') : (bh ? '#3c3460' : '#2a2444'), bb.x + 1, bb.y + 1, bb.w - 2, bb.h - 2);
+      uText(ctx, isBot ? 'BOT: SIM' : 'BOT: NAO', mid, bb.y + bb.h / 2, bb.w - 4, { c: '#ffffff' }, 1);
     },
     draw(ctx) {
-      layout(this.columns());
       this.drawFrame(ctx);
       for (let i = 0; i < N; i++) this.drawCol(ctx, i);
-      const pad = I().lastDevice && I().lastDevice.type === 'gp';
-      const ed = this.slots.find((q) => q.edit >= 0 && q.dev === I().lastDevice), ok = pad ? 'A' : 'SOCO', no = pad ? 'B' : 'ESC';
-      const help = ed ? (this.cpu[ed.edit] ? 'CIMA/BAIXO: RANGER   ' + (pad ? 'LB/RB' : 'TAB') + ': TEMPORADA   ' + no + ': TIRAR BOT   LADOS: ANDAR' : ok + ': POR UM BOT   LADOS: ANDAR   ' + no + ': VOLTAR')
-        : this.ready() ? ok + ': COMECAR   DIREITA: ESCOLHER OS BOTS   ' + no + ': MUDAR' : null;
-      G.text(ctx, help || 'CIMA/BAIXO: RANGER   LADOS: SKIN   ' + (pad ? 'LB/RB' : 'TAB') + ': TEMPORADA   ' + (pad ? 'A' : 'SOCO') + ': OK', G.W / 2, 256, { c: '#9a90c8', a: 'c' });
     },
   };
 })();

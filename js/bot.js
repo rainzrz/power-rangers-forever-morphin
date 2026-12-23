@@ -3,15 +3,21 @@
 // tick G.Bot.think() decides which buttons it holds (d.s) and which it has just pressed (d.p), and Player.update() reads
 // them exactly as it reads a person's.
 //
-// Against the grunts the bots split up: each one takes an enemy nobody else is on (two only share when there are more bots
-// than enemies, and then they hit it from both sides). Against a boss they all go together, each with its own job:
+// Against the grunts the bots spread out: G.Bot.assign() hands out the enemies once a tick, each bot on an enemy nobody
+// else is on (at most two on one, and only when there are more rangers than enemies; an enemy a person is fighting counts
+// as taken). A bot left without one waits its turn a little away from the fight. Against a boss they all go together,
+// each with its own job:
 //   close  - in its face, combos without stopping
 //   back   - goes round and hits it from behind
 //   far    - keeps its distance, dashes in with a running kick and backs off again; specials from there
 //   guard  - clears the minions the boss calls; with none around, hits and runs from above or below
+// They block (often, not always) a blow that is coming at them, and with nobody to fight they walk about on their own:
+// each picks its own spot near the people now and then, instead of copying every step of the player.
+// In versus the "enemies" of a bot are the rangers of the other team (scene.foes).
 (function () {
-  const BTN = ['left', 'right', 'up', 'down', 'attack', 'jump', 'special', 'start', 'back', 'run', 'morph'];
+  const BTN = ['left', 'right', 'up', 'down', 'attack', 'jump', 'special', 'start', 'back', 'run', 'morph', 'block'];
   const ROLES = ['close', 'back', 'far', 'guard'];
+  const BLOCK = 0.6; // chance of blocking a blow it sees coming
   const B = {};
   G.Bot = B;
 
@@ -20,28 +26,107 @@
     BTN.forEach((b) => { d.s[b] = false; d.p[b] = false; });
     return d;
   };
-  B.brain = () => ({ target: null, retarget: 0, wait: G.rndi(10, 30), atkT: 0, spT: 120, side: 0, dash: 0, away: 0, hits: 0 });
+  B.brain = () => ({ target: null, assigned: null, wait: G.rndi(10, 30), atkT: 0, spT: 120, side: 0, dash: 0, away: 0, hits: 0, roam: null, lag: 0, blkOf: null, blk: false, blkHold: 0 });
 
   const free = (p) => p.state === 'idle' || p.state === 'walk' || p.state === 'run';
-  const onScreen = (e, sc) => e.hittable() && !e.entering && e.x > sc.camX + 6 && e.x < sc.camX + G.W - 6;
   const isBoss = (e) => e instanceof G.Boss;
+  // an enemy still worth going after: alive, on the screen, not walking in (it may be down: the bot waits by it)
+  const valid = (e, sc) => !!e && !e.remove && !e.dead && !e.out && e.hp > 0 && e.state !== 'dying' && !e.entering && e.x > sc.camX + 6 && e.x < sc.camX + G.W - 6;
   // the boss stays the target while it is down or roaring and cannot be hit: the bots wait around it, in their places
   const bossHere = (e, sc) => isBoss(e) && !e.dead && !e.remove && e.state !== 'intro' && e.x > sc.camX - 20 && e.x < sc.camX + G.W + 20;
-  const role = (p, sc) => ROLES[sc.players.filter((q) => q.brain).indexOf(p) % ROLES.length];
+  const role = (p, sc) => ROLES[sc.players.filter((q) => q.brain && q.side === p.side).indexOf(p) % ROLES.length];
+
+  // hand out the grunts: one bot per enemy, the nearest free one; a bot keeps the one it has while it is still free for it
+  B.assign = (sc) => {
+    const bots = sc.players.filter((p) => p.brain && !p.out);
+    for (const side of new Set(bots.map((p) => p.side))) {
+      const team = bots.filter((p) => p.side === side), foes = sc.foes(team[0]);
+      const boss = foes.find((e) => bossHere(e, sc));
+      const grunts = foes.filter((e) => !isBoss(e) && valid(e, sc));
+      const load = new Map(grunts.map((e) => [e, 0]));
+      for (const h of sc.players) { // an enemy a person is on is taken
+        if (h.brain || h.out || h.side !== side) continue;
+        let best = null, bd = 70;
+        for (const e of grunts) { const d = Math.abs(e.x - h.x) + Math.abs(e.y - h.y) * 2; if (d < bd) { bd = d; best = e; } }
+        if (best) load.set(best, load.get(best) + 1);
+      }
+      // with the boss here only the guard looks after the minions
+      const takers = boss ? team.filter((p) => role(p, sc) === 'guard') : team;
+      for (const p of team) if (!takers.includes(p)) p.brain.assigned = null;
+      let taken = 0; for (const v of load.values()) taken += v;
+      const cap = grunts.length ? Math.min(2, Math.ceil((takers.length + taken) / grunts.length)) : 0;
+      const keeps = (p) => load.has(p.brain.assigned) ? 0 : 1;
+      for (const p of takers.slice().sort((a, b) => keeps(a) - keeps(b) || a.slot - b.slot)) {
+        const cur = p.brain.assigned;
+        if (load.has(cur) && load.get(cur) < cap) { load.set(cur, load.get(cur) + 1); continue; }
+        let best = null, bd = 1e9;
+        for (const e of grunts) {
+          const l = load.get(e);
+          if (l >= cap) continue;
+          const d = Math.abs(e.x - p.x) + Math.abs(e.y - p.y) * 2 + l * 260;
+          if (d < bd) { bd = d; best = e; }
+        }
+        p.brain.assigned = best;
+        if (best) load.set(best, load.get(best) + 1);
+      }
+    }
+  };
 
   function pickTarget(p, sc) {
-    const grunts = sc.enemies.filter((e) => !isBoss(e) && onScreen(e, sc)), boss = sc.enemies.find((e) => bossHere(e, sc));
+    const foes = sc.foes(p), boss = foes.find((e) => bossHere(e, sc));
     // the boss: everybody on it, except the guard while there are minions to clear
-    if (boss && !(role(p, sc) === 'guard' && grunts.length)) return boss;
-    let best = null, bd = 1e9;
-    for (const e of grunts) {
-      // the nearest one nobody else is on; an enemy a bot is already fighting, or one right next to a person, counts as far away
-      const bots = sc.players.filter((q) => q !== p && q.brain && !q.out && q.brain.target === e).length;
-      const human = sc.players.some((q) => !q.brain && !q.out && Math.abs(q.x - e.x) < 45 && Math.abs(q.y - e.y) < 14);
-      const d = Math.abs(e.x - p.x) + Math.abs(e.y - p.y) * 2 + bots * 400 + (human ? 120 : 0);
-      if (d < bd) { bd = d; best = e; }
+    if (boss && !(role(p, sc) === 'guard' && p.brain.assigned)) return boss;
+    if (p.brain.assigned) return p.brain.assigned;
+    // nothing handed out: still hit back at one that comes right up to it
+    return foes.find((e) => valid(e, sc) && e.hittable() && Math.abs(e.x - p.x) < 44 && Math.abs(e.y - p.y) < 10) || null;
+  }
+
+  // a blow coming at p: an enemy swinging in its direction and in reach, before the end of its active frames; or a thrown thing
+  function incoming(p, sc) {
+    for (const e of sc.foes(p)) {
+      if (e.state !== 'attack' || !e.atk || e.hp <= 0) continue;
+      const d = e.atk.d;
+      if (d.unblockable || !(d.dmg || d.proj)) continue;
+      const ahead = (p.x - e.x) * e.facing, reach = (d.reach ? d.reach[1] : 40) + 16;
+      if (ahead < -10 || ahead > reach || Math.abs(p.y - e.y) > (d.dy || 13) + 8 || p.z > 20) continue;
+      if (d.act !== -1 && e.atk.fi > (d.actTo === undefined ? d.act : d.actTo)) continue; // already swung
+      return e;
     }
-    return best || boss || null;
+    for (const pr of sc.projectiles) {
+      if (pr.team === p.team || pr.held || pr.type === 'bomb' || Math.sign(p.x - pr.x) !== Math.sign(pr.vx)) continue;
+      if (Math.abs(p.x - pr.x) < 80 && Math.abs(p.y - pr.y) < 14) return pr;
+    }
+    return null;
+  }
+
+  // nobody to fight. Enemies still around (being fought by others, or walking in): wait a little away from them.
+  // Otherwise walk about: every few seconds a new spot of its own near the people, and catch up (late, at its own pace) when
+  // they go on ahead; never a copy of the player's moves.
+  function roam(p, sc, b, s, go, face) {
+    if (!free(p)) return;
+    const foes = sc.foes(p).filter((e) => valid(e, sc));
+    const lead = sc.players.find((q) => !q.out && !q.brain && q.side === p.side) || sc.players.find((q) => !q.out && q !== p && q.side === p.side);
+    if (foes.length) {
+      let n = foes[0];
+      for (const e of foes) if (Math.abs(e.x - p.x) + Math.abs(e.y - p.y) < Math.abs(n.x - p.x) + Math.abs(n.y - p.y)) n = e;
+      if (!b.roam || --b.roam.t <= 0 || !b.roam.fight || Math.abs(b.roam.x - n.x) > 130) {
+        const k = p.x < n.x ? -1 : 1;
+        b.roam = { fight: true, x: n.x + k * G.rnd(70, 110), y: G.clamp(n.y + G.rnd(-30, 30), G.FLOOR_TOP + 8, G.FLOOR_BOT - 8), t: G.rndi(80, 170) };
+      }
+      if (Math.abs(b.roam.x - p.x) > 8 || Math.abs(b.roam.y - p.y) > 5) s.run = go(b.roam.x, b.roam.y, 6) && Math.abs(b.roam.x - p.x) > 140;
+      else face(n.x - p.x);
+      return;
+    }
+    const near = (x) => G.clamp(x, sc.camX + 30, sc.camX + G.W - 30);
+    const base = lead ? lead.x : p.x;
+    if (lead && !b.lag && Math.abs(lead.x - (b.roam ? b.roam.x : p.x)) > 150) b.lag = G.rndi(12, 50); // fell behind: notices a bit later
+    if (b.lag && --b.lag === 0) b.roam = null;
+    if (!b.roam || b.roam.fight || --b.roam.t <= 0) {
+      b.roam = { x: near(base + G.rnd(-110, 130)), y: G.rnd(G.FLOOR_TOP + 10, G.FLOOR_BOT - 8), t: G.rndi(100, 320), look: G.rndi(0, 1) };
+    }
+    const dx = b.roam.x - p.x, dy = b.roam.y - p.y;
+    if (Math.abs(dx) > 10 || Math.abs(dy) > 6) { const run = Math.abs(dx) > 130; go(b.roam.x, b.roam.y, 6); s.run = run; }
+    else if (lead && b.roam.look && b.roam.t % 90 === 0) face(lead.x - p.x); // now and then looks at the others
   }
 
   B.think = (p, sc) => {
@@ -49,11 +134,9 @@
     BTN.forEach((k) => { s[k] = false; d.p[k] = false; });
     if (p.out || sc.state === 'over') return;
     if (b.wait > 0) { b.wait--; return; }
-    if (--b.retarget <= 0 || !b.target || b.target.remove || !(b.target.hittable() || bossHere(b.target, sc))) {
-      const t = pickTarget(p, sc);
-      if (t !== b.target) { b.side = 0; b.dash = 0; b.away = 0; b.hits = 0; }
-      b.target = t; b.retarget = G.rndi(30, 60);
-    }
+    const t = pickTarget(p, sc);
+    if (t !== b.target) { b.side = 0; b.dash = 0; b.away = 0; b.hits = 0; }
+    b.target = t;
     const e = b.target;
     const press = (k) => { d.p[k] = true; s[k] = true; };
     const go = (gx, gy, tol) => {
@@ -68,15 +151,16 @@
     if (b.spT > 0) b.spT--;
     if (b.away > 0) b.away--;
 
-    if (!e) { // nobody to fight: stay with the people
-      const lead = sc.players.find((q) => !q.out && !q.brain) || sc.players.find((q) => !q.out && q !== p);
-      if (!lead || !free(p)) return;
-      // each bot has its own place around the leader, so they do not pile up
-      const k = (p.slot % 2 ? 1 : -1) * (26 + (p.slot >> 1) * 24), gy = lead.y + ((p.slot % 3) - 1) * 16;
-      const gx = lead.x + k;
-      if (Math.abs(gx - p.x) > 12 || Math.abs(gy - p.y) > 6) s.run = go(gx, gy, 6); // far behind: run
-      return;
+    // block: decided once per blow (not every one, and not with the guard nearly broken); held a moment after it passes
+    const th = (free(p) || p.state === 'guard') && incoming(p, sc);
+    if (th) {
+      const blow = th.atk || th;
+      if (b.blkOf !== blow) { b.blkOf = blow; b.blk = p.guard > 35 && Math.random() < BLOCK; }
+      if (b.blk) { s.block = true; face(th.x - p.x); b.blkHold = G.rndi(6, 14); return; }
     }
+    if (p.state === 'guard') { if (b.blkHold > 0) { b.blkHold--; s.block = true; } return; }
+
+    if (!e) { roam(p, sc, b, s, go, face); return; }
 
     const boss = isBoss(e), job = boss ? role(p, sc) : 'grunt';
     b.job = job;
@@ -87,8 +171,8 @@
     if (!free(p)) { if (p.state === 'run' && b.dash) { s.run = true; if (dx > 0) s.right = true; else s.left = true; } return; }
 
     // specials: a crowd close by, a full bar with two around, or the boss in range (the far one fires from further out)
-    const near = sc.enemies.filter((q) => q.hittable() && Math.abs(q.x - p.x) < 90 && Math.abs(q.y - p.y) < 30).length;
-    const bossShot = boss && ady < 14 && adx < (job === 'far' ? 120 : 70);
+    const near = sc.foes(p).filter((q) => q.hittable() && Math.abs(q.x - p.x) < 90 && Math.abs(q.y - p.y) < 30).length;
+    const bossShot = (boss || sc.versus) && ady < 14 && adx < (job === 'far' ? 120 : 70); // in versus every rival is worth a special
     if (open && p.meter >= 50 && b.spT <= 0 && (near >= 3 || (p.meter >= 100 && near >= 2) || bossShot)) {
       p.facing = Math.sign(dx) || p.facing; press('special'); b.spT = 300; return;
     }

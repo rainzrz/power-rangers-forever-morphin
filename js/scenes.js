@@ -131,15 +131,16 @@
       const rows = [
         ['', 'TECLADO 1', 'TECLADO 2', 'CONTROLE'],
         ['MOVER', 'W A S D', 'SETAS', 'D-PAD / ANALOG'],
-        ['SOCO / COMBO', 'J', 'NUM1  OU  .', 'X  OU  Y'],
+        ['SOCO / COMBO', 'J  OU  MOUSE ESQ', 'NUM1  OU  .', 'X  OU  Y'],
         ['PULO', 'K  OU  ESPACO', 'NUM2  OU  /', 'A'],
         ['ESPECIAL', 'L', 'NUM3  OU  ,', 'B'],
+        ['DEFESA (SEGURE)', 'I  OU  MOUSE DIR', 'NUM4 / CTRL DIR', 'LT'],
         ['CORRER (SEGURE)', 'SHIFT ESQ', 'SHIFT DIR', 'RB  OU  RT'],
         ['FORMA HUMANA', 'TAB', 'NUM5  OU  P', 'LB'],
         ['START / PAUSA', 'ENTER', 'NUM ENTER / NUM0', 'START'],
       ];
       rows.forEach((r, i) => {
-        const y = 44 + i * 14;
+        const y = 40 + i * 13;
         r.forEach((c, j) => G.text(ctx, c, [12, 120, 230, 360][j], y, { c: i === 0 ? '#80e8ff' : j === 0 ? '#fff27a' : '#ffffff' }));
       });
       const tips = [
@@ -148,9 +149,10 @@
         'ESQUIVA = 2X CIMA OU BAIXO   AGARRAR = ANDE CONTRA O INIMIGO',
         'AGARRANDO: SOCO X3 OU PULO PARA ARREMESSAR (TRAS = INVERTE)',
         'ESPECIAL: 1 BARRA = FLAMEJANTE   2 BARRAS = SUPER',
+        'DEFESA: SO PARA GOLPES DE FRENTE. APANHAR DEMAIS QUEBRA A GUARDA',
         'QUEBRE CAIXAS E BARRIS.  START ENTRA NO MEIO DA PARTIDA',
       ];
-      tips.forEach((t, i) => G.text(ctx, '* ' + t, 12, 162 + i * 13, { c: '#e0d0ff' }));
+      tips.forEach((t, i) => G.text(ctx, '* ' + t, 12, 164 + i * 12, { c: '#e0d0ff' }));
     }
   };
 

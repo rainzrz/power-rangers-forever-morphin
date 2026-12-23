@@ -232,6 +232,9 @@
       case 'slash': noise(t, 0.14, 0.5, 'highpass', 2500, 7000); osc('sawtooth', 1400, 500, t, 0.1, 0.08); break;
       case 'jump': osc('pulse', 260, 620, t, 0.12, 0.18); break;
       case 'land': noise(t, 0.07, 0.25, 'lowpass', 600, 200); break;
+      case 'guard': noise(t, 0.05, 0.12, 'highpass', 2000, 4000); break;
+      case 'block': osc('square', 1500, 1100, t, 0.05, 0.14); osc('triangle', 2400, 2000, t, 0.09, 0.12); noise(t, 0.06, 0.3, 'highpass', 3500, 6000); break;
+      case 'guardbreak': osc('square', 900, 200, t, 0.3, 0.22); noise(t, 0.25, 0.5, 'bandpass', 2400, 600, null, 0.8); break;
       case 'hurt': osc('pulse', 300, 110, t, 0.14, 0.22); break;
       case 'ko': osc('pulse', 520, 60, t, 0.5, 0.25); noise(t, 0.35, 0.3, 'lowpass', 1500, 100); break;
       case 'fire': noise(t, 0.45, 0.6, 'bandpass', 500, 2400, null, 0.7); osc('sawtooth', 90, 340, t, 0.35, 0.18); break;

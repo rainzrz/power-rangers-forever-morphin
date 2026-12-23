@@ -23,6 +23,12 @@
     '*': [0, 4, 21, 14, 21, 4, 0], '=': [0, 0, 31, 0, 31, 0, 0], '#': [10, 10, 31, 10, 31, 10, 10],
     _: [0, 0, 0, 0, 0, 0, 31], ' ': [0, 0, 0, 0, 0, 0, 0],
     '^': [4, 10, 17, 0, 0, 0, 0], '~': [0, 0, 8, 21, 2, 0, 0],
+    'Á': [4, 8, 14, 17, 31, 17, 17], 'À': [8, 4, 14, 17, 31, 17, 17], 'Â': [4, 10, 14, 17, 31, 17, 17], 'Ã': [10, 20, 14, 17, 31, 17, 17],
+    'É': [4, 8, 31, 16, 30, 16, 31], 'Ê': [4, 10, 31, 16, 30, 16, 31],
+    'Í': [4, 8, 14, 4, 4, 4, 14],
+    'Ó': [4, 8, 14, 17, 17, 17, 14], 'Ô': [4, 10, 14, 17, 17, 17, 14], 'Õ': [10, 20, 14, 17, 17, 17, 14],
+    'Ú': [4, 8, 17, 17, 17, 17, 14],
+    'Ç': [14, 17, 16, 16, 17, 14, 4],
   };
   const cache = new Map();
 
@@ -39,12 +45,13 @@
     return c;
   }
 
-  // opts: c (color), s (scale), ol (outline color), sh (shadow color), grad [top,bottom]
+  // opts: c (color), s (scale), ol (outline color), sh (shadow color), grad [top,bottom], ol1 (1px outline/shadow)
   function build(str, o) {
     const s = o.s || 1;
     const m = mask(str);
-    const pad = o.ol || o.sh ? 2 : 0;
-    const w = m.width * s + pad * 2 * s, h = 7 * s + pad * 2 * s;
+    const step = o.ol1 ? 1 : s;
+    const pad = o.ol || o.sh ? (o.ol1 ? 2 : 2 * s) : 0;
+    const w = m.width * s + pad * 2, h = 7 * s + pad * 2;
     const fill = G.makeCanvas(m.width * s, 7 * s);
     const fx = fill.getContext('2d');
     fx.imageSmoothingEnabled = false;
@@ -69,14 +76,14 @@
       tx.fillRect(0, 0, t.width, t.height);
       return t;
     };
-    const p = pad * s;
-    if (o.sh) ox.drawImage(tint(o.sh), p + s, p + s);
+    const p = pad;
+    if (o.sh) ox.drawImage(tint(o.sh), p + step, p + step);
     if (o.ol) {
       const t = tint(o.ol);
       const k = o.olw || 1;
       for (let dy = -k; dy <= k; dy++)
-        for (let dx = -k; dx <= k; dx++) if (dx || dy) ox.drawImage(t, p + dx * s, p + dy * s);
-      if (o.sh) ox.drawImage(tint(o.sh), p + s, p + (k + 1) * s);
+        for (let dx = -k; dx <= k; dx++) if (dx || dy) ox.drawImage(t, p + dx * step, p + dy * step);
+      if (o.sh) ox.drawImage(tint(o.sh), p + step, p + (k + 1) * step);
     }
     ox.drawImage(fill, p, p);
     out.pad = p;
@@ -85,7 +92,7 @@
 
   G.textCanvas = (str, o = {}) => {
     str = String(str).toUpperCase();
-    const key = str + '|' + (o.c || '') + '|' + (o.s || 1) + '|' + (o.ol || '') + '|' + (o.sh || '') + '|' + (o.grad || '') + '|' + (o.olw || '');
+    const key = str + '|' + (o.c || '') + '|' + (o.s || 1) + '|' + (o.ol || '') + '|' + (o.sh || '') + '|' + (o.grad || '') + '|' + (o.olw || '') + '|' + (o.ol1 ? 1 : 0);
     let c = cache.get(key);
     if (!c) {
       c = build(str, o);
@@ -105,4 +112,27 @@
     return c.width - c.pad * 2;
   };
   G.textW = (str, s = 1) => (String(str).length * 6 - 1) * s;
+
+  // crisp native-HiDPI sans-serif UI text (rendered directly on the G.UIK-scaled canvas)
+  G.uiText = (ctx, str, x, y, o = {}) => {
+    const size = o.size || 8;
+    ctx.save();
+    ctx.font = (o.bold ? '700 ' : o.weight ? o.weight + ' ' : '') + size + 'px "Segoe UI", system-ui, -apple-system, sans-serif';
+    ctx.textBaseline = 'top';
+    ctx.textAlign = o.a === 'c' ? 'center' : o.a === 'r' ? 'right' : 'left';
+    const tx = Math.round(x * 2) / 2, ty = Math.round(y * 2) / 2;
+    if (o.ol) {
+      ctx.lineWidth = o.olw || 2;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = o.ol;
+      if (o.maxW) ctx.strokeText(str, tx, ty, o.maxW);
+      else ctx.strokeText(str, tx, ty);
+    }
+    ctx.fillStyle = o.c || '#ffffff';
+    if (o.maxW) ctx.fillText(str, tx, ty, o.maxW);
+    else ctx.fillText(str, tx, ty);
+    const w = ctx.measureText(str).width;
+    ctx.restore();
+    return o.maxW ? Math.min(w, o.maxW) : w;
+  };
 })();

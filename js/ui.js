@@ -4,9 +4,9 @@
 (function () {
   const W = G.W, H = G.H, U = G.UI = {};
   const I = () => G.Input;
-  const T = { title: { c: '#ffffff', s: 3, a: 'c', ol: '#140a24', sh: '#6a6488' } };
-  U.WHITE = { c: '#ecebf4', s: 2, ol: '#140a24', sh: '#4a4468' };
-  U.GOLD = { grad: ['#fff27a', '#f0b020'], s: 2, ol: '#1a0e08', sh: '#5a2a08' };
+  const T = { title: { c: '#ffffff', s: 2, a: 'c', ol: '#0e081c', ol1: true } };
+  U.WHITE = { c: '#f2f0fa', s: 2, ol: '#0e081c', ol1: true };
+  U.GOLD = { grad: ['#fff48a', '#f2ae20'], s: 2, ol: '#1a0e08', ol1: true };
   const style = (on, a) => Object.assign({}, on ? U.GOLD : U.WHITE, { a });
 
   // dark violet with big faded shards (cached)
@@ -14,39 +14,36 @@
   U.backdrop = (ctx, t = 0) => {
     if (!pat) {
       pat = G.makeCanvas(160, 120); const g = pat.getContext('2d');
-      g.fillStyle = '#1c0c36'; g.fillRect(0, 0, 160, 120);
-      g.fillStyle = '#2c145a';
+      g.fillStyle = '#140a28'; g.fillRect(0, 0, 160, 120);
+      g.fillStyle = '#201040';
       for (const [x, y] of [[20, 0], [100, 60]]) { g.beginPath(); g.moveTo(x, y + 6); g.lineTo(x + 34, y + 24); g.lineTo(x + 22, y + 58); g.lineTo(x + 4, y + 50); g.closePath(); g.fill(); }
     }
     const o = Math.round(t * 0.15) % 160;
     for (let x = -o; x < W; x += 160) for (let y = 0; y < H; y += 120) ctx.drawImage(pat, x, y);
   };
-  // framed box: white double border; dark = the blue-grey of the online screen
+  // framed box: high-contrast deep dark indigo interior with clean double border
   U.box = (ctx, x, y, w, h, dark) => {
-    ctx.fillStyle = dark ? 'rgba(14,18,34,0.92)' : '#3a1a68'; ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = '#f4f0ff'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
-    ctx.strokeStyle = dark ? '#5a6488' : '#8a6ac8'; ctx.lineWidth = 1; ctx.strokeRect(x + 3.5, y + 3.5, w - 7, h - 7);
+    ctx.fillStyle = dark ? 'rgba(12,16,30,0.95)' : '#16102c'; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = '#e8e4f6'; ctx.lineWidth = 1.5; ctx.strokeRect(x + 0.75, y + 0.75, w - 1.5, h - 1.5);
+    ctx.strokeStyle = dark ? '#4a5678' : '#584490'; ctx.lineWidth = 1; ctx.strokeRect(x + 3.5, y + 3.5, w - 7, h - 7);
   };
   U.title = (ctx, str, y) => G.text(ctx, str, W / 2, y, T.title);
-  // painted purple stroke behind the chosen row, ragged at the ends
+  // clean high-contrast selection pill with gold side accents
   U.brush = (ctx, cx, y, w, h = 18) => {
     const x0 = Math.round(cx - w / 2);
-    ctx.fillStyle = '#7a34d0'; ctx.fillRect(x0 + 4, y, w - 8, h);
-    for (let i = 0; i < h; i++) {
-      const a = (i * 7) % 5, b = (i * 3 + 2) % 5;
-      ctx.fillRect(x0 + a, y + i, 4 - a + 1, 1); ctx.fillRect(x0 + w - 5, y + i, 5 - b, 1);
-    }
-    ctx.fillStyle = '#9a58e8'; ctx.fillRect(x0 + 6, y + 1, w - 12, 1);
+    ctx.fillStyle = '#3a2278'; ctx.fillRect(x0, y, w, h);
+    ctx.fillStyle = '#7c52d8'; ctx.fillRect(x0, y, w, 1);
+    ctx.fillStyle = '#ffd040'; ctx.fillRect(x0, y, 2, h); ctx.fillRect(x0 + w - 2, y, 2, h);
   };
   // key cap + word; returns the area, so a click on it can work like the key
   U.hint = (ctx, x, y, key, word, right) => { // right: x is where it ends
     const kw = Math.max(13, G.textW(key) + 6);
-    if (right) x -= kw + 6 + G.textW(word, 2) + 2;
-    ctx.fillStyle = '#20182e'; ctx.fillRect(x, y + 1, kw, 13);
+    if (right) x -= kw + 6 + G.textW(word, 1) + 2;
+    ctx.fillStyle = '#181226'; ctx.fillRect(x, y + 1, kw, 13);
     ctx.fillStyle = '#8c8aa0'; ctx.fillRect(x, y, kw, 12);
     ctx.fillStyle = '#b4b2c8'; ctx.fillRect(x + 1, y + 1, kw - 2, 3);
-    G.text(ctx, key, x + kw / 2, y + 3, { c: '#2a2440', a: 'c' });
-    const tw = G.text(ctx, word, x + kw + 6, y, Object.assign({}, U.WHITE));
+    G.text(ctx, key, x + kw / 2, y + 3, { c: '#1c1630', a: 'c' });
+    const tw = G.text(ctx, word, x + kw + 6, y + 3, { c: '#e6e2f4', s: 1, ol: '#0e081c' });
     return { x, y: y - 2, w: kw + 6 + tw, h: 18 };
   };
   U.hit = (r) => r && I().mouse.over(r.x, r.y, r.w, r.h);
@@ -78,7 +75,7 @@
       if (I().any('cancel') || M.right || (M.click && U.hit(this.backR))) { G.Audio.sfx('back'); G.transition(() => G.setScene(o.back || 'title')); return; }
       if (I().any('confirm') || (M.click && (over >= 0 || U.hit(this.okR)))) {
         const it = o.items[this.sel];
-        if (it.go) { G.Audio.sfx('confirm'); G.transition(() => G.setScene(it.go)); } else { G.Audio.sfx('back'); this.msg = 70; }
+        if (it.go) { G.Audio.sfx('confirm'); G.transition(() => G.setScene(it.go, it.arg)); } else { G.Audio.sfx('back'); this.msg = 70; }
       }
     },
     draw(ctx) {
@@ -97,6 +94,6 @@
     },
   });
 
-  G.scenes.bonus = U.list({ title: 'MODOS BONUS', box: [90, 62, 300, 136], rowsY: 104, items: [{ label: 'TREINO DE COMBATE' }, { label: 'SPEED RUN' }] });
+  G.scenes.bonus = U.list({ title: 'MODOS BONUS', box: [90, 56, 300, 152], rowsY: 98, items: [{ label: 'VERSUS (ATE 3 X 3)', go: 'select', arg: { versus: true } }, { label: 'TREINO DE COMBATE' }, { label: 'SPEED RUN' }] });
   G.scenes.online = U.list({ title: 'JOGAR ONLINE', dark: true, box: [8, 6, W - 16, H - 12], rowsY: 120, items: [{ label: 'PARTIDA RAPIDA' }, { label: 'CONVIDAR' }] });
 })();

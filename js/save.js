@@ -23,7 +23,7 @@
     { k: 'infinite', label: 'VIDAS INFINITAS', icon: '~', tip: 'NINGUEM PERDE VIDAS. BOM PARA TREINAR.' },
     { k: 'swarm', label: 'MAXIMO DE INIMIGOS', icon: '#', tip: 'MAIS INIMIGOS ATACAM AO MESMO TEMPO.' },
   ];
-  G.mod = (k) => { const s = G.sceneName === 'game' && SV.active(); return !!(s && s.opts && s.opts[k]); };
+  G.mod = (k) => { const s = G.sceneName === 'game' && !G.scene.versus && SV.active(); return !!(s && s.opts && s.opts[k]); };
 
   const sky = (ctx, t) => (U.menuBg ? U.menuBg(ctx, t) : U.backdrop(ctx, t));
   const wrap = (str, n) => str.split(' ').reduce((L, w) => { const l = L[L.length - 1]; if (l && (l + ' ' + w).length <= n) L[L.length - 1] = l + ' ' + w; else L.push(w); return L; }, []);
@@ -58,24 +58,25 @@
     },
     draw(ctx) {
       sky(ctx, this.t);
+      ctx.fillStyle = 'rgba(10,6,24,0.45)'; ctx.fillRect(0, 0, W, H);
       U.box(ctx, BX, BY, BW, BH);
-      U.title(ctx, 'ESCOLHA O SAVE', BY + 10);
+      U.title(ctx, 'ESCOLHA O SAVE', BY + 12);
       for (let i = 0; i < 3; i++) {
         const s = SV.slots[i], on = i === this.sel, x = BX + 14, y = SY + i * (SH + SG), w = BW - 28;
-        ctx.fillStyle = '#1a0e2c'; ctx.fillRect(x, y, w, SH);
-        ctx.fillStyle = s ? '#7a34d0' : '#4a2088'; ctx.fillRect(x + 2, y + 2, 34, SH - 4);
-        ctx.fillStyle = s ? '#2a1a48' : '#1c4a44'; ctx.fillRect(x + 36, y + 2, w - 38, SH - 4);
-        G.text(ctx, String(i + 1), x + 19, y + 15, s ? { c: '#ffffff', s: 3, a: 'c', ol: '#1a0e2c' } : { c: '#2e1464', s: 3, a: 'c' });
+        ctx.fillStyle = '#0e081c'; ctx.fillRect(x, y, w, SH);
+        ctx.fillStyle = s ? '#6028b0' : '#3a1c70'; ctx.fillRect(x + 2, y + 2, 34, SH - 4);
+        ctx.fillStyle = s ? '#201638' : '#163834'; ctx.fillRect(x + 36, y + 2, w - 38, SH - 4);
+        G.text(ctx, String(i + 1), x + 19, y + 18, s ? { c: '#ffffff', s: 2, a: 'c', ol: '#0e081c', ol1: true } : { c: '#6e58a8', s: 2, a: 'c' });
         if (s) {
-          G.text(ctx, s.stage || 'PORTO NEON', x + 42, y + 5, U.WHITE);
-          G.text(ctx, s.date, x + 42, y + 25, { c: '#e0d8f0', ol: '#140a24' });
-          G.text(ctx, SV.clock(s.ticks), x + 42, y + 36, { c: '#e0d8f0', ol: '#140a24' });
-          G.text(ctx, (s.pct || 0) + '%', x + w - 6, y + 5, Object.assign({ a: 'r' }, U.WHITE));
+          G.text(ctx, s.stage || 'PORTO NEON', x + 42, y + 6, U.WHITE);
+          G.text(ctx, s.date, x + 42, y + 25, { c: '#e0d8f0', ol: '#0e081c' });
+          G.text(ctx, SV.clock(s.ticks), x + 42, y + 36, { c: '#e0d8f0', ol: '#0e081c' });
+          G.text(ctx, (s.pct || 0) + '%', x + w - 6, y + 6, Object.assign({ a: 'r' }, U.WHITE));
           const n = MODS.filter((m) => s.opts && s.opts[m.k]).length;
-          if (n) G.text(ctx, n + (n > 1 ? ' OPCOES' : ' OPCAO'), x + w - 6, y + 36, { c: '#fff27a', a: 'r', ol: '#140a24' });
-        } else G.text(ctx, 'VAZIO', x + 42, y + 5, { c: '#a8b8b0', s: 2, ol: '#0c2420' });
-        if (this.erase === i) G.text(ctx, 'APERTE DEL DE NOVO PARA APAGAR', x + w / 2 + 18, y + 30, { c: '#ff6080', a: 'c', ol: '#140a24' });
-        if (on) { ctx.strokeStyle = '#ff3a6a'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, w - 2, SH - 2); }
+          if (n) G.text(ctx, n + (n > 1 ? ' OPCOES' : ' OPCAO'), x + w - 6, y + 36, { c: '#fff27a', a: 'r', ol: '#0e081c' });
+        } else G.text(ctx, 'VAZIO', x + 42, y + 18, { c: '#a8c0b8', s: 2, ol: '#0c2420', ol1: true });
+        if (this.erase === i) G.text(ctx, 'APERTE DEL DE NOVO PARA APAGAR', x + w / 2 + 18, y + 30, { c: '#ff6080', a: 'c', ol: '#0e081c' });
+        if (on) { ctx.strokeStyle = '#ffd040'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, w - 2, SH - 2); }
       }
       this.okR = U.hint(ctx, BX + 14, BY + BH - 22, 'ENTER', 'ESCOLHER');
       this.delR = U.hint(ctx, BX + 166, BY + BH - 22, 'DEL', 'APAGAR');
@@ -110,8 +111,9 @@
     },
     draw(ctx) {
       sky(ctx, this.t);
+      ctx.fillStyle = 'rgba(10,6,24,0.45)'; ctx.fillRect(0, 0, W, H);
       U.box(ctx, MX, MY, MW, MH);
-      U.title(ctx, 'OPCOES DO SAVE', MY + 10);
+      U.title(ctx, 'OPCOES DO SAVE', MY + 12);
       MODS.forEach((m, i) => {
         const y = RY + i * RH, on = i === this.sel;
         G.text(ctx, m.label, CBX - 22, y, { c: on ? '#fff27a' : '#e0d8f0', a: 'r', ol: '#140a24' });

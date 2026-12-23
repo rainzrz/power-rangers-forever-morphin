@@ -65,7 +65,7 @@
     bpunch: { f: seq('heavy_punch', [5, 7, 8, 9, 5, 9, 6, 5, 5, 5]), act: 4, actTo: 5, dmg: 11, reach: [0, 88], zr: [10, 80], dash: 2, kb: 3, stun: 22, sfx: 'hit2', hs: 6, dy: 16 },
     bkick: { f: seq('readying', [8, 5, 5, 5, 5, 5, 5, 5, 5, 8]).concat([1, 2, 1, 2, 1, 2, 1, 2].map((n) => ['flying_kick_0' + n, 6]), seq('land', [10, 8], 2)), act: 10, actTo: 17, dmg: 16, reach: [-10, 58], zr: [0, 76], knock: true, kbx: 5, kbz: 4.5, dash: 6.5, multi: true, sfx: 'hit2', hs: 8, shake: 4, dy: 18 },
     bball: { f: list('taunt', [[9, 8], [7, 10], [5, 8], [4, 6], [1, 4], [2, 12], [3, 12], [4, 6]]), act: 4, proj: 'fireball', sfx: 'fire' },
-    bfire: { f: seq('fire', [6, 6, 12, 6, 5, 4, 5, 10, 5, 8, 12, 10, 8]), act: 9, actTo: 10, ev: { 9: 'aoe' }, dmg: 16, reach: [-94, 94], zr: [0, 30], knock: true, kbx: 3, kbz: 5, sfx: 'fire', hs: 6, dy: 30, groundOnly: true },
+    bfire: { f: seq('fire', [6, 6, 12, 6, 5, 4, 5, 10, 5, 8, 12, 10, 8]), act: 9, actTo: 10, ev: { 9: 'aoe' }, dmg: 16, reach: [-94, 94], zr: [0, 30], knock: true, kbx: 3, kbz: 5, sfx: 'fire', hs: 6, dy: 30, groundOnly: true, unblockable: true },
   };
 
   // ---------- who is who ----------

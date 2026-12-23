@@ -29,9 +29,9 @@
       ctx.fillStyle = '#120a1a'; ctx.fillRect(x, y + 4, 21, 21);
       ctx.fillStyle = col; ctx.fillRect(x + 1, y + 5, 19, 19);
       ctx.fillStyle = G.shade(col, 0.45); ctx.fillRect(x + 2, y + 6, 17, 17);
-      ctx.save(); ctx.beginPath(); ctx.rect(x + 2, y + 6, 17, 17); ctx.clip();
-      G.drawArt(ctx, p.def.portrait, x + 1, y + 5, 20, 20);
-      ctx.restore();
+      if (p.def.panel) H.drawPanel(ctx, p.def.panel, x + 1, y + 5, 19);
+      else { ctx.save(); ctx.beginPath(); ctx.rect(x + 2, y + 6, 17, 17); ctx.clip(); G.drawArt(ctx, p.def.portrait, x + 1, y + 5, 20, 20); ctx.restore(); }
+      if (scene.versus) { ctx.fillStyle = G.VS.colors[p.side]; ctx.fillRect(x, y + 25, 21, 2); }
       if (p.out) { ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(x + 1, y + 5, 19, 19); }
       // lives + score
       G.text(ctx, 'x' + Math.max(0, p.lives), x + 1, y - 1, { c: '#ffffff', ol: '#120a1a' });
@@ -73,6 +73,16 @@
         G.text(ctx, p.hitCount + ' HITS!', x + 4, y + 29, { c: '#fff27a', ol: '#c02040', s });
       }
     }
+  };
+
+  // the ranger's select-screen picture (its _painel.png), cut to the head and shoulders, in a size x size square
+  H.drawPanel = (ctx, img, x, y, size) => {
+    const w = img.width, h = img.height, cw = w * 0.56, sx = (w - cw) / 2, sy = h * 0.04;
+    const sm = ctx.imageSmoothingEnabled;
+    // pixel-art panels (a few art pixels per screen pixel) stay sharp; painted ones are filtered
+    ctx.imageSmoothingEnabled = cw > size * G.UIK * 1.5; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, sx, sy, cw, cw, x, y, size, size);
+    ctx.imageSmoothingEnabled = sm;
   };
 
   H.drawBoss = (ctx, boss) => {

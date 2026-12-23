@@ -19,11 +19,20 @@
   ];
 
   const PAUSE = ['CONTINUAR', 'OPCOES', 'GOLPES', 'SAIR'], PX = 70, PY0 = 114, PSTEP = 22;
+  // more rangers, more enemies: each group is multiplied by the number of rangers (bots count as rangers), and each enemy
+  // gets HP_PER_RANGER more of its life per extra ranger (0.5: 2 rangers = x1.5, 4 = x2.5; 1 would make 2 rangers = x2).
+  // The boss has x1 its life per ranger. Only so many are on the floor at once; the rest wait their turn off screen.
+  const HP_PER_RANGER = 0.5, BOSS_HP_PER_RANGER = 1;
+  G.enemyHpMul = (n, boss) => 1 + (boss ? BOSS_HP_PER_RANGER : HP_PER_RANGER) * Math.max(0, n - 1);
+  // versus: the arena (a still camera), the colours of the two teams, rounds to win
+  const VS = { camX: 1100, wins: 2, colors: ['#40a0ff', '#ff4060'], names: ['TIME AZUL', 'TIME VERMELHO'] };
+  G.VS = VS;
 
   const S = {
     enter(sel) {
       G.Stage.build();
       this.t = 0;
+      this.versus = !!(sel && sel.versus);
       this.players = []; this.enemies = []; this.projectiles = []; this.items = []; this.particles = [];
       this.props = PROPS.map((p) => new G.Prop(p[0], p[1], p[2], p[3]));
       this.camX = 0; this.locked = false; this.waveI = 0; this.groupI = 0; this.waveActive = false;
@@ -39,14 +48,22 @@
       this.enemyCoolMul = 1; this.enemySpeedMul = 1;
       const jw = +new URLSearchParams(location.search).get('wave') || 0;
       if (jw) { this.waveI = jw; this.camX = WAVES[jw].at - 40; this.props = this.props.filter((p) => p.x > this.camX); }
+      if (this.versus) { // one still screen, nothing to break, no waves: the rangers against each other
+        this.camX = VS.camX; this.locked = true; this.props = []; this.waveI = WAVES.length;
+        this.round = 1; this.wins = [0, 0]; this.roundT = 0; this.winner = -1;
+        this.banner = { title: 'ROUND 1', sub: 'LUTEM!', t: 0, dur: 120 };
+      }
       for (const s of sel) { // beam in; slots nobody took are played by bots
         const p = this.addPlayer(s.slot, s.bot ? G.Bot.dev(s.slot) : s.dev, s.hero);
         if (s.bot) p.brain = G.Bot.brain();
+        if (this.versus) { p.side = s.side; p.lives = 1; }
         p.respawn(); p.inv = 60;
       }
       G.lastSquad = this.players;
+      this.humanTookDamage = false;
+      if (this.humans().length > 0 && G.Achievements) G.Achievements.add('morphs', 1);
       this.updateTokens();
-      this.playStageMusic();
+      if (this.versus) G.Audio.play('boss', { fade: 1 }); else this.playStageMusic();
       ['boss', 'victory', 'gameover'].forEach(G.Audio.preload);
       G.Audio.sfx('morph');
     },
@@ -63,15 +80,22 @@
       this.updateTokens();
       return p;
     },
-    // how many fighters the enemies are scaled for: a bot counts as half a person
-    strength() { return this.players.reduce((n, p) => n + (p.out ? 0 : p.brain ? 0.5 : 1), 0); },
+    // how many rangers the enemies are scaled for (bots too: they fight like anybody else)
+    strength() { return Math.max(1, this.players.filter((p) => !p.out).length); },
     humans() { return this.players.filter((p) => !p.brain); },
+    // who a ranger can hit: the enemies, or in versus the rangers of the other team
+    foes(p) { return this.versus ? this.players.filter((q) => q.side !== p.side && !q.out) : this.enemies; },
+    // versus: where each one beams in, its team on its own side of the arena
+    spawnX(p) {
+      const mates = this.players.filter((q) => q.side === p.side), k = mates.indexOf(p);
+      return this.camX + (p.side ? G.W - 70 - k * 34 : 70 + k * 34);
+    },
     updateTokens() {
       const n = Math.round(this.strength());
       this.maxTokens = (1 + n) * (G.mod('swarm') ? 3 : 1);
       this.enemySpeedMul = 1;
     },
-    canJoin() { return (this.players.length < 6 || this.players.some((p) => p.brain)) && G.Input.devices.some((d) => d.connected && !this.players.some((p) => p.dev === d)); },
+    canJoin() { return !this.versus && (this.players.length < 6 || this.players.some((p) => p.brain)) && G.Input.devices.some((d) => d.connected && !this.players.some((p) => p.dev === d)); },
     // ---------- helpers used by entities ----------
     particle(type, x, y, z, o) { if (this.particles.length < 400) this.particles.push(new G.Particle(type, x, y, z, o || {})); },
     popText(text, x, y, c, s) { this.particles.push(new G.Particle('text', x, y, 0, { text, c, s, z: 0 })); },
@@ -79,7 +103,8 @@
     specialFlash(p, sup) {
       this.flashT = 8; this.flashC = p.def.glowColor;
       this.cutIn = { p, t: 0, dur: sup ? 56 : 40, sup };
-      for (const e of this.enemies) if (e.state !== 'dying') e.hitstop = Math.max(e.hitstop, 10);
+      if (sup && !p.brain && G.Achievements) G.Achievements.add('supers', 1);
+      for (const e of this.foes(p)) if (e.state !== 'dying') e.hitstop = Math.max(e.hitstop, 10);
     },
     bossTalk(lines, dur) { this.talk = { lines, t: 0, dur }; },
     spawnProjectile(type, o) {
@@ -94,10 +119,20 @@
       const pw = att.def.power || 1;
       const dmg = Math.max(1, Math.round(d.dmg * pw));
       const dir = proj ? Math.sign(proj.vx) || 1 : Math.sign(t.x - att.x) || att.facing;
-      const h = { dmg, dir, knock: !!(d.knock || last), kbx: d.kbx, kbz: d.kbz, kb: d.kb, stun: d.stun };
+      const h = { dmg, dir, knock: !!(d.knock || last), kbx: d.kbx, kbz: d.kbz, kb: d.kb, stun: d.stun, unblockable: d.unblockable };
       const wasAlive = t.hp > 0;
       const res = t.takeHit(h, att);
       const hs = d.hs || 4;
+      if (res === 'block' || res === 'guardbreak') { // a ranger blocked it: a shield flash in front of them, no combo for the attacker
+        const fx = t.x - dir * 10, fz = t.z + 34;
+        this.particle('ring', fx, t.y + 1, fz, { r: 4, c: t.def.glowColor, life: 12, grow: 2.2 });
+        for (let i = 0; i < 4; i++) this.particle('spark', fx, t.y + 1, fz + G.rnd(-10, 10), { c: '#ffffff', r: Math.random() });
+        if (!proj) att.hitstop = 5;
+        t.hitstop = 4;
+        if (res === 'guardbreak') { G.Audio.sfx('guardbreak'); this.popText('QUEBROU!', t.x, t.y - 64, '#ff8a40'); this.shake(3); } else G.Audio.sfx('block');
+        G.Input.rumble(t.dev, 0.2, 50);
+        return;
+      }
       if (!proj) att.hitstop = hs;
       if (t.team !== 'prop') t.hitstop = hs;
       const hz = t.team === 'prop' ? 16 : (proj ? proj.z : att.z + (d.zr ? (d.zr[0] + d.zr[1]) / 2 : 30));
@@ -110,10 +145,18 @@
         att.addScore(dmg * 10);
         att.gainMeter(2 + dmg * 0.35);
         att.hitCount++; att.hitCountT = 80;
+        if (!att.brain && t.team === 'enemy' && G.Achievements) {
+          att.noHitStreak = (att.noHitStreak || 0) + 1;
+          G.Achievements.setMax('maxStreak', att.noHitStreak);
+        }
         G.Input.rumble(att.dev, 0.25, 60);
+      }
+      if (t.team === 'hero' && this.versus && wasAlive && t.hp <= 0) {
+        att.addScore && att.addScore(2000); this.popText('K.O.!', t.x, t.y - 64, '#fff27a'); G.Audio.sfx('ko'); this.shake(5);
       }
       if (t.team === 'hero') {
         t.gainMeter(dmg * 0.3);
+        if (!t.brain) { t.noHitStreak = 0; this.humanTookDamage = true; }
         G.Input.rumble(t.dev, 0.7, 160);
         G.Audio.sfx('hurt');
       }
@@ -121,8 +164,13 @@
         t.hpShow = 100;
         if (wasAlive && t.hp <= 0) {
           if (att.team === 'hero') { att.addScore(t.def.score); this.popText(String(t.def.score), t.x, t.y - 60, '#fff27a'); }
-          if (t instanceof G.Boss) { this.slowmo = 90; this.flashT = 14; this.flashC = '#ffffff'; G.Audio.stop(); G.Audio.sfx('ko'); }
-          else G.Audio.sfx('ko');
+          if (t instanceof G.Boss) {
+            if (G.Achievements) G.Achievements.add('bosses', 1);
+            this.slowmo = 90; this.flashT = 14; this.flashC = '#ffffff'; G.Audio.stop(); G.Audio.sfx('ko');
+          } else {
+            if (att.team === 'hero' && G.Achievements) G.Achievements.add('enemies', 1);
+            G.Audio.sfx('ko');
+          }
         }
       }
     },
@@ -146,17 +194,18 @@
       return e;
     },
     spawnGroup(group) {
-      const n = this.strength();
-      const list = group.slice();
-      const extra = Math.floor((n - 1) * 0.9);
-      for (let i = 0; i < extra; i++) list.push(G.pick(['PUNK', 'PUNK', 'AXE', 'BLADE', 'CLOWN']));
+      const n = this.strength(), list = group.slice();
+      // one copy of the group per ranger; the copies swap a few for other grunts so it does not look cloned
+      for (let k = 1; k < n; k++) for (const type of group) list.push(type !== 'MEGA' && Math.random() < 0.35 ? G.pick(['PUNK', 'PUNK', 'AXE', 'BLADE', 'CLOWN', 'BOMB']) : type);
       list.forEach((type, i) => {
-        const how = this.waveI === 0 && this.groupI === 0 ? 'right' : i % 3 === 2 ? 'warp' : i % 2 ? 'left' : 'right';
+        const how = this.waveI === 0 && this.groupI === 0 && i < group.length ? 'right' : i % 3 === 2 ? 'warp' : i % 2 ? 'left' : 'right';
         this.spawnQueue.push({ type, how, delay: i * 26 });
       });
     },
+    // how many enemies can be on the floor at the same time
+    maxOnFloor() { return 4 + 2 * this.strength(); },
     summonMinions() {
-      const n = 2 + Math.min(3, Math.round(this.strength()) - 1);
+      const n = Math.min(8, 1 + this.strength());
       for (let i = 0; i < n; i++) this.spawnEnemy(i % 2 ? 'BLADE' : 'PUNK', 'warp');
     },
     startBoss() {
@@ -176,11 +225,13 @@
     onBossGone() {
       this.bossDone = true;
       this.state = 'clear'; this.clearT = 0;
+      if (!this.humanTookDamage && this.humans().length > 0 && G.Achievements) G.Achievements.add('noDamageClears', 1);
       this.banner = { title: 'FASE CONCLUIDA!', sub: 'A FENDA FOI SELADA', t: 0, dur: 220 };
       G.Audio.play('victory');
     },
     onPlayerOut() {
       this.updateTokens();
+      if (this.versus) return; // the round ends in updateVersus
       if (this.humans().every((p) => p.out)) { this.state = 'over'; this.cont = 600; G.Audio.setPaused(true); }
     },
     // ---------- update ----------
@@ -208,7 +259,8 @@
       }
       if (this.state === 'over') { this.updateContinue(); }
       this.t++;
-      if (this.state === 'play') G.Save.tick();
+      if (this.state === 'play' && !this.versus) G.Save.tick();
+      if (this.versus) this.updateVersus();
       if (this.slowmo > 0) { this.slowmo--; if (this.slowmo % 3 !== 0) { this.updateFx(); return; } }
       this.updateWorld();
     },
@@ -229,8 +281,48 @@
         if (this.pauseSel === 0) { this.paused = false; G.Audio.setPaused(false); G.Audio.sfx('pause'); }
         else if (this.pauseSel === 1) { this.settingsOpen = true; G.Settings.open(); G.Audio.setPaused(false); G.Audio.sfx('confirm'); }
         else if (this.pauseSel === 2) { this.movesOpen = true; G.Audio.sfx('confirm'); }
-        else { G.Audio.sfx('back'); G.Save.finish(false); G.transition(() => G.setScene('title')); }
+        else { G.Audio.sfx('back'); if (!this.versus) G.Save.finish(false); G.transition(() => G.setScene('title')); }
       }
+    },
+    // versus: a round ends when one team has nobody left; first to VS.wins rounds takes the match
+    updateVersus() {
+      if (this.state === 'vsover') {
+        this.roundT++;
+        for (const p of this.players) if (!p.out && p.side === this.winner && (p.state === 'idle' || p.state === 'walk')) { p.state = 'win'; p.setAnim('win'); }
+        const go = G.Input.mouse.click || this.players.some((p) => p.dev.p.confirm || p.dev.p.start) || G.Input.any('start');
+        if (this.roundT > 150 && go) { G.Audio.sfx('confirm'); G.transition(() => G.setScene('select', { versus: true })); }
+        return;
+      }
+      if (this.roundOver) { if (++this.roundT === 170) this.nextRound(); return; }
+      const alive = [0, 1].map((sd) => this.players.some((p) => p.side === sd && !p.out));
+      if (alive[0] && alive[1]) return;
+      const w = alive[0] ? 0 : alive[1] ? 1 : -1;
+      this.roundOver = true; this.roundT = 0;
+      if (w >= 0) this.wins[w]++;
+      if (w >= 0 && this.wins[w] >= VS.wins) {
+        this.winner = w; this.state = 'vsover'; this.slowmo = 60;
+        this.banner = { title: VS.names[w], sub: 'VENCEU A PARTIDA!', t: 0, dur: 1e9 };
+        G.Audio.play('victory');
+      } else this.banner = { title: w < 0 ? 'EMPATE!' : VS.names[w], sub: w < 0 ? 'NINGUEM FICOU DE PE' : 'VENCEU O ROUND ' + this.round, t: 0, dur: 150 };
+    },
+    nextRound() {
+      this.round++; this.roundOver = false; this.roundT = 0;
+      this.projectiles = []; this.particles = [];
+      for (const p of this.players) { p.out = false; p.lives = 1; p.meter = Math.max(p.meter, 50); p.respawn(); p.inv = 90; }
+      this.banner = { title: 'ROUND ' + this.round, sub: this.wins[0] === VS.wins - 1 && this.wins[1] === VS.wins - 1 ? 'ROUND DECISIVO!' : 'LUTEM!', t: 0, dur: 120 };
+      this.updateTokens();
+    },
+    // versus scoreboard under the panels: rounds won by each team
+    drawVersus(ctx) {
+      const y = 34, cx = G.W / 2;
+      ctx.fillStyle = 'rgba(18,10,26,0.7)'; ctx.fillRect(cx - 62, y - 3, 124, 13);
+      G.text(ctx, 'ROUND ' + this.round, cx, y, { c: '#ffffff', a: 'c', ol: '#120a1a' });
+      for (let sd = 0; sd < 2; sd++) for (let k = 0; k < VS.wins; k++) {
+        const px = sd ? cx + 34 + k * 9 : cx - 40 - k * 9;
+        ctx.fillStyle = '#120a1a'; ctx.fillRect(px - 1, y - 1, 7, 7);
+        ctx.fillStyle = k < this.wins[sd] ? VS.colors[sd] : '#3a2a40'; ctx.fillRect(px, y, 5, 5);
+      }
+      if (this.state === 'vsover' && this.roundT > 150 && (G.frame >> 4) % 2) G.text(ctx, 'APERTE START PARA JOGAR DE NOVO', cx, 150, { c: '#ffffff', a: 'c', ol: '#120a1a' });
     },
     updateContinue() {
       this.cont--;
@@ -257,7 +349,8 @@
       // the camera follows the people; bots are pulled along by the screen edge
       const live = this.players.filter((p) => !p.out), people = live.filter((p) => !p.brain), alive = people.length ? people : live;
       const targetsForPlayers = this.enemies.concat(this.props);
-      for (const p of this.players) { if (p.brain) G.Bot.think(p, this); p.update(targetsForPlayers); }
+      G.Bot.assign(this);
+      for (const p of this.players) { if (p.brain) G.Bot.think(p, this); p.update(this.versus ? this.foes(p) : targetsForPlayers); }
       for (const e of this.enemies) e.update(this.players);
       for (const pr of this.projectiles) pr.update(this);
       for (const it of this.items) it.update(this);
@@ -267,12 +360,17 @@
       this.items = this.items.filter((p) => !p.remove);
       this.props = this.props.filter((p) => !p.remove);
       this.updateFx();
-      for (const q of this.spawnQueue) if (--q.delay <= 0) this.spawnEnemy(q.type, q.how);
-      this.spawnQueue = this.spawnQueue.filter((q) => q.delay > 0);
+      const room = this.maxOnFloor() - this.enemies.filter((e) => e.state !== 'dying').length;
+      let spawned = 0;
+      for (const q of this.spawnQueue) {
+        if (q.delay > 0) q.delay--;
+        if (q.delay <= 0) { if (spawned < room) { this.spawnEnemy(q.type, q.how); spawned++; q.done = true; } else q.delay = 20; } // full: try again a bit later
+      }
+      this.spawnQueue = this.spawnQueue.filter((q) => !q.done);
       this.pendingSpawn = this.spawnQueue.length;
       this.tokens = this.enemies.filter((e) => e.hasToken).length;
       // camera + waves
-      if (this.state === 'play' || this.state === 'clear') {
+      if (!this.versus && (this.state === 'play' || this.state === 'clear')) {
         const next = WAVES[this.waveI];
         let maxCam = G.Stage.L - G.W;
         if (next) maxCam = Math.min(maxCam, next.at);
@@ -309,11 +407,11 @@
       ctx.fillStyle = 'rgba(8,4,16,0.45)'; ctx.fillRect(0, 0, G.W, G.H);
       const x = PX, y = 46, w = 200, h = 190, sl = 44, U = G.UI;
       const shape = (o) => { ctx.beginPath(); ctx.moveTo(x - o, y - o); ctx.lineTo(x + w + sl + o, y - o); ctx.lineTo(x + w + o * 0.6, y + h + o); ctx.lineTo(x - o, y + h + o); ctx.closePath(); };
-      shape(2); ctx.fillStyle = '#f4f0ff'; ctx.fill();
-      shape(0); ctx.fillStyle = '#3a1a68'; ctx.fill();
-      ctx.save(); shape(0); ctx.clip(); ctx.fillStyle = '#6a2cc0'; ctx.fillRect(x, y, w + sl, 34); ctx.restore();
-      G.text(ctx, 'PAUSADO', x + w / 2, y + 7, { grad: ['#ffe95a', '#f0a818'], s: 3, a: 'c', ol: '#1a0e08', sh: '#5a2a08' });
-      G.text(ctx, 'TEMPO: ' + G.Save.clock(this.t), x + w / 2, y + 38, { c: '#9a88c0', a: 'c', ol: '#140a24' });
+      shape(2); ctx.fillStyle = '#e8e4f6'; ctx.fill();
+      shape(0); ctx.fillStyle = '#16102c'; ctx.fill();
+      ctx.save(); shape(0); ctx.clip(); ctx.fillStyle = '#2c1858'; ctx.fillRect(x, y, w + sl, 32); ctx.restore();
+      G.text(ctx, 'PAUSADO', x + w / 2, y + 9, { grad: ['#fff48a', '#f2ae20'], s: 2, a: 'c', ol: '#1a0e08', ol1: true });
+      G.text(ctx, 'TEMPO: ' + G.Save.clock(this.t), x + w / 2, y + 38, { c: '#b8a8d8', a: 'c', ol: '#0e081c' });
       PAUSE.forEach((it, i) => {
         const on = i === this.pauseSel, ry = PY0 + i * PSTEP;
         if (on) U.brush(ctx, x + w / 2, ry - 3, 160);
@@ -339,14 +437,17 @@
         G.text(ctx, p.text, Math.round(s.x), Math.round(s.y), { c: p.c, a: 'c', ol: '#120a1a', s: p.s || 1 });
       }
       for (const p of this.players) {
-        if (p.out || p.brain || this.humans().length < 2 && this.t > 300) continue; // bots: their panel says CPU
+        if (!this.showTag(p)) continue;
         const s = above(p, 14);
         const x = Math.round(s.x), y = Math.round(s.y);
-        const c = PCOL[p.slot];
-        G.text(ctx, 'P' + (p.slot + 1), x, y - 2, { c, a: 'c', ol: '#120a1a' });
+        const c = this.versus ? VS.colors[p.side] : PCOL[p.slot];
+        G.text(ctx, this.tagOf(p), x, y - 2, { c, a: 'c', ol: '#120a1a' });
         ctx.fillStyle = c; ctx.fillRect(x - 2, y + 6, 5, 1); ctx.fillRect(x - 1, y + 7, 3, 1); ctx.fillRect(x, y + 8, 1, 1);
       }
     },
+    // the arrow with the player number over a ranger: people only (bots: their panel says CPU); in versus everybody, in the team colour
+    showTag(p) { return !p.out && (this.versus || (!p.brain && !(this.humans().length < 2 && this.t > 300))); },
+    tagOf(p) { return p.brain ? 'CPU' : 'P' + (p.slot + 1); },
     draw(ctx) {
       const sh = this.shakeT > 0 ? Math.round(G.rnd(-this.shakeT, this.shakeT)) : 0;
       const shy = this.shakeT > 0 ? Math.round(G.rnd(-this.shakeT, this.shakeT) * 0.5) : 0;
@@ -366,10 +467,10 @@
       for (const p of this.particles) p.draw(ctx, cam);
       // player tags
       for (const p of this.players) {
-        if (p.out || p.brain || this.humans().length < 2 && this.t > 300) continue; // bots: their panel says CPU
+        if (!this.showTag(p)) continue;
         const x = Math.round(p.x - cam), y = Math.round(p.y - p.z - p.hh - 26);
-        const c = PCOL[p.slot];
-        G.text(ctx, 'P' + (p.slot + 1), x, y - 2, { c, a: 'c', ol: '#120a1a' });
+        const c = this.versus ? VS.colors[p.side] : PCOL[p.slot];
+        G.text(ctx, this.tagOf(p), x, y - 2, { c, a: 'c', ol: '#120a1a' });
         ctx.fillStyle = c; ctx.fillRect(x - 2, y + 6, 5, 1); ctx.fillRect(x - 1, y + 7, 3, 1); ctx.fillRect(x, y + 8, 1, 1);
       }
       }
@@ -379,6 +480,7 @@
       G.HUD.drawPlayers(ctx, this);
       if (this.boss && !this.boss.remove && this.boss.state !== 'intro') G.HUD.drawBoss(ctx, this.boss);
       if (this.goT > 0 && !this.locked) G.HUD.drawGo(ctx);
+      if (this.versus) this.drawVersus(ctx);
       if (this.cutIn) G.HUD.drawCutIn(ctx, this.cutIn);
       if (this.talk) G.HUD.drawTalk(ctx, this.talk, G.BOSS.portraitBig);
       if (this.banner) G.HUD.drawBanner(ctx, this.banner.title, this.banner.sub, this.banner.t, this.banner.dur);
@@ -399,8 +501,8 @@
       } else if (this.paused) this.drawPause(ctx);
       if (G.debug) {
         G.text(ctx, `CAM ${this.camX | 0} W${this.waveI} G${this.groupI} E${this.enemies.length} TK${this.tokens}/${this.maxTokens} Q${this.spawnQueue.length} L${this.locked}`, 4, 40, { c: '#0f0', ol: '#000' });
-        this.enemies.forEach((e, i) => G.text(ctx, `${e.def.id} ${e.state} HP${e.hp} X${e.x | 0} Y${e.y | 0} Z${e.z | 0} ENT${e.entering} INV${e.inv}`, 4, 50 + i * 9, { c: '#0f0', ol: '#000' }));
-        this.players.forEach((e, i) => G.text(ctx, `P ${e.state} HP${e.hp} X${e.x | 0} Y${e.y | 0}${e.brain ? ' ' + (e.brain.job || '-') + ' DX' + (e.brain.target ? (e.x - e.brain.target.x) | 0 : '') : ''}`, 250, 120 + i * 9, { c: '#ff0', ol: '#000' }));
+        this.enemies.forEach((e, i) => G.text(ctx, `${e.uid} ${e.def.id} ${e.state} HP${e.hp} X${e.x | 0} Y${e.y | 0} Z${e.z | 0} ENT${e.entering} INV${e.inv}`, 4, 50 + i * 9, { c: '#0f0', ol: '#000' }));
+        this.players.forEach((e, i) => G.text(ctx, `P ${e.state} HP${e.hp} X${e.x | 0} Y${e.y | 0}${e.brain ? ' ' + (e.brain.job || '-') + ' DX' + (e.brain.target ? (e.x - e.brain.target.x) | 0 : '') + ' T' + (e.brain.target ? e.brain.target.uid : '-') : ''}`, 250, 120 + i * 9, { c: '#ff0', ol: '#000' }));
       }
     },
   };

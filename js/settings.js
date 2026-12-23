@@ -66,17 +66,17 @@
   S.draw = (ctx) => {
     const U = G.UI;
     U.box(ctx, BOX.x, BOX.y, BOX.w, BOX.h);
-    U.title(ctx, 'OPCOES', BOX.y + 10);
+    U.title(ctx, 'OPCOES', BOX.y + 12);
     ROWS.forEach((r, i) => {
       const y = ROW_Y + i * ROW_H, on = i === S.sel, st = (a) => Object.assign({ a }, on ? U.GOLD : U.WHITE);
       if (on) U.brush(ctx, G.W / 2, y - 3, 330);
       if (!r.vol && !r.get) { G.text(ctx, r.label, G.W / 2, y, st('c')); return; }
       G.text(ctx, r.label + ':', CX - 6, y, st('r'));
       if (r.vol) {
-        const v = Math.round(A.vol[r.vol] / 10), c = A.muted ? '#8a7aa8' : on ? '#fff27a' : '#ecebf4';
-        if (on) G.text(ctx, '<', CX + 10, y, { c, s: 2, ol: '#140a24' });
-        G.text(ctx, String(v), CX + 34, y, { c, s: 2, a: 'c', ol: '#140a24', sh: '#4a4468' });
-        if (on) G.text(ctx, '>', CX + 48, y, { c, s: 2, ol: '#140a24' });
+        const v = Math.round(A.vol[r.vol] / 10), c = A.muted ? '#8a7aa8' : on ? '#fff48a' : '#f2f0fa';
+        if (on) G.text(ctx, '<', CX + 10, y, { c, s: 2, ol: '#0e081c', ol1: true });
+        G.text(ctx, String(v), CX + 34, y, { c, s: 2, a: 'c', ol: '#0e081c', ol1: true });
+        if (on) G.text(ctx, '>', CX + 48, y, { c, s: 2, ol: '#0e081c', ol1: true });
       } else { // check box
         ctx.fillStyle = '#140a24'; ctx.fillRect(CX + 9, y - 2, 15, 15);
         ctx.fillStyle = on ? '#fff27a' : '#ecebf4'; ctx.fillRect(CX + 10, y - 1, 13, 13);

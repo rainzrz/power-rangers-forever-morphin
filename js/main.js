@@ -74,10 +74,11 @@
   if (q.get('debug')) G.debug = true;
   // ?squad=N: fake squad so the victory / game over screens can be opened directly
   const squad = G.lastSquad = G.HEROES.slice(0, +q.get('squad') || 0).map((def, slot) => ({ def, slot, score: 1000 * (slot + 1) }));
-  G.setScene(G.scenes[q.get('scene')] ? q.get('scene') : 'boot', q.get('scene') === 'game'
-    ? [{ slot: 0, dev: G.Input.byId.kb1, hero: G.HEROES[+q.get('h') || 0] }].concat(q.get('p2') ? [{ slot: 1, dev: G.Input.byId.kb2, hero: G.HEROES[+q.get('h2') || 1] }] : [])
-      .concat([1, 2, 3, 4].slice(0, +q.get('cpu') || 0).map((k) => ({ slot: k + (q.get('p2') ? 1 : 0), bot: true, hero: G.HEROES[k] }))) // &cpu=N: N bots
-    : q.get('scene') === 'victory' ? squad : undefined);
+  const testSel = [{ slot: 0, dev: G.Input.byId.kb1, hero: G.HEROES[+q.get('h') || 0] }].concat(q.get('p2') ? [{ slot: 1, dev: G.Input.byId.kb2, hero: G.HEROES[+q.get('h2') || 1] }] : [])
+    .concat([1, 2, 3, 4, 5].slice(0, +q.get('cpu') || 0).map((k) => ({ slot: k + (q.get('p2') ? 1 : 0), bot: true, hero: G.HEROES[k % G.HEROES.length] }))); // &cpu=N: N bots
+  if (q.get('vs')) { testSel.versus = true; testSel.forEach((s, i) => { s.side = i % 2; s.slot = s.side * 3 + (i >> 1); }); } // &vs=1: versus, alternating teams
+  G.setScene(G.scenes[q.get('scene')] ? q.get('scene') : 'boot', q.get('scene') === 'game' ? testSel
+    : q.get('scene') === 'select' && q.get('vs') ? { versus: true } : q.get('scene') === 'victory' ? squad : undefined);
 
   if (q.get('meter') && G.sceneName === 'game') for (const p of G.scene.players) p.meter = +q.get('meter');
   // ---- dev/test hooks: ?bot=1 makes keyboard players play by themselves, ?sim=N fast-forwards N ticks
@@ -136,8 +137,10 @@
   function tick() {
     if (bot) botTick();
     if (script.length) scriptTick();
+    G.Touch && G.Touch.update();
     G.Input.update();
     G.scene.update();
+    G.Achievements && G.Achievements.updateToast();
     G.updateFade();
     G.frame++;
   }
@@ -151,6 +154,7 @@
     showLogo(G.logoReq);
     if (introEl) introEl.style.display = G.sceneName === 'boot' ? 'block' : 'none'; // animated background of the opening screen (art/title.gif)
     if (G.R3.ok) { try { G.R3.frame(G.R3.req); } catch (e) { G.errors.push(String(e.stack || e).slice(0, 300)); G.R3.ok = false; } }
+    G.Achievements && G.Achievements.drawToast(ctx);
     if (G.fade.a > 0) { ctx.fillStyle = `rgba(8,4,16,${G.fade.a})`; ctx.fillRect(0, 0, G.W, G.H); }
     if (G.errors.length) G.errors.slice(-4).forEach((e, i) => G.text(ctx, e.slice(0, 78), 2, 60 + i * 9, { c: '#ff4040', ol: '#000' }));
   }

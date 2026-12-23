@@ -2,7 +2,9 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Power Rangers: Forever Morphin</title>
   <!-- link preview (WhatsApp, Discord...): needs full addresses -->
   <meta name="description" content="Quando as fronteiras entre os mundos começarem a ruir, antigas lendas voltarão a caminhar entre os vivos. Heróis de eras esquecidas retornarão, e aquilo que por séculos existiu apenas nos mitos finalmente se tornará realidade." />
@@ -16,7 +18,7 @@
   <meta property="og:image:height" content="675" />
   <meta name="twitter:card" content="summary_large_image" />
   <style>
-    html, body { margin: 0; height: 100%; background: #07030e; overflow: hidden; }
+    html, body { margin: 0; height: 100%; background: #07030e; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     #wrap { position: absolute; /* placed on whole screen pixels by main.js */ box-shadow: 0 0 60px rgba(255, 64, 160, 0.15); }
     #wrap canvas { position: absolute; left: 0; top: 0; display: block; }
     #wrap canvas { image-rendering: crisp-edges; image-rendering: pixelated; }
@@ -41,9 +43,11 @@
   <script src="js/enemies.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/input.js"></script>
+  <script src="js/touch.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/settings.js"></script>
   <script src="js/save.js"></script>
+  <script src="js/achievements.js"></script>
   <script src="js/stage.js"></script>
   <script src="js/render3d.js"></script>
   <script src="js/r3d/wetfloor.js"></script>

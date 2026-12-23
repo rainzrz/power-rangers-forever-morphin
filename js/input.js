@@ -1,19 +1,19 @@
 'use strict';
 // Input: 2 keyboard layouts + up to 4 gamepads, each as an independent "device" for local co-op
 (function () {
-  const BTN = ['left', 'right', 'up', 'down', 'attack', 'jump', 'special', 'start', 'back', 'run', 'morph'];
+  const BTN = ['left', 'right', 'up', 'down', 'attack', 'jump', 'special', 'start', 'back', 'run', 'morph', 'block'];
   const KB = {
     kb1: {
       name: 'TECLADO 1', left: ['KeyA'], right: ['KeyD'], up: ['KeyW'], down: ['KeyS'],
       attack: ['KeyJ'], jump: ['KeyK', 'Space'], special: ['KeyL'], start: ['Enter'], back: ['Escape', 'Backspace'],
-      run: ['ShiftLeft'], morph: ['Tab'],
-      hint: 'WASD  J:SOCO  K:PULO  L:ESPECIAL',
+      run: ['ShiftLeft'], morph: ['Tab'], block: ['KeyI'],
+      hint: 'WASD  J:SOCO  K:PULO  L:ESPECIAL  I:DEFESA',
     },
     kb2: {
       name: 'TECLADO 2', left: ['ArrowLeft'], right: ['ArrowRight'], up: ['ArrowUp'], down: ['ArrowDown'],
       attack: ['Numpad1', 'Period'], jump: ['Numpad2', 'Slash'], special: ['Numpad3', 'Comma'],
       start: ['NumpadEnter', 'Numpad0'], back: ['NumpadDecimal'],
-      run: ['ShiftRight'], morph: ['Numpad5', 'KeyP'],
+      run: ['ShiftRight'], morph: ['Numpad5', 'KeyP'], block: ['Numpad4', 'ControlRight'],
       hint: 'SETAS  1/. SOCO  2// PULO  3/, ESP',
     },
   };
@@ -47,8 +47,9 @@
   window.addEventListener('mousedown', () => G.Audio && G.Audio.init());
   window.addEventListener('gamepadconnected', () => G.Audio && G.Audio.init());
 
-  // ---- mouse (menus only), in the 480x270 logical coordinates. click/right/moved/wheel last exactly one tick.
-  const M = (I.mouse = { x: -1, y: -1, down: false, click: false, right: false, moved: false, wheel: 0, hot: false });
+  // ---- mouse, in the 480x270 logical coordinates. click/right/moved/wheel last exactly one tick.
+  // In a match it is also part of keyboard 1: left button = attack, right button = block (held).
+  const M = (I.mouse = { x: -1, y: -1, down: false, rdown: false, click: false, right: false, moved: false, wheel: 0, hot: false });
   const pend = { click: false, right: false, moved: false, wheel: 0 };
   const screen = document.getElementById('game');
   function place(e) {
@@ -58,10 +59,10 @@
   window.addEventListener('mousemove', (e) => { place(e); pend.moved = true; });
   window.addEventListener('mousedown', (e) => {
     place(e);
-    if (e.button === 0) { M.down = true; pend.click = true; } else if (e.button === 2) pend.right = true;
+    if (e.button === 0) { M.down = true; pend.click = true; } else if (e.button === 2) { M.rdown = true; pend.right = true; }
   });
-  window.addEventListener('mouseup', (e) => { if (e.button === 0) M.down = false; });
-  window.addEventListener('blur', () => { M.down = false; });
+  window.addEventListener('mouseup', (e) => { if (e.button === 0) M.down = false; else if (e.button === 2) M.rdown = false; });
+  window.addEventListener('blur', () => { M.down = M.rdown = false; });
   window.addEventListener('wheel', (e) => { pend.wheel = Math.sign(e.deltaY); }, { passive: true });
   window.addEventListener('contextmenu', (e) => e.preventDefault()); // right click = back
   M.over = (x, y, w, h) => {
@@ -86,15 +87,18 @@
   }
   I.toggleFullscreen = toggleFullscreen;
 
+  // the mouse plays (keyboard 1) only in a running match: in the menus it keeps clicking options
+  const mousePlays = () => { const g = G.sceneName === 'game' && G.scene; return !!(g && !g.paused && g.state !== 'over'); };
   I.update = () => {
     updateMouse();
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [], mp = mousePlays();
     for (const d of I.devices) {
       const prev = {};
       BTN.forEach((b) => (prev[b] = d.s[b]));
       if (d.type === 'kb') {
         const m = KB[d.id];
         BTN.forEach((b) => (d.s[b] = m[b].some((c) => keys[c])));
+        if (d.id === 'kb1' && mp) { d.s.attack = d.s.attack || M.down; d.s.block = d.s.block || M.rdown; }
       } else {
         const gp = pads && pads[d.index];
         d.connected = !!(gp && gp.connected);
@@ -111,6 +115,7 @@
           d.s.attack = bt(2) || bt(3);
           d.s.run = bt(5) || bt(7);
           d.s.morph = bt(4);
+          d.s.block = bt(6); // LT
           d.s.start = bt(9);
           d.s.back = bt(8);
         } else BTN.forEach((b) => (d.s[b] = false));
@@ -126,7 +131,7 @@
 
   // any device pressed button -> device or null
   I.any = (b) => I.devices.find((d) => d.p[b]) || null;
-  I.hint = (id) => (KB[id] ? KB[id].hint : 'X/Y:SOCO  A:PULO  B:ESPECIAL');
+  I.hint = (id) => (KB[id] ? KB[id].hint : 'X/Y:SOCO  A:PULO  B:ESPECIAL  LT:DEFESA');
   I.rumble = (d, strong = 0.5, ms = 120) => {
     if (!G.Settings.rumble || !d || d.type !== 'gp' || !d.pad || !d.pad.vibrationActuator) return;
     try { d.pad.vibrationActuator.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: strong * 0.6 }); } catch (e) { /* ignore */ }

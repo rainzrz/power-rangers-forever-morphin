@@ -2,7 +2,7 @@
 
 # folder name -> short name on the player card (up to 8 letters), in the order of the team picker
 TEAMS = [
-    ('Mighty Morphin', 'MMPR'), ('Alien Rangers', 'ALIEN'), ('Zeo', 'ZEO'), ('Turbo', 'TURBO'), ('In Space', 'IN SPACE'),
+    ('Mighty Morphin', 'MIGHTY MORPHIN'), ('Alien Rangers', 'ALIEN'), ('Zeo', 'ZEO'), ('Turbo', 'TURBO'), ('In Space', 'IN SPACE'),
     ('Lost Galaxy', 'GALAXY'), ('Lightspeed Rescue', 'RESCUE'), ('Time Force', 'TIME F.'), ('Wild Force', 'WILD F.'),
     ('Ninja Storm', 'N.STORM'), ('Dino Thunder', 'D.THUND.'), ('SPD', 'SPD'), ('Mystic Force', 'MYSTIC'),
     ('Operation Overdrive', 'OVERDR.'), ('Jungle Fury', 'JUNGLE'), ('RPM', 'RPM'), ('Samurai', 'SAMURAI'),

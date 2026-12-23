@@ -20,9 +20,10 @@ Se o navegador não tiver WebGL, o jogo volta sozinho para o renderizador 2D ori
 | Ação | Teclado 1 | Teclado 2 | Controle |
 |---|---|---|---|
 | Mover | WASD | Setas | D-pad / analógico |
-| Soco / combo | J | Num1 ou `.` | X / Y |
+| Soco / combo | J ou clique esquerdo | Num1 ou `.` | X / Y |
 | Pulo | K ou Espaço | Num2 ou `/` | A |
 | Especial | L | Num3 ou `,` | B |
+| Defesa (segurar) | I ou clique direito | Num4 ou Ctrl direito | LT |
 | Correr (segurar) | Shift esquerdo | Shift direito | RB / RT |
 | Forma humana / ranger | Tab | Num5 ou P | LB |
 | Start / Pausa | Enter (ou Esc) | Num Enter / Num0 | Start |
@@ -36,10 +37,13 @@ Se o navegador não tiver WebGL, o jogo volta sozinho para o renderizador 2D ori
 | Impacto no chão | Pulo + especial (gasta meia barra) |
 | Agarrar | Andar contra o inimigo. Soco x3, ou pulo para arremessar (segurar para trás inverte o lado) |
 | Golpe flamejante / Super | Especial com 1 barra / com 2 barras |
+| Defesa | Segurar o botão de defesa. Só para golpes de frente: o ranger toma só um pouco de dano e é empurrado. Cada golpe gasta a guarda; se ela acaba, a guarda quebra e o ranger fica tonto. A explosão de fogo do Goldar não dá para bloquear |
+
+**Celular / tablet:** durante a partida aparecem controles de toque. À esquerda fica um analógico (ele nasce onde o dedo encosta; dois toques rápidos para o lado correm). À direita ficam SOCO, PULO, ESPECIAL, DEFESA, CORRER (segurar) e MORFAR, e o PAUSA fica embaixo do HUD. Quem joga pelo toque é o jogador do Teclado 1. Nos menus, basta tocar nas opções. Com o celular em pé, aparece um aviso para girar. Para ver os controles no PC, use `?touch=1`.
 
 Em **Configurações** (menu principal ou pausa) ficam os volumes (geral, música e efeitos), mudo, tela cheia, filtro CRT e vibração do controle; tudo, menos a tela cheia, fica salvo no navegador.
 
-Os menus também funcionam com o **mouse**: clique esquerdo escolhe, clique direito volta, e as barras de volume podem ser arrastadas. Na escolha de heróis o mouse é do jogador do Teclado 1.
+Os menus também funcionam com o **mouse**: clique esquerdo escolhe, clique direito volta, e as barras de volume podem ser arrastadas. Na escolha de heróis o mouse é do jogador do Teclado 1. Durante a partida, o mouse também é do Teclado 1: clique esquerdo bate e clique direito defende.
 
 Atalhos globais: `M` deixa o jogo mudo, `F2` ativa a tela cheia e `F3` mostra o debug.
 
@@ -71,7 +75,10 @@ Atalhos globais: `M` deixa o jogo mudo, `F2` ativa a tela cheia e `F3` mostra o 
 
 - **Chefe GOLDAR:** espada, soco, voadora, bola de fogo e explosão de fogo em volta (só dá para evitar pulando). Invoca Putties e entra em fúria a 50% de vida: a espada pega fogo e ele solta 3 bolas de fogo.
 - **Fase:** atravessa rua neon, docas e praça. Tem travas de tela por onda, indicador "GO!", caixas e barris quebráveis com itens (vida, energia e moedas) e parallax.
-- **HUD por jogador:** retrato, vidas, pontuação, vida segmentada, medidor de especial com 2 cargas e contador de hits. O chefe tem barra própria.
+- **Mais rangers, mais inimigos:** cada grupo de inimigos é multiplicado pelo número de rangers na partida (bots contam). A vida de cada inimigo cresce 50% por ranger a mais (2 rangers = x1,5; 4 = x2,5), e a do chefe é multiplicada pelo número de rangers. Só cabem 4 + 2 por ranger inimigos na tela ao mesmo tempo; os outros esperam a vez. Os números ficam em `HP_PER_RANGER` e `BOSS_HP_PER_RANGER`, no `js/game.js` (com `HP_PER_RANGER = 1`, 2 rangers = vida x2).
+- **Bots:** cada bot vai num inimigo diferente (no máximo dois no mesmo, e só quando há mais rangers que inimigos). Inimigo que um jogador já está enfrentando fica para ele. Quem fica sem inimigo espera a vez um pouco afastado. Contra o chefe, cada um tem uma função. Os bots defendem boa parte dos golpes que veem chegando. Sem luta, cada um anda por conta própria: escolhe de tempos em tempos um lugar perto do grupo e alcança os outros com atraso, em vez de copiar os passos do jogador.
+- **Versus (Modos Bônus):** jogador contra jogador, até 3 x 3. Na seleção, as janelas 1 a 3 são o Time Azul e as janelas 4 a 6 o Time Vermelho. Cada jogador que entra vai para o time com menos gente, e os bots completam os times (o mesmo ranger pode estar nos dois lados). A luta é numa arena parada, com uma vida por round; ganha quem vencer 2 rounds.
+- **HUD por jogador:** painel do ranger (o `_painel.png` da seleção, recortado no rosto; sem painel, o capacete), vidas, pontuação, vida segmentada, medidor de especial com 2 cargas e contador de hits. O chefe tem barra própria.
 - **Fim de partida:** continue com contagem regressiva, game over e tela de vitória com destaque para o MVP.
 - **Entrada no meio da partida:** basta apertar Start num controle livre.
 
@@ -129,7 +136,8 @@ js/sprites.js   desenhos pequenos feitos de texto (itens, caixas, barris)
 js/data.js      textos da história e do chefe
 js/enemies.js   inimigos e chefe: sprites, animações, golpes e atributos
 js/audio.js     trilha sonora (tabela TRACKS → art/Soundtracks), SFX (WebAudio) e chiptune de reserva
-js/input.js     2 teclados + 4 gamepads
+js/input.js     2 teclados + 4 gamepads (+ mouse do Teclado 1 na partida)
+js/touch.js     controles de toque do celular (apertam as teclas do Teclado 1)
 js/settings.js  menu de configurações e preferências salvas
 js/stage.js     cenário procedural (pinturas pixel-art + layout usado pelo 3D)
 js/art.js       carrega art/pack.js (cenário e objetos)
@@ -152,6 +160,8 @@ Para regerar o `vendor/three.bundle.js`, rode `cd tools/three-build && npm insta
 ## Testes automáticos (por parâmetros na URL)
 - `?scene=game&p2=1&bot=1&sim=3000&freeze=1&debug=1`: dois bots jogam 3000 ticks.
 - `&wave=5`: começa direto na luta com o chefe.
+- `&cpu=N`: N bots no time. `&vs=1`: versus, com os times alternados (`?scene=game&vs=1&cpu=5` = 3 x 3). `?scene=select&vs=1` abre a seleção do versus.
+- `?touch=1`: mostra os controles de toque no PC.
 - `&h=0..5` e `&h2=0..5`: escolhem os heróis.
 - `?keys=10:Enter,80:Enter,...`: aperta teclas em ticks definidos.
 - `&meter=100`, `&squad=3` (telas de vitória/game over), `&seen=1` (lista os golpes usados pelos bots), `&stop=throw:12` (pausa no momento do golpe, também dos inimigos: `bfire:10`, `bomb:5`).

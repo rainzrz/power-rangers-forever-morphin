@@ -30,6 +30,7 @@
     hurt2: once(seq('hit_low', [8, 5, 6])),
     hurtback: once(seq('hit_back', [8, 5, 6])),
     stun: loop(seq('stun', [4, 4])),
+    guard: loop([['stun_01', 60]]), // block: there is no drawn block pose, the guard stance of the stun reads as one
     fall: once(seq('knockdown', [8, 8])),
     bounce: once(seq('knockdown', [8], 3)),
     down: once(seq('knockdown', [5, 8], 4)),
@@ -198,11 +199,11 @@
   // damage everything standing around a point of the floor
   function strike(p, x, y, rx, ry, d) {
     if (p.atk) p.atk.count++;
-    for (const e of p.scene.enemies) if (e.inv <= 0 && e.hittable() && Math.abs(e.x - x) < rx + e.hw && Math.abs(e.y - y) < ry + e.dr) p.scene.resolveHit(p, e, d);
+    for (const e of p.scene.foes(p)) if (e.inv <= 0 && e.hittable() && Math.abs(e.x - x) < rx + e.hw && Math.abs(e.y - y) < ry + e.dr) p.scene.resolveHit(p, e, d);
   }
   // where the n-th strike lands: on an enemy in range, or on a fixed pattern around the ranger
   function spot(p, n) {
-    const L = p.scene.enemies.filter((e) => e.hp > 0 && e.hittable() && Math.abs(e.x - p.x) < 190 && Math.abs(e.y - p.y) < 62).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
+    const L = p.scene.foes(p).filter((e) => e.hp > 0 && e.hittable() && Math.abs(e.x - p.x) < 190 && Math.abs(e.y - p.y) < 62).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x));
     if (L.length) { const e = L[n % L.length]; return [e.x, e.y]; }
     return [G.clamp(p.x + [70, -70, 120, -120, 40][n % 5], p.scene.camX + 20, p.scene.camX + G.W - 20), p.y];
   }
