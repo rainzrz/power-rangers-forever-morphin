@@ -57,11 +57,11 @@
   }).then(() => G.loadImg(G.PACKS[id].img).then((im) => { const T = G.PACKS[id].frames; delete G.PACKS[id]; return { im, T }; })));
   // {name: CastFrame} of a character, in one of its skins (0 = its own colours)
   const sets = {};
-  C.frames = (c, skin = 0) => {
-    const key = c.id + ':' + skin;
+  C.frames = (c, skin = 0, sc = 1) => {
+    const key = c.id + ':' + skin + (sc !== 1 ? ':x' + sc : '');
     return sets[key] || (sets[key] = Promise.all(c.packs.map(loadFile)).then((L) => {
       const sk = skin && c.skins[skin - 1], map = sk ? new Map(sk.map) : null, out = {};
-      for (const { im, T } of L) for (const n in T) out[n] = new CastFrame(im, T[n], c.k || 1, map);
+      for (const { im, T } of L) for (const n in T) out[n] = new CastFrame(im, T[n], (c.k || 1) * sc, map);
       return out;
     }));
   };
@@ -121,10 +121,11 @@
   };
   const loaded = {};
   // def for G.Enemy from a cast entry: hp, speed, moves; as = 'boss' makes any of them a boss (boss bar, armour)
-  C.enemy = (id, as) => {
-    const key = id + ':' + (as || '');
+  // sc: drawn bigger (the giants of the zord battles)
+  C.enemy = (id, as, sc = 1) => {
+    const key = id + ':' + (as || '') + (sc !== 1 ? ':x' + sc : '');
     return loaded[key] || (loaded[key] = (async () => {
-      const c = C.byId(id), fr = await C.frames(c), K = KIND[as || c.cat] || KIND.enemy, k = c.k || 1;
+      const c = C.byId(id), fr = await C.frames(c, 0, sc), K = KIND[as || c.cat] || KIND.enemy, k = (c.k || 1) * sc;
       const idle = fr[nums(fr, c.roles.idle)[0]] || fr[first(fr)];
       const tall = Math.min(170, Math.max(30, idle ? idle.oy : 54));
       const big = tall / 56;
@@ -145,13 +146,13 @@
         const heavy = /finisher|heavy|smash|slam|pound|charge|special|super|uppercut/.test(parts[0]);
         const m = move(fr, parts, { art: !ranged, d: { dmg: Math.round(K.dmg * (heavy ? 1.5 : 1) * (1 + (tier - 1) * 0.25)), reach: [0, ranged ? reach * 2.2 : reach], zr: [4, Math.round(tall)], dy: 14 + (big > 1.4 ? 8 : 0), knock: heavy, kbx: heavy ? 3.4 : undefined, kbz: heavy ? 3.6 : undefined, sfx: heavy ? 'hit2' : /slash|swing|katana|sword|axe|cut/.test(parts[0]) ? 'slash' : 'hit', hs: heavy ? 7 : 4, shake: big > 1.4 && heavy ? 3 : 0 } });
         if (!m) return;
-        const name = 'cast:' + id + ':' + i;
+        const name = 'cast:' + id + (sc !== 1 ? 'x' + sc : '') + ':' + i;
         G.ATTACKS[name] = m;
         def.attacks.push(name);
       });
       if (!def.attacks.length) { // nothing drawn as an attack: shove with the idle pose
-        G.ATTACKS['cast:' + id + ':0'] = move(fr, [c.roles.idle || anim0(fr)], { d: { dmg: K.dmg, reach: [0, reach] } }) || { f: [[first(fr), 20]], act: 0, dmg: K.dmg, reach: [0, reach], zr: [0, 60] };
-        def.attacks.push('cast:' + id + ':0');
+        G.ATTACKS['cast:' + id + (sc !== 1 ? 'x' + sc : '') + ':0'] = move(fr, [c.roles.idle || anim0(fr)], { d: { dmg: K.dmg, reach: [0, reach] } }) || { f: [[first(fr), 20]], act: 0, dmg: K.dmg, reach: [0, reach], zr: [0, 60] };
+        def.attacks.push('cast:' + id + (sc !== 1 ? 'x' + sc : '') + ':0');
       }
       def.face = null;
       def.portraitBig = portraitOf(idle);
@@ -171,10 +172,10 @@
 
   // ---------- guest heroes: a def the Player class can use ----------
   const GLOW = ['#60b0ff', '#ff8030', '#80ff90', '#ff90d0', '#ffe060', '#c090ff', '#70fff0'];
-  C.hero = (id, skin = 0) => {
-    const key = id + ':hero:' + skin;
+  C.hero = (id, skin = 0, sc = 1) => {
+    const key = id + ':hero:' + skin + (sc !== 1 ? ':x' + sc : '');
     return loaded[key] || (loaded[key] = (async () => {
-      const c = C.byId(id), fr = await C.frames(c, skin), R = c.roles, k = c.k || 1;
+      const c = C.byId(id), fr = await C.frames(c, skin, sc), R = c.roles, k = (c.k || 1) * sc;
       const base = anims(c, fr);
       const A = (a, t, alt) => (a && nums(fr, a).length ? cells(fr, a, t) : alt);
       const idleF = base.idle.f;
@@ -231,12 +232,20 @@
       };
       def.portrait = portraitOf(idle0); def.portraitBig = def.portrait;
       def.portrait = smallPortrait(idle0);
+      if (c.cat === 'zord') { def.portrait = fitPortrait(idle0, 20); def.portraitBig = fitPortrait(idle0, 48); }
       // its own portrait (_painel.png, cut from the TMNT character select by tools/cut_guest_portraits.py): select screen, HUD, talk
       const pic = await img(c.src + '/_painel.png').catch(() => null);
       if (pic) { def.panel = pic; def.portraitBig = pic; }
       return def;
     })());
   };
+  // the whole figure shrunk into a square (zords: their head is a small part of a tall drawing)
+  function fitPortrait(fr, S) {
+    const c = G.makeCanvas(S, S), x = c.getContext('2d');
+    if (fr) { const z = (S - 2) / Math.max(fr.w, fr.h); x.imageSmoothingEnabled = true; x.drawImage(fr.c, (S - fr.w * z) / 2, S - 1 - fr.h * z, fr.w * z, fr.h * z); }
+    c.headX = S / 2;
+    return c;
+  }
   // 20x20 head of the HUD panel
   function smallPortrait(fr) {
     const c = G.makeCanvas(20, 20), x = c.getContext('2d');
@@ -254,11 +263,15 @@
     }
     update(sc) {
       this.t++;
+      // a fight close by: run away from it (to the other side of the screen), quicker
+      const foe = (sc.enemies || []).find((e) => !e.remove && e.hp > 0 && Math.abs(e.x - this.x) < 90 && Math.abs(e.y - this.y) < 50);
+      if (foe && !(this.goal && this.goal.run)) { const dir = this.x < foe.x ? -1 : 1; this.goal = { x: this.x + dir * G.rnd(140, 220), y: G.clamp(this.y + G.rnd(-20, 20), G.FLOOR_TOP + 4, G.FLOOR_BOT - 4), run: true }; }
+      const sp = this.goal && this.goal.run ? 1.6 : 0.6;
       if (!this.goal && this.t % 240 === 0 && Math.random() < 0.5 && this.def.anims.walk !== this.def.anims.idle) this.goal = { x: G.clamp(this.x + G.rnd(-80, 80), sc.camX + 20, sc.camX + G.W - 20), y: G.rnd(G.FLOOR_TOP + 8, G.FLOOR_BOT - 4) };
       if (this.goal) {
         const dx = this.goal.x - this.x, dy = this.goal.y - this.y;
         if (Math.abs(dx) < 2 && Math.abs(dy) < 2) this.goal = null;
-        else { this.x += Math.sign(dx) * Math.min(0.6, Math.abs(dx)); this.y += Math.sign(dy) * Math.min(0.35, Math.abs(dy)); if (Math.abs(dx) > 1) this.facing = Math.sign(dx); }
+        else { this.x += Math.sign(dx) * Math.min(sp, Math.abs(dx)); this.y += Math.sign(dy) * Math.min(0.35, Math.abs(dy)); if (Math.abs(dx) > 1) this.facing = Math.sign(dx); }
       }
       const A = this.goal ? this.def.anims.walk : this.def.anims.idle;
       let tot = 0; for (const f of A.f) tot += f[1];

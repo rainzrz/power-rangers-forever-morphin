@@ -1,0 +1,177 @@
+// Atmosphere of a picture stage: weather and particles, lights in the dark, light shafts, fog, a colour grade,
+// silhouettes passing in front (parallax) and lightning. One per phase, from its `amb` (js/story.js).
+(() => {
+  const A = G.Ambience = {};
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  let lightCv = null;
+  const lightCanvas = () => {
+    if (!lightCv || lightCv.width !== G.W) lightCv = G.makeCanvas(G.W, G.H);
+    return lightCv;
+  };
+  const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+
+  // kinds of particles: how they are born, move and are drawn (screen space; `d` = depth, how much the camera moves them)
+  const KINDS = {
+    rain: {
+      born: (p, top) => { p.x = rnd(-20, G.W + 40); p.y = top ? rnd(-G.H, G.H) : rnd(-40, -5); p.d = rnd(0.6, 1.4); p.vx = -1.6 * p.d; p.vy = 7 * p.d; p.l = 6 + 6 * p.d; },
+      move: (p) => { p.x += p.vx; p.y += p.vy; if (p.y > G.FLOOR_TOP + (p.d - 0.6) * 110 + 20) { p.splash = 6; return false; } return true; },
+      draw: (ctx, p, S) => { ctx.strokeStyle = rgba(S.rainC || '#a8c0ff', 0.25 + 0.25 * p.d); ctx.lineWidth = p.d > 1 ? 1.2 : 0.8; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * p.l / p.vy, p.y - p.l); ctx.stroke(); },
+    },
+    snow: {
+      born: (p, top) => { p.x = rnd(0, G.W); p.y = top ? rnd(0, G.H) : -4; p.d = rnd(0.5, 1.3); p.vy = 0.5 * p.d; p.ph = rnd(0, 6); },
+      move: (p, t) => { p.y += p.vy; p.x += Math.sin(t * 0.03 + p.ph) * 0.4; return p.y < G.H; },
+      draw: (ctx, p) => { ctx.fillStyle = `rgba(255,255,255,${0.5 + 0.3 * p.d})`; ctx.fillRect(p.x, p.y, p.d > 1 ? 2 : 1, p.d > 1 ? 2 : 1); },
+    },
+    embers: {
+      born: (p, top) => { p.x = rnd(0, G.W); p.y = top ? rnd(0, G.H) : G.H + 4; p.d = rnd(0.5, 1.4); p.vy = -rnd(0.3, 1) * p.d; p.ph = rnd(0, 6); p.life = rnd(160, 320); },
+      move: (p, t) => { p.y += p.vy; p.x += Math.sin(t * 0.05 + p.ph) * 0.5; return --p.life > 0 && p.y > -4; },
+      draw: (ctx, p, S, t) => {
+        const f = 0.6 + 0.4 * Math.sin(t * 0.2 + p.ph), r = 1.5 + 2.5 * p.d;
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 2.5);
+        g.addColorStop(0, rgba(S.emberC || '#ffb040', 0.9 * f)); g.addColorStop(1, rgba(S.emberC || '#ff5010', 0));
+        ctx.fillStyle = g; ctx.fillRect(p.x - r * 2.5, p.y - r * 2.5, r * 5, r * 5);
+      },
+      glow: true,
+    },
+    dust: {
+      born: (p) => { p.x = rnd(0, G.W); p.y = rnd(20, G.H - 20); p.d = rnd(0.4, 1.2); p.vx = rnd(-0.15, 0.15); p.vy = rnd(-0.12, 0.05); p.ph = rnd(0, 6); p.life = rnd(300, 700); },
+      move: (p, t) => { p.x += p.vx + Math.sin(t * 0.01 + p.ph) * 0.1; p.y += p.vy; return --p.life > 0; },
+      draw: (ctx, p, S, t) => { const a = Math.min(1, p.life / 60) * (0.25 + 0.25 * Math.sin(t * 0.04 + p.ph)) + 0.1; ctx.fillStyle = rgba(S.dustC || '#fff2d0', a); ctx.fillRect(p.x, p.y, p.d > 0.9 ? 2 : 1, p.d > 0.9 ? 2 : 1); },
+      glow: true,
+    },
+    leaves: {
+      born: (p, top) => { p.x = top ? rnd(0, G.W) : G.W + 10; p.y = top ? rnd(0, G.H) : rnd(-20, G.H * 0.6); p.d = rnd(0.6, 1.4); p.vx = -rnd(0.6, 1.6) * p.d; p.vy = rnd(0.2, 0.6); p.ph = rnd(0, 6); p.c = ['#5a8a30', '#8aa040', '#c08a30', '#a05a20'][(Math.random() * 4) | 0]; },
+      move: (p, t) => { p.x += p.vx; p.y += p.vy + Math.sin(t * 0.06 + p.ph) * 0.6; return p.x > -10 && p.y < G.H; },
+      draw: (ctx, p, S, t) => { const w = Math.max(1, Math.abs(Math.sin(t * 0.08 + p.ph)) * 4 * p.d); ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, w, 2 * p.d); },
+    },
+    bubbles: {
+      born: (p, top) => { p.x = rnd(0, G.W); p.y = top ? rnd(G.FLOOR_TOP, G.H) : G.H + 2; p.d = rnd(0.6, 1.3); p.vy = -rnd(0.2, 0.5); p.ph = rnd(0, 6); p.life = rnd(60, 200); },
+      move: (p, t) => { p.y += p.vy; p.x += Math.sin(t * 0.08 + p.ph) * 0.2; return --p.life > 0; },
+      draw: (ctx, p, S) => { ctx.strokeStyle = rgba(S.bubbleC || '#a0ffa0', 0.5); ctx.lineWidth = 0.7; ctx.beginPath(); ctx.arc(p.x, p.y, 1 + p.d, 0, Math.PI * 2); ctx.stroke(); },
+    },
+    fireflies: {
+      born: (p) => { p.x = rnd(0, G.W); p.y = rnd(40, G.FLOOR_BOT); p.d = rnd(0.6, 1.2); p.ph = rnd(0, 6); p.vx = rnd(-0.3, 0.3); p.vy = rnd(-0.2, 0.2); p.life = rnd(300, 600); },
+      move: (p, t) => { p.x += p.vx + Math.sin(t * 0.02 + p.ph) * 0.3; p.y += p.vy + Math.cos(t * 0.03 + p.ph) * 0.2; return --p.life > 0; },
+      draw: (ctx, p, S, t) => {
+        const f = Math.max(0, Math.sin(t * 0.05 + p.ph)), r = 6;
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+        g.addColorStop(0, rgba(S.flyC || '#c0ff60', 0.8 * f)); g.addColorStop(1, rgba(S.flyC || '#c0ff60', 0));
+        ctx.fillStyle = g; ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
+      },
+      glow: true,
+    },
+  };
+
+  // silhouettes passing in front, faster than the stage (parallax), at the bottom and the top of the screen
+  const FG = {
+    pillars(ctx, x, h, c) { ctx.fillStyle = c; ctx.fillRect(x, 0, 18, G.H); ctx.fillRect(x - 4, 0, 26, 10); ctx.fillRect(x - 4, G.H - 14, 26, 14); },
+    pipes(ctx, x, h, c) { ctx.fillStyle = c; ctx.fillRect(x, 0, 12, G.H); ctx.fillRect(x - 3, 40 + h * 60, 18, 6); ctx.fillRect(x - 3, 160 + h * 40, 18, 6); ctx.fillRect(x + 12, 18 + h * 30, 50, 7); },
+    lamps(ctx, x, h, c) { ctx.fillStyle = c; ctx.fillRect(x, 30, 5, G.H); ctx.fillRect(x - 14, 28, 24, 4); ctx.fillRect(x - 16, 32, 8, 3); },
+    foliage(ctx, x, h, c) { ctx.fillStyle = c; for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.ellipse(x + i * 9 - 27, G.H - 6 - ((i * 37) % 17) - h * 10, 16, 26 + ((i * 13) % 12), (i - 3) * 0.2, 0, Math.PI * 2); ctx.fill(); } },
+    chains(ctx, x, h, c) { ctx.strokeStyle = c; ctx.lineWidth = 3; const L = 60 + h * 90; for (let y = 0; y < L; y += 7) { ctx.strokeRect(x - 2 + ((y / 7) % 2) * 1, y, 5, 8); } ctx.fillStyle = c; ctx.fillRect(x - 6, L, 14, 10); },
+    rails(ctx, x, h, c) { ctx.fillStyle = c; ctx.fillRect(x, G.H - 40, 6, 40); ctx.fillRect(x - 40, G.H - 40, 90, 4); ctx.fillRect(x - 40, G.H - 24, 90, 3); },
+    tubes(ctx, x, h, c, t, S) { ctx.fillStyle = c; ctx.fillRect(x, 0, 30, G.H); ctx.fillStyle = rgba(S.tubeC || '#40ff90', 0.35 + 0.15 * Math.sin(t * 0.05 + x)); ctx.fillRect(x + 6, 30, 18, G.H - 70); ctx.fillStyle = c; ctx.fillRect(x + 6, 60 + h * 40, 18, 3); },
+  };
+
+  A.make = (S) => {
+    if (!S) return null;
+    const P = [], splashes = [];
+    let lastCam = null, flash = 0, nextBolt = 200;
+    for (const k in KINDS) if (S[k]) for (let i = 0; i < S[k]; i++) { const p = { k }; KINDS[k].born(p, true); P.push(p); }
+    const amb = {
+      spec: S,
+      update(camX, t, sc) {
+        const dc = lastCam === null ? 0 : camX - lastCam; lastCam = camX;
+        for (let i = 0; i < P.length; i++) {
+          const p = P[i], K = KINDS[p.k];
+          p.x -= dc * (p.d || 1);
+          if (p.x < -30) p.x += G.W + 60; else if (p.x > G.W + 30) p.x -= G.W + 60;
+          if (!K.move(p, t)) { if (p.splash) { splashes.push({ x: p.x, y: p.y, t: 6 }); p.splash = 0; } K.born(p, false); }
+        }
+        for (let i = splashes.length - 1; i >= 0; i--) { splashes[i].x -= dc; if (--splashes[i].t <= 0) splashes.splice(i, 1); }
+        if (S.storm && --nextBolt <= 0) { flash = 14; nextBolt = G.rndi(240, 700); G.Audio && G.Audio.sfx && setTimeout(() => G.Audio.sfx('boom'), 300); }
+        if (flash > 0) flash--;
+      },
+      // behind the fighters: light shafts and the low fog
+      back(ctx, camX, t) {
+        if (S.shafts) {
+          const sh = S.shafts, every = sh.every || 260;
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          for (let wx = Math.floor((camX * 0.9) / every) * every - every; wx < camX * 0.9 + G.W + every; wx += every) {
+            const x = wx - camX * 0.9, a = (sh.a || 0.1) * (0.75 + 0.25 * Math.sin(t * 0.015 + wx));
+            const g = ctx.createLinearGradient(0, 0, 0, G.H);
+            g.addColorStop(0, rgba(sh.c || '#fff0c0', a)); g.addColorStop(1, rgba(sh.c || '#fff0c0', 0));
+            ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 40, 0); ctx.lineTo(x + 130, G.H); ctx.lineTo(x + 50, G.H); ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+        }
+        if (S.fog) {
+          const f = S.fog;
+          for (let i = 0; i < 3; i++) {
+            const y = G.FLOOR_TOP - 30 + i * 30, off = ((t * (0.2 + i * 0.15) + camX * (0.3 + i * 0.2)) % 320);
+            for (let x = -off - 160; x < G.W + 160; x += 320) {
+              const g = ctx.createRadialGradient(x + 160, y, 10, x + 160, y, 170);
+              g.addColorStop(0, rgba(f.c || '#c0c8e0', (f.a || 0.12))); g.addColorStop(1, rgba(f.c || '#c0c8e0', 0));
+              ctx.fillStyle = g; ctx.fillRect(x, y - 60, 320, 120);
+            }
+          }
+        }
+      },
+      // in front of the fighters: weather, silhouettes, the dark with its lights, the grade, lightning, vignette
+      front(ctx, camX, t, sc) {
+        for (const p of P) if (!KINDS[p.k].glow) KINDS[p.k].draw(ctx, p, S, t);
+        ctx.fillStyle = rgba(S.rainC || '#a8c0ff', 0.4);
+        for (const s of splashes) { ctx.fillRect(s.x - (6 - s.t), s.y, 1, 1); ctx.fillRect(s.x + (6 - s.t), s.y, 1, 1); ctx.fillRect(s.x, s.y - (6 - s.t) * 0.5, 1, 1); }
+        // the dark, with holes where the lights are (and a little around the fighters, so they stay readable)
+        if (S.dark) {
+          const L = lightCanvas(), x = L.getContext('2d');
+          x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, G.W, G.H);
+          x.fillStyle = rgba(S.darkC || '#080418', S.dark); x.fillRect(0, 0, G.W, G.H);
+          x.globalCompositeOperation = 'destination-out';
+          const hole = (hx, hy, r, a) => { const g = x.createRadialGradient(hx, hy, 0, hx, hy, r); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(hx - r, hy - r, r * 2, r * 2); };
+          for (const l of lightsOn(camX, t)) hole(l.x, l.y, l.r * 1.2, 0.9 * l.f);
+          if (sc) for (const e of [].concat(sc.players || [], sc.enemies || [])) if (!e.out && !e.remove) hole(e.x - camX, e.y - (e.hh || 40) * 0.6, 60, 0.55);
+          if (flash) { x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, G.W, G.H); }
+          ctx.drawImage(L, 0, 0);
+        }
+        // the lights themselves: coloured, added
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        for (const l of lightsOn(camX, t)) {
+          const g = ctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, l.r);
+          g.addColorStop(0, rgba(l.c, 0.45 * l.f)); g.addColorStop(0.35, rgba(l.c, 0.16 * l.f)); g.addColorStop(1, rgba(l.c, 0));
+          ctx.fillStyle = g; ctx.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2);
+          if (l.cone) { const cg = ctx.createLinearGradient(0, l.y, 0, G.FLOOR_BOT); cg.addColorStop(0, rgba(l.c, 0.18 * l.f)); cg.addColorStop(1, rgba(l.c, 0)); ctx.fillStyle = cg; ctx.beginPath(); ctx.moveTo(l.x - 6, l.y); ctx.lineTo(l.x + 6, l.y); ctx.lineTo(l.x + 60, G.FLOOR_BOT); ctx.lineTo(l.x - 60, G.FLOOR_BOT); ctx.closePath(); ctx.fill(); }
+        }
+        for (const p of P) if (KINDS[p.k].glow) KINDS[p.k].draw(ctx, p, S, t);
+        ctx.restore();
+        // silhouettes in front (they move faster than the stage)
+        if (S.fg) {
+          const every = S.fgEvery || 420, k = 1.5, c = S.fgC || '#06030c';
+          for (let wx = Math.floor((camX * k) / every) * every - every; wx < camX * k + G.W + every; wx += every) {
+            const h = ((wx / every) * 0.618) % 1, x = Math.round(wx - camX * k + h * 120);
+            if (x > -120 && x < G.W + 120) FG[S.fg](ctx, x, Math.abs(h), c, t, S);
+          }
+        }
+        if (S.grade) { ctx.save(); ctx.globalCompositeOperation = S.gradeMode || 'soft-light'; ctx.fillStyle = rgba(S.grade, S.gradeA || 0.3); ctx.fillRect(0, 0, G.W, G.H); ctx.restore(); }
+        if (flash) { ctx.fillStyle = `rgba(220,230,255,${(flash / 14) * 0.55})`; ctx.fillRect(0, 0, G.W, G.H); }
+        // vignette
+        const v = ctx.createRadialGradient(G.W / 2, G.H / 2, G.H * 0.45, G.W / 2, G.H / 2, G.W * 0.62);
+        v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${S.vignette == null ? 0.45 : S.vignette})`);
+        ctx.fillStyle = v; ctx.fillRect(0, 0, G.W, G.H);
+      },
+    };
+    // the lights of the stage repeat every `every` pixels of the stage (lamps, windows, screens), some flicker
+    const lightsOn = (camX, t) => {
+      const out = [];
+      for (const l of S.lights || []) {
+        const every = l.every || 400;
+        for (let wx = Math.floor((camX - l.r) / every) * every + (l.x || 0); wx < camX + G.W + l.r; wx += every) {
+          const n = Math.round(wx / every), fl = l.flick ? (Math.sin(t * 0.3 + n * 7) > 0.85 ? 0.35 : 1) * (0.9 + 0.1 * Math.sin(t * 0.11 + n)) : 1;
+          out.push({ x: wx - camX, y: l.y, r: l.r, c: l.c, f: fl * (l.pulse ? 0.7 + 0.3 * Math.sin(t * l.pulse + n) : 1), cone: l.cone });
+        }
+      }
+      return out;
+    };
+    return amb;
+  };
+})();

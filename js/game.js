@@ -42,6 +42,9 @@
       // story phase (story.js): 0 is the game's own street; the others come loaded in sel.prep
       this.chapter = (sel && sel.chapter) || 0; this.prep = (sel && sel.prep) || null; this.waves = this.prep ? this.prep.waves : WAVES;
       if (this.prep) { this.flat = this.prep.flat; this.props = this.prep.props.map((p) => new G.Prop(p[0], p[1], p[2], p[3])); }
+      // the atmosphere of the phase (ambience.js) and its people
+      this.amb = this.prep && G.Ambience ? G.Ambience.make(this.prep.amb) : null;
+      if (this.prep && this.prep.npcs) this.npcs = this.prep.npcs.map(([d, x], i) => new G.Cast.Npc(d, x, G.FLOOR_TOP + 6 + ((i * 41) % 26)));
       this.banner = { title: 'FASE ' + (this.chapter + 1), sub: G.CHAPTERS[this.chapter].name, t: 0, dur: 150 };
       this.bossDying = false; this.nextPrep = null;
       this.zordBack = (sel && sel.zord) || null; // a zord battle: the rangers who were on the ground, to go on with afterwards
@@ -378,6 +381,8 @@
       if (this.cont <= 0) { G.Save.finish(false); G.transition(() => G.setScene('gameover')); }
     },
     updateFx() {
+      for (const n of this.npcs) n.update(this);
+      if (this.amb) this.amb.update(this.camX, this.t, this);
       for (const p of this.particles) p.update();
       this.particles = this.particles.filter((p) => !p.remove);
       if (this.shakeT > 0) this.shakeT -= 0.5;
@@ -513,11 +518,13 @@
       } else {
       ctx.translate(sh, shy);
       (this.flat || G.Stage).draw(ctx, this.camX, this.t);
+      if (this.amb) this.amb.back(ctx, cam, this.t);
       const ents = [].concat(this.props, this.items, this.npcs, this.players.filter((p) => !p.out), this.enemies, this.projectiles);
       for (const e of ents) e.drawShadow && e.drawShadow(ctx, cam);
       ents.sort((a, b) => a.y - b.y || (a.uid || 0) - (b.uid || 0));
       for (const e of ents) e.draw(ctx, cam);
       for (const p of this.particles) p.draw(ctx, cam);
+      if (this.amb) this.amb.front(ctx, cam, this.t, this);
       // player tags
       for (const p of this.players) {
         if (!this.showTag(p)) continue;
