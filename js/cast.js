@@ -231,6 +231,9 @@
       };
       def.portrait = portraitOf(idle0); def.portraitBig = def.portrait;
       def.portrait = smallPortrait(idle0);
+      // its own portrait (_painel.png, cut from the TMNT character select by tools/cut_guest_portraits.py): select screen, HUD, talk
+      const pic = await img(c.src + '/_painel.png').catch(() => null);
+      if (pic) { def.panel = pic; def.portraitBig = pic; }
       return def;
     })());
   };
