@@ -82,8 +82,19 @@
   if (q.get('vs')) { testSel.versus = true; testSel.forEach((s, i) => { s.side = i % 2; s.slot = s.side * 3 + (i >> 1); }); } // &vs=1: versus, alternating teams
   // &guest=<cast id>: the first player is that guest (story mode with a guest); &chapter=N: start on story phase N
   const guest = (q.get('guest') && q.get('scene') === 'game' ? G.Cast.hero(q.get('guest')).then((d) => { testSel[0].hero = d; }) : Promise.resolve())
-    .then(() => (+q.get('chapter') && q.get('scene') === 'game' ? G.Story.prep(+q.get('chapter')).then((prep) => { testSel.chapter = +q.get('chapter'); testSel.prep = prep; }) : null)); // &chapter=N: story phase N (0 = the first)
-  guest.then(() => G.setScene(G.scenes[q.get('scene')] ? q.get('scene') : 'boot', q.get('scene') === 'game' ? testSel
+    .then(() => (+q.get('chapter') && q.get('scene') === 'game' ? G.Story.prep(+q.get('chapter')).then((prep) => { testSel.chapter = +q.get('chapter'); testSel.prep = prep; }) : null))
+    // &zord=N: the zord battle of phase N; &cut=N: its giant cutscene; &cut=tmnt: the TMNT introduction
+    .then(() => (q.get('zord') && q.get('scene') === 'game' ? G.Story.prepZord(+q.get('zord')).then((zp) => {
+      const ground = testSel.map((s) => Object.assign({}, s, { carry: { lives: 3, score: 0, meter: 0 } }));
+      testSel.length = 1; testSel[0] = { slot: 0, dev: G.Input.byId.kb1, hero: zp.zord }; testSel.chapter = +q.get('zord'); testSel.prep = zp; testSel.zord = ground;
+    }) : null))
+    .then(() => {
+      const cut = q.get('cut');
+      if (cut === 'tmnt') return G.Story.tmntIntro().then((steps) => { G.cutTest = steps; });
+      if (cut) return G.Story.prepZord(+cut).then((zp) => { G.cutTest = G.Story.giantSteps(+cut, zp, G.HEROES[0], G.BOSS); });
+      return null;
+    }); // &chapter=N: story phase N (0 = the first)
+  guest.then(() => G.cutTest ? G.setScene('cutscene', { steps: G.cutTest, then: () => G.setScene('title') }) : G.setScene(G.scenes[q.get('scene')] ? q.get('scene') : 'boot', q.get('scene') === 'game' ? testSel
     : q.get('scene') === 'select' && q.get('vs') ? { versus: true } : q.get('scene') === 'victory' ? squad : undefined));
 
   if (q.get('meter') && G.sceneName === 'game') for (const p of G.scene.players) p.meter = +q.get('meter');

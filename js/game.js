@@ -44,6 +44,8 @@
       if (this.prep) { this.flat = this.prep.flat; this.props = this.prep.props.map((p) => new G.Prop(p[0], p[1], p[2], p[3])); }
       this.banner = { title: 'FASE ' + (this.chapter + 1), sub: G.CHAPTERS[this.chapter].name, t: 0, dur: 150 };
       this.bossDying = false; this.nextPrep = null;
+      this.zordBack = (sel && sel.zord) || null; // a zord battle: the rangers who were on the ground, to go on with afterwards
+      if (this.zordBack) this.banner = { title: 'BATALHA DE ZORDS!', sub: this.prep.boss.name, t: 0, dur: 150 };
       this.cutIn = null; this.talk = null;
       this.state = 'play';
       this.paused = false; this.pauseSel = 0; this.settingsOpen = false; this.movesOpen = false;
@@ -244,12 +246,28 @@
     },
     onBossGone() {
       if (this.sandbox) { this.boss.remove = true; return; } // it comes back with the next wave
+      if (!this.zordBack && !this.versus && G.CHAPTERS[this.chapter].giant) { this.toGiant(); return; }
       this.bossDone = true;
       this.state = 'clear'; this.clearT = 0;
       if (!this.humanTookDamage && this.humans().length > 0 && G.Achievements) G.Achievements.add('noDamageClears', 1);
       this.banner = { title: 'FASE CONCLUIDA!', sub: G.CHAPTERS[this.chapter].clear || 'A FENDA FOI SELADA', t: 0, dur: 220 };
       if (G.CHAPTERS[this.chapter + 1]) this.nextPrep = G.Story.prep(this.chapter + 1); // loads while the rangers celebrate
       G.Audio.play('victory');
+    },
+    // like the series: the beaten boss grows, the rangers call their zord (cutscene), then the zord battle
+    toGiant() {
+      this.bossDone = true; this.state = 'giant';
+      const lead = this.humans()[0] || this.players[0], bossDef = this.boss.def;
+      const back = this.carrySel();
+      G.Story.prepZord(this.chapter).then((zp) => {
+        const zsel = [{ slot: 0, dev: lead.brain ? null : lead.dev, bot: !!lead.brain, hero: zp.zord, carry: { lives: Math.max(2, lead.lives), score: lead.score, meter: 100 } }];
+        zsel.chapter = this.chapter; zsel.prep = zp; zsel.zord = back;
+        G.transition(() => G.setScene('cutscene', { steps: G.Story.giantSteps(this.chapter, zp, lead.def, bossDef), then: () => G.setScene('game', zsel) }));
+      }, (e) => { G.errors.push(String(e)); this.zordBack = back; this.onBossGone(); });
+    },
+    // the rangers as a select list, with their lives, score and meter (the next phase, the zord battle)
+    carrySel() {
+      return this.players.map((p) => ({ slot: p.slot, dev: p.brain ? null : p.dev, bot: !!p.brain, hero: p.def, carry: { lives: Math.max(1, p.lives), score: p.score, meter: p.meter } }));
     },
     onPlayerOut() {
       this.updateTokens();
@@ -427,10 +445,14 @@
         this.clearT++;
         for (const p of this.players) if (!p.out && (p.state === 'idle' || p.state === 'walk')) { p.state = 'win'; p.setAnim(p.teen ? 'teen_idle' : 'win'); }
         if (this.clearT === 260 && this.nextPrep) { // on to the next phase, same rangers, lives and score
-          const sel = this.players.map((p) => ({ slot: p.slot, dev: p.brain ? null : p.dev, bot: !!p.brain, hero: p.def, carry: { lives: Math.max(1, p.lives), score: p.score, meter: p.meter } }));
+          const sel = this.zordBack ? this.zordBack.map((s) => Object.assign({}, s)) : this.carrySel();
           const ch = this.chapter + 1;
-          this.nextPrep.then((prep) => G.transition(() => { sel.chapter = ch; sel.prep = prep; G.setScene('game', sel); }), (e) => { G.errors.push(String(e)); G.Save.finish(true); G.transition(() => G.setScene('victory', this.players)); });
-        } else if (this.clearT === 260) { G.Save.finish(true); G.transition(() => G.setScene('victory', this.players)); }
+          this.nextPrep.then((prep) => G.transition(() => G.Story.go(sel, ch, prep)), (e) => { G.errors.push(String(e)); G.Save.finish(true); G.transition(() => G.setScene('victory', this.players)); });
+        } else if (this.clearT === 260) { // the end; after a zord battle the squad is the rangers of the ground
+          G.Save.finish(true);
+          const squad = this.zordBack ? this.zordBack.map((s) => ({ def: s.hero, slot: s.slot, score: s.carry.score })) : this.players;
+          G.transition(() => G.setScene('victory', squad));
+        }
       }
     },
     // pause panel: slanted right edge, title on a lighter band, play time, the options
