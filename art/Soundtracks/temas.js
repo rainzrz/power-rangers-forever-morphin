@@ -10,6 +10,7 @@ G.THEMES = [
  "Power Rangers - Lost Galaxy.mp3",
  "Power Rangers - Mega Force.mp3",
  "Power Rangers - Mighty Morphin Alien Rangers.mp3",
+ "Power Rangers - Mighty Morphin.mp3",
  "Power Rangers - Mystic Force.mp3",
  "Power Rangers - Ninja Steel.mp3",
  "Power Rangers - Ninja Storm.mp3",

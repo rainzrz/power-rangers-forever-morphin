@@ -100,7 +100,8 @@
       }
       if (!this.themeOn) { // first of the phase: one that fits its world
         const turtles = (f) => /tmnt|turtle|tartaruga/i.test(f), tmnt = !!(this.prep && this.chapter > 0);
-        const k = G.themeOrder.findIndex((f, i) => i >= G.themeI && turtles(f) === tmnt);
+        const classic = !this.chapter && G.themeOrder.findIndex((f, i) => i >= G.themeI && /mighty morphin\.\w+$/i.test(f)); // phase 1 opens with the classic theme
+        const k = classic > 0 || classic === 0 ? classic : G.themeOrder.findIndex((f, i) => i >= G.themeI && turtles(f) === tmnt);
         if (k > G.themeI) { const [f] = G.themeOrder.splice(k, 1); G.themeOrder.splice(G.themeI, 0, f); }
       }
       const f = G.themeOrder[G.themeI % G.themeOrder.length];
