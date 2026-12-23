@@ -95,7 +95,7 @@
     if (!el) return e;
     el.preload = 'auto';
     el.loop = !!def.loop;
-    el.src = TRACK_DIR + encodeURIComponent(def.file);
+    el.src = TRACK_DIR + def.file.split('/').map(encodeURIComponent).join('/');
     el.addEventListener('ended', () => {
       if (!e.loop) {
         e.ended = true;
@@ -124,6 +124,13 @@
       });
     }
   }
+
+  // a theme of art/Soundtracks/Temas (G.THEMES): played once, the game picks the next when it ends
+  A.theme = (file, opts) => {
+    const name = 'theme:' + file;
+    if (!TRACKS[name]) TRACKS[name] = { file: 'Temas/' + file, loop: false, fallback: 'stage' };
+    A.play(name, opts);
+  };
 
   A.preload = (name) => {
     const def = TRACKS[name];

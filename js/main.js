@@ -215,7 +215,7 @@
     if (q.get('seen') && window.SEEN) { // ?bot=1&seen=1: list every animation:move the bots went through
       const el = document.createElement('pre');
       el.style.cssText = 'position:fixed;left:0;top:0;margin:0;color:#fff;background:#000;font:13px monospace;white-space:pre-wrap;width:940px;z-index:9';
-      el.textContent = Object.keys(window.SEEN).sort().join('   ') + '\nERRORS: ' + G.errors.join(' / ') + '\nSCORE ' + (G.scene.players || []).map((p) => p.score + ' lives ' + p.lives).join(', ') + ' wave ' + G.scene.waveI + ' scene ' + G.sceneName + ' TRAIL ' + (window.TRAIL || []).join('>');
+      el.textContent = Object.keys(window.SEEN).sort().join('   ') + '\nERRORS: ' + G.errors.join(' / ') + '\nSCORE ' + (G.scene.players || []).map((p) => p.score + ' lives ' + p.lives).join(', ') + ' wave ' + G.scene.waveI + ' scene ' + G.sceneName + ' TRAIL ' + (window.TRAIL || []).join('>') + ' SONG ' + G.Audio.songName;
       document.body.appendChild(el);
     }
     if (q.get('freeze')) { const still = () => { render(); requestAnimationFrame(still); }; still(); return; }

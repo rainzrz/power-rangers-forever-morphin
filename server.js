@@ -39,8 +39,19 @@ function checkArt() { // true while the sprites are being packed
 }
 const WAIT = '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="1"><title>Atualizando...</title><body style="background:#15112a;color:#f0b840;font:bold 22px monospace;display:grid;place-items:center;height:95vh">ATUALIZANDO OS SPRITES...</body>';
 
+// ---------- the themes dropped in art/Soundtracks/Temas: their list, made again whenever the game asks for it ----------
+const THEMES_DIR = path.join(root, 'art', 'Soundtracks', 'Temas'), THEMES_JS = path.join(root, 'art', 'Soundtracks', 'temas.js');
+function themesJs() {
+  let list = [];
+  try { list = fs.readdirSync(THEMES_DIR).filter((f) => /\.(mp3|ogg|wav|m4a)$/i.test(f)).sort(); } catch {}
+  const js = '// made by server.js from the files in art/Soundtracks/Temas (the soundtrack of the phases)\nG.THEMES = ' + JSON.stringify(list, null, 1) + ';\n';
+  try { if (fs.readFileSync(THEMES_JS, 'utf8') !== js) fs.writeFileSync(THEMES_JS, js); } catch { try { fs.writeFileSync(THEMES_JS, js); } catch {} } // kept on disk too: opened as a file it has the last list
+  return js;
+}
+
 http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);
+  if (url === '/art/Soundtracks/temas.js') { res.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-store' }); return res.end(themesJs()); }
   const file = path.normalize(path.join(root, url === '/' ? 'index.html' : url));
   if (!file.startsWith(root) || file.includes('.env')) { res.writeHead(403); return res.end(); }
   if (file === path.join(root, 'index.html')) {

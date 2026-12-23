@@ -1,0 +1,3 @@
+Coloque aqui os MP3 da trilha das fases. Eles tocam um depois do outro, embaralhados.
+Nomes com TMNT, Turtle ou Tartaruga abrem as fases das Tartarugas.
+Com o start.bat a lista se atualiza sozinha ao abrir o jogo.

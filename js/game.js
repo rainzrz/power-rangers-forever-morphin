@@ -35,7 +35,7 @@
       G.Stage.build();
       this.t = 0;
       this.versus = !!(sel && sel.versus);
-      this.sandbox = (sel && sel.sandbox) || null; this.flat = null; this.npcs = [];
+      this.sandbox = (sel && sel.sandbox) || null; this.flat = null; this.npcs = []; this.themeOn = false;
       this.players = []; this.enemies = []; this.projectiles = []; this.items = []; this.particles = []; this.lights = [];
       this.props = PROPS.map((p) => new G.Prop(p[0], p[1], p[2], p[3]));
       this.camX = 0; this.locked = false; this.waveI = 0; this.groupI = 0; this.waveActive = false;
@@ -83,9 +83,31 @@
       G.Audio.sfx('morph');
     },
     playStageMusic() {
+      if (this.playTheme()) return;
       const i = Math.min(this.waveI, STAGE_BGM.length - 1);
       G.Audio.play(STAGE_BGM[i], { fade: 1.5 });
       if (STAGE_BGM[i + 1]) G.Audio.preload(STAGE_BGM[i + 1]);
+    },
+    // the soundtrack of the phases: the themes dropped in art/Soundtracks/Temas, one after the other in a shuffled order
+    // (TMNT phases start with a Turtles theme when one is there); boss and zord battles keep the battle music
+    playTheme(next) {
+      const T = G.THEMES || [];
+      if (!T.length || this.versus || this.sandbox || this.zordBack) return false;
+      if (!next && this.themeOn && (G.Audio.songName || '').startsWith('theme:') && G.Audio.isPlaying()) return true; // goes on through the waves
+      if (!G.themeOrder || G.themeOrder.length !== T.length) {
+        G.themeOrder = T.slice().sort(() => Math.random() - 0.5);
+        G.themeI = 0;
+      }
+      if (!this.themeOn) { // first of the phase: one that fits its world
+        const turtles = (f) => /tmnt|turtle|tartaruga/i.test(f), tmnt = !!(this.prep && this.chapter > 0);
+        const k = G.themeOrder.findIndex((f, i) => i >= G.themeI && turtles(f) === tmnt);
+        if (k > G.themeI) { const [f] = G.themeOrder.splice(k, 1); G.themeOrder.splice(G.themeI, 0, f); }
+      }
+      const f = G.themeOrder[G.themeI % G.themeOrder.length];
+      G.themeI = (G.themeI + 1) % G.themeOrder.length;
+      this.themeOn = true;
+      G.Audio.theme(f, { fade: 1.5 });
+      return true;
     },
     addPlayer(slot, dev, hero) {
       const n = this.players.length;
@@ -399,6 +421,7 @@
     },
     updateFx() {
       for (const n of this.npcs) n.update(this);
+      if (this.themeOn && this.state === 'play' && !this.paused && (G.Audio.songName || '').startsWith('theme:') && !G.Audio.isPlaying() && G.frame % 30 === 0) this.playTheme(true); // the theme ended: the next one
       for (const l of this.lights) l.life--;
       this.lights = this.lights.filter((l) => l.life > 0);
       if (this.amb) this.amb.update(this.camX, this.t, this);
