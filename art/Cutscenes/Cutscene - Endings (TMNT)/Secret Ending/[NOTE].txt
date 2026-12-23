@@ -1,0 +1,1 @@
+Redundant frames where the sprites bob up and down have been omitted (e.g. the Turtles Blimp having 48 frames where the only difference is positioning).

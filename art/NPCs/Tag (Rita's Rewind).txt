@@ -1,0 +1,10 @@
+Game: Mighty Morphin' Power Rangers: Rita's Rewind
+Subject: Non-Playable Characters
+Copyright: Digital Eclipse, Hasbro, Saban Entertainment, Toei Company,
+           Mae Livingston, Nick Bruty, Justin Rosenthal-Kambic,
+           Danny Flexner, Pixel Pigeon, Marcus Dewdney, Zu Ehtisham, Arvin Bautista,
+		   goldenboy, Greg Laszlo, Leonardo Cirius, Fhalk
+Sprite Ripper: Random Talking Bush
+Hosting Permissions: The Spriters Resource
+                     Sprite Database
+Notes: The animals, Baboo and Squatt are not technically NPCs and are considered background props.

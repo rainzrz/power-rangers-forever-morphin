@@ -146,6 +146,8 @@
       this.syncAutoBots();
       G.Audio.play('select', { fade: 0.6 });
       G.Audio.preload('stage1');
+      const tq = +new URLSearchParams(location.search).get('team'); // test hook: the bots are of team N (?scene=select&team=N)
+      if (tq) G.Rangers.loadTeam(tq).then(() => { this.testTeam = tq; this.syncAutoBots(); });
     },
     // versus: the team of a window (0 = left three, 1 = right three); one team for everybody otherwise
     sideOf(i) { return this.versus && i >= MAX / 2 ? 1 : 0; },
@@ -160,6 +162,7 @@
       return 1;
     },
     botTeam() {
+      if (this.testTeam) return this.testTeam;
       const hs = this.humans().sort((a, b) => a.pnum - b.pnum);
       return hs.length ? hs[0].team : 0;
     },

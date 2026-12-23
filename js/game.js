@@ -33,6 +33,7 @@
       G.Stage.build();
       this.t = 0;
       this.versus = !!(sel && sel.versus);
+      this.sandbox = (sel && sel.sandbox) || null; this.flat = null; this.npcs = [];
       this.players = []; this.enemies = []; this.projectiles = []; this.items = []; this.particles = [];
       this.props = PROPS.map((p) => new G.Prop(p[0], p[1], p[2], p[3]));
       this.camX = 0; this.locked = false; this.waveI = 0; this.groupI = 0; this.waveActive = false;
@@ -59,6 +60,7 @@
         if (this.versus) { p.side = s.side; p.lives = 1; }
         p.respawn(); p.inv = 60;
       }
+      if (this.sandbox) G.Sandbox.setup(this, this.sandbox);
       G.lastSquad = this.players;
       this.humanTookDamage = false;
       if (this.humans().length > 0 && G.Achievements) G.Achievements.add('morphs', 1);
@@ -175,7 +177,7 @@
       }
     },
     spawnEnemy(type, how) {
-      const def = G.ENEMIES[type];
+      const def = typeof type === 'string' ? G.ENEMIES[type] : type; // the sandbox passes defs of the cast
       let x, y = G.rnd(G.FLOOR_TOP + 10, G.FLOOR_BOT - 6);
       if (how === 'warp') {
         x = this.camX + G.rnd(60, G.W - 60);
@@ -218,11 +220,13 @@
       G.Audio.sfx('warp');
     },
     onBossDefeated() {
+      if (this.sandbox) return;
       this.bossTalk([G.TEXT.bossDefeat], 160);
       for (const e of this.enemies) if (e !== this.boss && e.state !== 'dying') { e.hp = 0; e.takeHit({ dmg: 0, dir: e.x < this.boss.x ? -1 : 1, knock: true, kbx: 3, kbz: 4 }, this.boss); }
       this.projectiles = this.projectiles.filter((p) => p.team === 'hero');
     },
     onBossGone() {
+      if (this.sandbox) { this.boss.remove = true; return; } // it comes back with the next wave
       this.bossDone = true;
       this.state = 'clear'; this.clearT = 0;
       if (!this.humanTookDamage && this.humans().length > 0 && G.Achievements) G.Achievements.add('noDamageClears', 1);
@@ -259,7 +263,7 @@
       }
       if (this.state === 'over') { this.updateContinue(); }
       this.t++;
-      if (this.state === 'play' && !this.versus) G.Save.tick();
+      if (this.state === 'play' && !this.versus && !this.sandbox) G.Save.tick();
       if (this.versus) this.updateVersus();
       if (this.slowmo > 0) { this.slowmo--; if (this.slowmo % 3 !== 0) { this.updateFx(); return; } }
       this.updateWorld();
@@ -281,7 +285,7 @@
         if (this.pauseSel === 0) { this.paused = false; G.Audio.setPaused(false); G.Audio.sfx('pause'); }
         else if (this.pauseSel === 1) { this.settingsOpen = true; G.Settings.open(); G.Audio.setPaused(false); G.Audio.sfx('confirm'); }
         else if (this.pauseSel === 2) { this.movesOpen = true; G.Audio.sfx('confirm'); }
-        else { G.Audio.sfx('back'); if (!this.versus) G.Save.finish(false); G.transition(() => G.setScene('title')); }
+        else { G.Audio.sfx('back'); if (!this.versus && !this.sandbox) G.Save.finish(false); G.transition(() => G.setScene(this.sandbox ? 'sandbox' : 'title')); }
       }
     },
     // versus: a round ends when one team has nobody left; first to VS.wins rounds takes the match
@@ -355,6 +359,7 @@
       for (const pr of this.projectiles) pr.update(this);
       for (const it of this.items) it.update(this);
       for (const pp of this.props) pp.update();
+      if (this.sandbox) G.Sandbox.update(this);
       this.enemies = this.enemies.filter((e) => !e.remove);
       this.projectiles = this.projectiles.filter((p) => !p.remove);
       this.items = this.items.filter((p) => !p.remove);
@@ -372,7 +377,7 @@
       // camera + waves
       if (!this.versus && (this.state === 'play' || this.state === 'clear')) {
         const next = WAVES[this.waveI];
-        let maxCam = G.Stage.L - G.W;
+        let maxCam = (this.flat ? this.flat.L : G.Stage.L) - G.W;
         if (next) maxCam = Math.min(maxCam, next.at);
         if (!this.locked && alive.length) {
           const lead = Math.max(...alive.map((p) => p.x));
@@ -453,14 +458,14 @@
       const shy = this.shakeT > 0 ? Math.round(G.rnd(-this.shakeT, this.shakeT) * 0.5) : 0;
       ctx.save();
       const cam = this.camX;
-      if (G.R3.ok) {
+      if (G.R3.ok && !this.sandbox) { // the sandbox draws flat: picture stages, NPCs
         G.R3.req = { game: this, camX: cam, t: this.t, shake: [sh, shy] };
         G.R3.prep(G.R3.req);
         this.drawOverlay3D(ctx);
       } else {
       ctx.translate(sh, shy);
-      G.Stage.draw(ctx, this.camX, this.t);
-      const ents = [].concat(this.props, this.items, this.players.filter((p) => !p.out), this.enemies, this.projectiles);
+      (this.flat || G.Stage).draw(ctx, this.camX, this.t);
+      const ents = [].concat(this.props, this.items, this.npcs, this.players.filter((p) => !p.out), this.enemies, this.projectiles);
       for (const e of ents) e.drawShadow && e.drawShadow(ctx, cam);
       ents.sort((a, b) => a.y - b.y || (a.uid || 0) - (b.uid || 0));
       for (const e of ents) e.draw(ctx, cam);
@@ -482,7 +487,7 @@
       if (this.goT > 0 && !this.locked) G.HUD.drawGo(ctx);
       if (this.versus) this.drawVersus(ctx);
       if (this.cutIn) G.HUD.drawCutIn(ctx, this.cutIn);
-      if (this.talk) G.HUD.drawTalk(ctx, this.talk, G.BOSS.portraitBig);
+      if (this.talk) G.HUD.drawTalk(ctx, this.talk, (this.boss && this.boss.def.portraitBig) || G.BOSS.portraitBig);
       if (this.banner) G.HUD.drawBanner(ctx, this.banner.title, this.banner.sub, this.banner.t, this.banner.dur);
       if (this.state === 'over') {
         ctx.fillStyle = 'rgba(12,6,24,0.7)'; ctx.fillRect(0, 0, G.W, G.H);

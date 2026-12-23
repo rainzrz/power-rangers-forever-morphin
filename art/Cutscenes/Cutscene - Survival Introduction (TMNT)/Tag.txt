@@ -1,0 +1,12 @@
+Game: Teenage Mutant Ninja Turtles: Shredder's Revenge
+Subject: Survival Introduction
+Copyright: Tribute Games, Adam J. Marin, Yolène Pichon, Mário Santos,
+           MotorRoach, Hunter Russell, Miroslav [Miroko] Marinov,
+           Thomas McCloskey, Jonathan [Persona] Kim,
+           Aaron (barosaros) Manzana, Kevin Eastman, Peter Laird, Stan Sakai
+Sprite Ripper: Random Talking Bush
+Hosting Permissions: The Spriters Resource
+                     Sprite Database
+Notes: Animations with repeated frames are mentioned as such in their filenames. Underscores
+       imply separate frame numbers (e.g. "00_02_04" = frames 1, 3 and 5), whereas dashes
+       signify frame ranges (e.g. "20-21" = frames 21 to 22).

@@ -1,0 +1,16 @@
+Game: Teenage Mutant Ninja Turtles: Shredder's Revenge
+Subject: Statue of Tyranny
+Copyright: Tribute Games, Adam J. Marin, Yolène Pichon, Mário Santos,
+           MotorRoach, Hunter Russell, Miroslav [Miroko] Marinov,
+           Thomas McCloskey, Jonathan [Persona] Kim,
+           Aaron (barosaros) Manzana, Kevin Eastman, Peter Laird
+Sprite Ripper: Random Talking Bush
+Hosting Permissions: The Spriters Resource
+                     Sprite Database
+Notes: The center point is at offset (256,352) by default. Raise the sprites by 96 pixels
+       to put them at their absolute center instead of the lower-biased offset. Sprites that
+       extend past the 512x512 boundary are still centered accordingly (for example, a 1104-pixel
+       width means there's an extra 296 extra pixels on the left and right sides, making (552,352)
+       the absolute center for those). Animations with repeated frames are mentioned as such in
+       their filenames. Underscores imply separate frame numbers (e.g. "00_04_08" = frames 1, 5,
+       and 9), whereas dashes signify frame ranges (e.g. "01-04" = frames 2 to 5).

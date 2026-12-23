@@ -1,0 +1,10 @@
+Game: Teenage Mutant Ninja Turtles: Shredder's Revenge
+Subject: General Effects
+Copyright: Tribute Games, Adam J. Marin, Yolène Pichon, Mário Santos,
+           MotorRoach, Hunter Russell, Miroslav [Miroko] Marinov,
+           Thomas McCloskey, Jonathan [Persona] Kim,
+           Aaron (barosaros) Manzana, Kevin Eastman, Peter Laird, Stan Sakai
+Sprite Ripper: Random Talking Bush
+Hosting Permissions: The Spriters Resource
+                     Sprite Database
+Notes: Skipped frame numbers (eg. 00, 02, 04, etc.) imply empty/blank frames.

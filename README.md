@@ -112,6 +112,45 @@ Atalhos globais: `M` deixa o jogo mudo, `F2` ativa a tela cheia e `F3` mostra o 
 - **Personagem novo:** registre a pasta em `SHEETS` (`tools/pack_enemies.py`) e crie a ficha (vida, golpes, animações) em `js/enemies.js`. As ondas ficam em `WAVES`, no `js/game.js`.
 - **Conferir as animações:** abra `tools/preview.html?c=BLADE`.
 
+## Elenco: convidados, inimigos, chefes, NPCs, zords, cenários e galeria
+Tudo que não é ranger nem putty/Goldar do jogo base. As pastas:
+
+| Pasta | O que tem |
+|---|---|
+| `art/Rangers/Convidados/<Nome>/` | heróis jogáveis convidados (tartarugas, April, Casey, Splinter...). `01 [Default]` é a skin padrão; as outras pastas numeradas são skins |
+| `art/Inimigos/Enemies - <Nome>/` | inimigos (os Foot Soldiers ficam numa pasta só, com uma variação por arma) |
+| `art/Bosses/Bosses - <Nome>/` | chefes |
+| `art/NPCs/<Nome>/` | figurantes (Bulk, Skull, Ernie, gatos, pássaros, Zordon...) |
+| `art/Zords/<Nome>/` | Megazords e zords |
+| `art/Cenarios/<Nome>/` | cenários em imagem (fases, dimensões, arenas) |
+| `art/Cutscenes/`, `art/Interface/`, `art/Efeitos/` | figuras para a galeria |
+
+O sufixo no nome diz de onde veio a arte: `(TMNT)`, `(SNES)`, `(SNES Filme)`, `(Genesis)`, `(Fighting Edition)`. Sem sufixo é Rita's Rewind.
+
+- **Empacotar:** rode `python tools/pack_cast.py`. Ele refaz só o que mudou (`--all` refaz tudo) e gera:
+  - `art/elenco.js`: a lista;
+  - `art/elenco/<id>.js`: um atlas por personagem, carregado só quando é usado;
+  - `art/elenco/cenarios/`: as camadas recortadas dos cenários que vêm numa folha só.
+- **Quadros soltos:** uma pasta com arquivos `Nome_00.png`. `Attack2_05-06.png` vale para os quadros 5 e 6.
+- **Folha única:** um PNG com todos os quadros. O `tools/slice_sheet.py` recorta a folha, e cada linha vira uma animação (`r01`, `r02`...). Um `_anims.json` na pasta renomeia as linhas, por exemplo `{"r02": "idle", "r05": "attack"}`. Para conferir o recorte, rode `python tools/slice_sheet.py folha.png previa.png`.
+- **Golpes e animações:** saem dos nomes das animações (`roles` em `tools/pack_cast.py`, `anims` e `move` em `js/cast.js`). Exemplos: `Idle` = parado; `Attack`, `Attack2` e `AttackFinisher` = combo; `Hitstun` = apanhando; `Knockdown*` = caindo. Os golpes de quem vem de folha ficam aproximados.
+- **Skins:** guardadas como troca de cores. Só a `01 [Default]` dos convidados vai para o git; as outras pastas de skin ficam no seu computador (`.gitignore`). O mapa de cores delas é salvo em `_skins.json`, na pasta do convidado, e vai para o git.
+- **Foot Soldiers:** o corpo de `Foot/` é recolorido com a paleta de cada arma (`_paletas.json`), e as poses com arma vêm das pastas `[Arma, Merged]`.
+- **Na seleção:** os convidados são o último time (aperte Tab até CONVIDADOS). As setas dos lados trocam a skin.
+
+## Sandbox
+Fica no menu **MODOS BONUS > SANDBOX (TESTAR TUDO)**.
+- **Abas:** CENARIO, HEROI, INIMIGOS, CHEFE, NPCS e GALERIA. Troque de aba com Q/E ou com um clique.
+- **Escolher:** clique escolhe e o botão direito tira. Nos inimigos, cada clique soma mais um, até 9.
+- **Skins de convidado:** clique de novo no convidado escolhido para passar a próxima skin.
+- **Prévia:** mostra cada animação. As setas ou um clique na prévia trocam a animação, ou a figura na galeria.
+- **JOGAR:** entra no jogo com o que foi escolhido.
+  - Não há ondas e as vidas são infinitas.
+  - Os inimigos e o chefe voltam pouco depois de vencidos.
+  - Conquistas não contam.
+  - PAUSA > SAIR volta para o sandbox.
+- **Qualquer inimigo como chefe:** na aba CHEFE, os inimigos aparecem também como "(GIGANTE)", com barra de chefe.
+
 ## Módulos visuais (`js/r3d/`)
 Cada efeito é um módulo independente, registrado com `G.R3.use({ name, build(lib), update(lib, t, camX, dyn, req) })`.
 O `lib` é o kit que o `render3d.js` entrega aos módulos: cena, câmera, materiais, luzes, partículas e o layout da fase.
@@ -151,6 +190,8 @@ js/scenes.js    menus e telas
 js/select.js    tela de escolha de personagem
 js/bot.js       rangers controlados pelo computador
 js/game.js      cena de jogo (câmera, ondas, chefe, pausa, continue)
+js/cast.js      elenco (art/elenco.js): convidados jogáveis, inimigos, chefes, NPCs e cenários em imagem
+js/sandbox.js   sandbox: tabela de escolha e partida de teste
 js/main.js      loop de 60 Hz fixo, escala e hooks de teste
 tools/          gerador Gemini (gen.py), preview de sprites, screenshot headless e three-build/
 ```
@@ -170,4 +211,6 @@ Para regerar o `vendor/three.bundle.js`, rode `cd tools/three-build && npm insta
 - `&nopost=1`: desliga o pós-processamento.
 - `&bs=0.4&bt=2.4`: ajustam a força e o limiar do bloom.
 - `&dz=3&by=178`: ajustam a profundidade e o ângulo da câmera.
+- `?scene=sandbox&sb=stage:<id>,hero:<id>*<skin>,enemy:<id>*3,boss:<id>,npc:<id>,go:1&sbsim=600`: monta o sandbox e entra jogando por 600 ticks. Use o número do ranger, como `hero:0`, ou o id do elenco, como `hero:conv-leonardo*2`. Os ids estão em `art/elenco.js`.
+- `?scene=select&team=27`: os bots da seleção usam o time 27 (os convidados).
 - Screenshot: `sh tools/shot.sh saida.png "scene=game&sim=300&freeze=1" 5000`.

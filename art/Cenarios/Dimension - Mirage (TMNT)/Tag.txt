@@ -1,0 +1,12 @@
+Game: Teenage Mutant Ninja Turtles: Shredder's Revenge
+Subject: Dimension: Mirage
+Copyright: Tribute Games, Adam J. Marin, Simon Graveline, Justin Cyr, Matthieu Godet,
+           Yolène Pichon, Mário Santos, MotorRoach, Hunter Russell, Miroslav [Miroko] Marinov,
+           Thomas McCloskey, Jonathan [Persona] Kim, Aaron (barosaros) Manzana, Stéphane Boutin, Derek Ung,
+           @juanitomedinart, Paul Robertson, Florian Bécavin, Ewin Huang, Kevin Eastman, Peter Laird, Stan Sakai
+Sprite Ripper: Random Talking Bush
+Hosting Permissions: The Spriters Resource
+                     Sprite Database
+Notes: Animations with repeated frames are mentioned as such in their filenames. Underscores
+       imply separate frame numbers (e.g. "00_06_12" = frames 1, 7 and 13), whereas dashes
+       signify frame ranges (e.g. "10-11" = frames 11 to 12).

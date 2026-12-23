@@ -5,3 +5,8 @@ __pycache__/
 
 # Affinity lock files
 *~lock~
+
+# guest skins: only "01 [Default]" goes to git; the other skins are colour maps in <guest>/_skins.json (tools/pack_cast.py)
+art/Rangers/Convidados/*/*/
+!art/Rangers/Convidados/*/01 \[Default\]/
+art/Coisas_Temporarias/

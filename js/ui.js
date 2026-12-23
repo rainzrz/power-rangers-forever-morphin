@@ -94,6 +94,6 @@
     },
   });
 
-  G.scenes.bonus = U.list({ title: 'MODOS BONUS', box: [90, 56, 300, 152], rowsY: 98, items: [{ label: 'VERSUS (ATE 3 X 3)', go: 'select', arg: { versus: true } }, { label: 'TREINO DE COMBATE' }, { label: 'SPEED RUN' }] });
+  G.scenes.bonus = U.list({ title: 'MODOS BONUS', box: [90, 56, 300, 152], rowsY: 98, items: [{ label: 'VERSUS (ATE 3 X 3)', go: 'select', arg: { versus: true } }, { label: 'SANDBOX (TESTAR TUDO)', go: 'sandbox' }, { label: 'SPEED RUN' }] });
   G.scenes.online = U.list({ title: 'JOGAR ONLINE', dark: true, box: [8, 6, W - 16, H - 12], rowsY: 120, items: [{ label: 'PARTIDA RAPIDA' }, { label: 'CONVIDAR' }] });
 })();

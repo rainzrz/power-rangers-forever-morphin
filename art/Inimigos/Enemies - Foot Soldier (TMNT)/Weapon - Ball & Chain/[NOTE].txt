@@ -1,0 +1,3 @@
+The positions of the ball & chain on FlingSlammed_01_11 and FlingSlammed_06 have been corrected, as they were both accidentally shifted to the right by one pixel in-game (causing an inconsistency with the fact that they're supposed to be mirrored sprites) and didn't match ShoulderThrown_01's positioning.
+
+The Idle and Walk animations have the weapon animated independently of the Foot Soldier (the "Spin" animation, 6:1 when idle and 8:1 when walking), and have too many potential sprite combinations to supply.

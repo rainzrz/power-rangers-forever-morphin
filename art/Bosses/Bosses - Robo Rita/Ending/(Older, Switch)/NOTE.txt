@@ -1,0 +1,1 @@
+"rrita_1" and "rrita_2" are both unused, and all four of these were ripped from the Switch version's base game files (v1.0.0). The Switch version's "megazord" sprite archive (which contains the graphics for the "3D" elements) has compression artifacting on its graphics compared to the PC version.

@@ -272,7 +272,7 @@ def main():
     order = [n for n, _ in TEAMS]
     short = dict(TEAMS)
     teams, colors, filled = [], list(BODIES) + list(RAMPS), 0
-    for team in sorted((t for t in dirs(RANGERS) if t != 'templates'), key=lambda t: (order.index(t) if t in order else 99, t)):
+    for team in sorted((t for t in dirs(RANGERS) if t not in ('templates', 'Convidados')), key=lambda t: (order.index(t) if t in order else 99, t)):
         L = []
         for d in dirs(os.path.join(RANGERS, team)):
             path = os.path.join(RANGERS, team, d)

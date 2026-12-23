@@ -1,0 +1,323 @@
+'use strict';
+// The cast: every character that is not a ranger (guest heroes, enemies, bosses, NPCs, zords), the picture stages and the
+// galleries. art/elenco.js lists them (G.CAST, G.CAST_STAGES, G.CAST_GALLERY) and art/elenco/<id>.js holds the sprites of
+// each one, loaded when it is first used (all built by tools/pack_cast.py). Their moves are not written by hand: they are
+// worked out from the names of the animations (see roles in pack_cast.py).
+(function () {
+  const C = {};
+  G.Cast = C;
+  const p2 = (n) => String(n).padStart(2, '0');
+  const once = (f) => ({ f, loop: false }), loop = (f) => ({ f, loop: true });
+  const CAT = { hero: 'HEROIS', enemy: 'INIMIGOS', boss: 'CHEFES', npc: 'NPCS', zord: 'ZORDS' };
+  C.CAT = CAT;
+  C.list = (cat) => (G.CAST || []).filter((c) => c.cat === cat);
+  C.byId = (id) => (G.CAST || []).find((c) => c.id === id);
+
+  // ---------- frames: scaled (k) and recoloured (skin map) when first drawn ----------
+  class CastFrame {
+    constructor(sheet, m, k, map) {
+      this.s = sheet; this.m = m; this.k = k; this.map = map;
+      this.w = Math.max(1, Math.round(m[2] * k)); this.h = Math.max(1, Math.round(m[3] * k)); this.ox = m[4] * k; this.oy = m[5] * k;
+    }
+    get c() {
+      if (!this._c) {
+        const [sx, sy, w, h] = this.m, c = this._c = G.makeCanvas(this.w, this.h), x = c.getContext('2d', { willReadFrequently: true });
+        x.imageSmoothingEnabled = false;
+        x.drawImage(this.s, sx, sy, w, h, 0, 0, this.w, this.h);
+        if (this.map) {
+          const d = x.getImageData(0, 0, this.w, this.h), a = d.data;
+          for (let i = 0; i < a.length; i += 4) {
+            if (!a[i + 3]) continue;
+            const v = this.map.get((a[i] << 16) | (a[i + 1] << 8) | a[i + 2]);
+            if (v !== undefined) { a[i] = v >> 16; a[i + 1] = (v >> 8) & 255; a[i + 2] = v & 255; }
+          }
+          x.putImageData(d, 0, 0);
+        }
+        c._px = true;
+      }
+      return this._c;
+    }
+    get f() {
+      if (!this._f) {
+        const s = this._f = G.makeCanvas(this.w, this.h), x = s.getContext('2d');
+        x.drawImage(this.c, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#ffffff'; x.fillRect(0, 0, s.width, s.height);
+        s._px = true;
+      }
+      return this._f;
+    }
+  }
+
+  // ---------- loading ----------
+  const files = {};
+  const loadFile = (id) => files[id] || (files[id] = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'art/elenco/' + id + '.js';
+    s.onload = res; s.onerror = () => { delete files[id]; rej(new Error('art/elenco/' + id + '.js nao encontrado: rode python tools/pack_cast.py')); };
+    document.head.appendChild(s);
+  }).then(() => G.loadImg(G.PACKS[id].img).then((im) => { const T = G.PACKS[id].frames; delete G.PACKS[id]; return { im, T }; })));
+  // {name: CastFrame} of a character, in one of its skins (0 = its own colours)
+  const sets = {};
+  C.frames = (c, skin = 0) => {
+    const key = c.id + ':' + skin;
+    return sets[key] || (sets[key] = Promise.all(c.packs.map(loadFile)).then((L) => {
+      const sk = skin && c.skins[skin - 1], map = sk ? new Map(sk.map) : null, out = {};
+      for (const { im, T } of L) for (const n in T) out[n] = new CastFrame(im, T[n], c.k || 1, map);
+      return out;
+    }));
+  };
+
+  // ---------- animations from the names ----------
+  const nums = (fr, a) => Object.keys(fr).filter((k) => k.startsWith(a + '_') && /^\d+$/.test(k.slice(a.length + 1))).sort();
+  const cells = (fr, names, t) => [].concat(...[].concat(names).filter(Boolean).map((a) => nums(fr, a).map((k) => [k, t])));
+  const first = (fr) => Object.keys(fr).sort()[0];
+  // the moves of a character: [[animation part, ...], ...] grouped by pack_cast.py
+  function anims(c, fr) {
+    const R = c.roles, has = (a) => a && nums(fr, a).length;
+    const idleF = cells(fr, R.idle, 7).length ? cells(fr, R.idle, 7) : [[first(fr), 30]];
+    const A = (a, t, alt) => { const L = has(a) ? cells(fr, a, t) : null; return L || alt; };
+    const hold = (L) => L.concat([[L[L.length - 1][0], 99]]);
+    const idle = loop(idleF);
+    const walk = loop(A(R.walk, 6, idleF));
+    const hurt = A(R.hurt, 6, [[idleF[0][0], 18]]);
+    const down = A(R.down, 1, null) || (has(R.fall) ? [[nums(fr, R.fall).slice(-1)[0], 1]] : hurt.slice(-1));
+    const D = {
+      idle, walk, run: has(R.run) ? loop(cells(fr, R.run, 4)) : walk,
+      hurt: once(hurt), hurt2: once(A(R.hurt2, 6, hurt)), hurtback: once(A(R.hurtback, 6, hurt)),
+      fall: once(hold(A(R.fall, 5, hurt))), bounce: once(hold(A(R.bounce, 5, down))), down: once(down),
+      getup: once(A(R.getup, 4, idleF.slice(0, 2))), death: once(A(R.death, 5, hold(down)).concat([[down[down.length - 1][0], 30]])),
+      warp: once(A(R.warp, 3, A(R.entrance, 4, idleF.slice(0, 3)))), stun: loop(A(R.stun, 6, hurt)),
+      taunt: once(A(R.taunt, 6, idleF)), block: once(A(R.block, 5, [[hurt[0][0], 16]])),
+      jump: once(A(R.jump, 5, idleF.slice(0, 1))), jumpfall: once(A(R.jumpfall, 6, A(R.jump, 5, idleF.slice(0, 1)))),
+    };
+    D.drop = loop(D.jumpfall.f); D.roar = once(D.taunt.f);
+    return D;
+  }
+  // a move from one entry of roles.attacks: the active frames are the middle of it
+  function move(fr, parts, o) {
+    const f = cells(fr, parts, o.t || 4);
+    if (!f.length) return null;
+    const n = f.length, act = Math.max(0, Math.min(n - 1, Math.floor(n * 0.35))), actTo = Math.min(n - 1, act + Math.max(1, Math.floor(n * 0.25)));
+    return Object.assign({ f, act, actTo, reach: [0, 52], zr: [8, 60], kb: 1.3, stun: 20, sfx: 'hit', hs: 4 }, o.d);
+  }
+  const NAMES = (c) => c.roles.attacks.map((parts) => parts[0]);
+  const find = (c, ...pats) => { for (const p of pats) { const i = c.roles.attacks.findIndex((L) => new RegExp('^(' + p + ')$').test(L[0])); if (i >= 0) return c.roles.attacks[i]; } return null; };
+
+  // ---------- enemies, bosses, zords ----------
+  const KIND = {
+    enemy: { hp: 40, speed: 0.8, score: 150, aggro: 0.5, dmg: 8 },
+    boss: { hp: 420, speed: 0.7, score: 5000, aggro: 0.75, dmg: 14, poise: 36, heavy: 90 },
+    zord: { hp: 520, speed: 0.55, score: 8000, aggro: 0.7, dmg: 18, poise: 50, heavy: 120 },
+    npc: { hp: 30, speed: 0.6, score: 0, aggro: 0, dmg: 0 },
+  };
+  const loaded = {};
+  // def for G.Enemy from a cast entry: hp, speed, moves; as = 'boss' makes any of them a boss (boss bar, armour)
+  C.enemy = (id, as) => {
+    const key = id + ':' + (as || '');
+    return loaded[key] || (loaded[key] = (async () => {
+      const c = C.byId(id), fr = await C.frames(c), K = KIND[as || c.cat] || KIND.enemy, k = c.k || 1;
+      const idle = fr[nums(fr, c.roles.idle)[0]] || fr[first(fr)];
+      const tall = Math.min(170, Math.max(30, idle ? idle.oy : 54));
+      const big = tall / 56;
+      const def = {
+        id: 'C_' + id, cast: c, name: c.name, kind: as === 'boss' || c.cat === 'boss' || c.cat === 'zord' ? 'boss' : 'enemy', sheet: true,
+        colors: { armor: '#c0c0d0', glow: '#ffffff' }, glowColor: '#ffffff', build: { s: Math.max(1, big) },
+        hp: Math.round(K.hp * Math.max(1, big * 0.9)), speed: K.speed, score: K.score, aggro: K.aggro, poise: K.poise, heavy: K.heavy,
+        hw: Math.round(10 * Math.max(1, big)), hh: Math.round(tall * 0.92), dr: big > 1.4 ? 4 : 0, frames: fr, attacks: [],
+      };
+      def.anims = anims(c, fr);
+      const reach = Math.round(46 * Math.max(1, big * 0.8));
+      def.range = reach + 6;
+      c.roles.attacks.forEach((parts, i) => {
+        const ranged = /shoot|shot|arrow|bow|arbalet|kunai|shuriken|throw|fire|beam|blast|laser|missile|bolt|boomerang/.test(parts[0]);
+        const heavy = /finisher|heavy|smash|slam|pound|charge|special|super|uppercut/.test(parts[0]);
+        const m = move(fr, parts, { d: { dmg: Math.round(K.dmg * (heavy ? 1.5 : 1)), reach: [0, ranged ? reach * 2.2 : reach], zr: [4, Math.round(tall)], dy: 14 + (big > 1.4 ? 8 : 0), knock: heavy, kbx: heavy ? 3.4 : undefined, kbz: heavy ? 3.6 : undefined, sfx: heavy ? 'hit2' : /slash|swing|katana|sword|axe|cut/.test(parts[0]) ? 'slash' : 'hit', hs: heavy ? 7 : 4, shake: big > 1.4 && heavy ? 3 : 0 } });
+        if (!m) return;
+        const name = 'cast:' + id + ':' + i;
+        G.ATTACKS[name] = m;
+        def.attacks.push(name);
+      });
+      if (!def.attacks.length) { // nothing drawn as an attack: shove with the idle pose
+        G.ATTACKS['cast:' + id + ':0'] = move(fr, [c.roles.idle || anim0(fr)], { d: { dmg: K.dmg, reach: [0, reach] } }) || { f: [[first(fr), 20]], act: 0, dmg: K.dmg, reach: [0, reach], zr: [0, 60] };
+        def.attacks.push('cast:' + id + ':0');
+      }
+      def.face = null;
+      def.portraitBig = portraitOf(idle);
+      return def;
+    })());
+  };
+  const anim0 = (fr) => first(fr).replace(/_\d+$/, '');
+  // head close-up: the top of the idle pose
+  function portraitOf(fr) {
+    const c = G.makeCanvas(48, 48), x = c.getContext('2d');
+    x.imageSmoothingEnabled = false;
+    if (fr) { const z = Math.max(1, Math.round(48 / Math.max(24, fr.w))); x.drawImage(fr.c, 24 - fr.w * z / 2, 2, fr.w * z, fr.h * z); }
+    c._px = true; c.headX = fr ? fr.w / 2 : 24;
+    return c;
+  }
+  C.portraitOf = portraitOf;
+
+  // ---------- guest heroes: a def the Player class can use ----------
+  const GLOW = ['#60b0ff', '#ff8030', '#80ff90', '#ff90d0', '#ffe060', '#c090ff', '#70fff0'];
+  C.hero = (id, skin = 0) => {
+    const key = id + ':hero:' + skin;
+    return loaded[key] || (loaded[key] = (async () => {
+      const c = C.byId(id), fr = await C.frames(c, skin), R = c.roles, k = c.k || 1;
+      const base = anims(c, fr);
+      const A = (a, t, alt) => (a && nums(fr, a).length ? cells(fr, a, t) : alt);
+      const idleF = base.idle.f;
+      const glow = GLOW[(C.list('hero').indexOf(c) + GLOW.length) % GLOW.length];
+      const an = {
+        idle: base.idle, walk: base.walk, run: base.run,
+        slide: once(A(R.turn, 3, idleF.slice(0, 1)).concat([[idleF[0][0], 6]])), pivot: once(A(R.turn, 3, idleF.slice(0, 1))),
+        flip: once(A(R.backflip, 3, base.jump.f)), jump: base.jump, jumpfall: base.jumpfall,
+        land: once(A('jumplanding', 3, A('land', 3, idleF.slice(0, 1)))), entrance: loop(base.jumpfall.f), arrive: once(A('jumplanding', 4, idleF.slice(0, 2))),
+        hurt: base.hurt, hurt2: base.hurt2, hurtback: base.hurtback, stun: base.stun,
+        guard: loop([[(base.block.f[Math.min(1, base.block.f.length - 1)] || idleF[0])[0], 60]]),
+        fall: base.fall, bounce: base.bounce, down: base.down, getup: base.getup,
+        win: once(base.taunt.f.concat(idleF)), taunt: base.taunt,
+        grab: once(A(R.grab, 4, idleF.slice(0, 1))), gpunch: once(A('grabattack', 3, A('grabpunch', 3, null)) || cells(fr, (find(c, 'attack', 'attack1', 'punch.*', 'combo.*') || [anim0(fr)]), 3)),
+        throw: once(A(R.throw, 4, base.hurt.f)),
+      };
+      an.gknee = an.gpunch;
+      // no civilian form: the morph button just strikes a pose
+      an.morph = once(base.taunt.f.slice(0, 6)); an.demorph = an.morph; an.teen_idle = an.idle; an.teen_walk = an.walk; an.teen_morph = an.morph;
+      // the combo: Attack, Attack2, Attack3 ... and the finisher; other moves for the jump, run and specials
+      const pick = (...p) => find(c, ...p);
+      const combo = [pick('attack', 'attack1', 'attack_?1', 'combo_?1', 'punch\\w*'), pick('attack2', 'attack_?2', 'combo_?2'), pick('attack3', 'attack_?3', 'combo_?3'),
+        pick('attack4', 'attack_?4', 'combo_?4', 'backkick', 'heavyswingattack'), pick('attackfinisher', 'finisher\\w*', 'attack5', 'combo_?5', 'homerunswing')];
+      const any = c.roles.attacks.filter((L) => !/jump|dive|air|special|super|radical|throw|fling|grab/.test(L[0]));
+      for (let i = 0; i < 5; i++) if (!combo[i]) combo[i] = any[i % Math.max(1, any.length)] || [anim0(fr)];
+      const reach = (r) => [0, Math.round(r * k / 0.85)];
+      const mk = (parts, d, t = 3) => move(fr, parts, { t, d }) || move(fr, [anim0(fr)], { t, d });
+      const MV = {
+        c1: mk(combo[0], { dmg: 4, reach: reach(38), next: 'c2' }), c2: mk(combo[1], { dmg: 5, reach: reach(40), next: 'c3' }),
+        c3: mk(combo[2], { dmg: 6, reach: reach(46), next: 'c4' }), c4: mk(combo[3], { dmg: 8, reach: reach(54), next: 'c5', kb: 0.8, stun: 30 }),
+        c5: mk(combo[4], { dmg: 13, reach: reach(60), knock: true, kbx: 3.6, kbz: 4, sfx: 'hit2', hs: 8, shake: 3, dy: 18, fxb: true }),
+      };
+      MV.cmove = Object.assign({}, mk(pick('attackmoving', 'attack_?moving', 'dashattack') || combo[0], { dmg: 6, reach: reach(42), next: 'c2', dash: 2.4 }));
+      MV.runkick = mk(pick('slidingkick\\w*', 'sprintattack', 'runattack', 'dashattack', 'shoulderbash') || combo[4], { dmg: 12, reach: reach(46), knock: true, kbx: 4.2, kbz: 3.4, dash: 5.5, sfx: 'hit2', hs: 7 });
+      const air = (parts, d) => { const m = mk(parts, Object.assign({ air: true, knock: true, kbx: 3, kbz: 3 }, d)); m.f = m.f.concat([[m.f[m.f.length - 1][0], 999]]); return m; };
+      MV.jslash = air(pick('flyingkick\\w*', 'jumpattack', 'jumpkick\\w*', 'airattack\\w*') || combo[1], { dmg: 10, reach: [-8, 52], zr: [-14, 84], dy: 16 });
+      MV.dive = air(pick('divekick\\w*', 'specialdivekick\\w*') || MV.jslash.f.map((x) => x[0].replace(/_\d+$/, '')).slice(0, 1), { dmg: 11, reach: [-4, 34], zr: [-12, 40], dive: true });
+      MV.smash = air(pick('specialdivekick\\w*', 'divekick\\w*', 'risingkick\\w*') || combo[4], { dmg: 8, reach: [-16, 30], zr: [-10, 60], land: 'smashland' });
+      MV.smashland = mk(pick('groundpound\\w*', 'risingkick\\w*') || combo[4], { dmg: 16, reach: [-62, 62], zr: [-5, 30], knock: true, kbx: 3, kbz: 5, sfx: 'boom', hs: 7, shake: 6, dy: 28, fx: 'quake', groundOnly: true });
+      MV.smashland.act = 0;
+      MV.desperation = mk(pick('attackspecial1', 'special\\w*', 'whirlwind\\w*', 'heavyswing\\w*') || combo[4], { dmg: 25, reach: [-34, 90], zr: [0, 76], knock: true, kbx: 4.4, kbz: 4.6, sfx: 'fire', hs: 9, shake: 5, dy: 22 }, 4);
+      MV.super = mk(pick('specialflyingkick\\w*', 'flyingguillotine\\w*', 'whirlwind\\w*', 'attackspecial2', 'radicalmode\\w*') || combo[4], { dmg: 9, reach: [-96, 96], zr: [-5, 130], kb: 0.3, stun: 40, rehit: 10, sfx: 'slash', hs: 1, dy: 40, knockLast: true, kbx: 4, kbz: 5 }, 4);
+      MV.super.act = 0; MV.super.actTo = MV.super.f.length - 1;
+      // the Player expects every animation and move to have drawings
+      for (const a of Object.values(an).concat(Object.values(MV))) for (const f of a.f) if (!fr[f[0]]) f[0] = idleF[0][0];
+      const idle0 = fr[idleF[0][0]];
+      fr.idle0 = idle0; fr.idle1 = fr[idleF[Math.min(3, idleF.length - 1)][0]]; fr.walk0 = fr[an.walk.f[0][0]];
+      fr.win = fr[an.taunt.f[Math.max(0, an.taunt.f.length - 2)][0]]; fr.hurt = fr[an.hurt.f[0][0]]; fr.idle_01 = fr.idle_01 || idle0;
+      const def = {
+        id: 'GUEST', key: 'cast:' + id, name: c.name, title: 'CONVIDADO', team: { name: 'CONVIDADOS' }, kind: 'hero', ranger: true, guest: c,
+        body: 'GUEST', spName: 'GOLPE ESPECIAL', superName: 'GOLPE FINAL', color: glow, glowColor: glow, colors: { armor: glow, glow },
+        build: { s: 1 }, anims: an, moves: MV, speed: 1, power: 1, stats: { POWER: 4, SPEED: 4, RANGE: 4 },
+        skinName: skin ? c.skins[skin - 1].name : 'CLASSICO', teen: false, frames: fr, panel: null,
+      };
+      def.portrait = portraitOf(idle0); def.portraitBig = def.portrait;
+      def.portrait = smallPortrait(idle0);
+      return def;
+    })());
+  };
+  // 20x20 head of the HUD panel
+  function smallPortrait(fr) {
+    const c = G.makeCanvas(20, 20), x = c.getContext('2d');
+    x.imageSmoothingEnabled = false;
+    if (fr) x.drawImage(fr.c, 10 - fr.w / 2, 1, fr.w, fr.h);
+    c._px = true; c.headX = fr ? fr.w / 2 : 10;
+    return c;
+  }
+
+  // ---------- NPCs: they stand around, walk a little and get out of the way ----------
+  class Npc {
+    constructor(def, x, y) {
+      this.def = def; this.x = x; this.y = y; this.z = 0; this.facing = Math.random() < 0.5 ? 1 : -1;
+      this.t = G.rndi(0, 200); this.goal = null; this.hw = 10; this.hh = 40; this.uid = 900000 + G.rndi(0, 99999);
+    }
+    update(sc) {
+      this.t++;
+      if (!this.goal && this.t % 240 === 0 && Math.random() < 0.5 && this.def.anims.walk !== this.def.anims.idle) this.goal = { x: G.clamp(this.x + G.rnd(-80, 80), sc.camX + 20, sc.camX + G.W - 20), y: G.rnd(G.FLOOR_TOP + 8, G.FLOOR_BOT - 4) };
+      if (this.goal) {
+        const dx = this.goal.x - this.x, dy = this.goal.y - this.y;
+        if (Math.abs(dx) < 2 && Math.abs(dy) < 2) this.goal = null;
+        else { this.x += Math.sign(dx) * Math.min(0.6, Math.abs(dx)); this.y += Math.sign(dy) * Math.min(0.35, Math.abs(dy)); if (Math.abs(dx) > 1) this.facing = Math.sign(dx); }
+      }
+      const A = this.goal ? this.def.anims.walk : this.def.anims.idle;
+      let tot = 0; for (const f of A.f) tot += f[1];
+      let t = this.t % tot; for (const f of A.f) { if (t < f[1]) { this.pose = f[0]; break; } t -= f[1]; }
+    }
+    drawShadow(ctx, camX) { ctx.fillStyle = 'rgba(20,8,30,0.3)'; ctx.beginPath(); ctx.ellipse(Math.round(this.x - camX), Math.round(this.y), 11, 3, 0, 0, Math.PI * 2); ctx.fill(); }
+    draw(ctx, camX) {
+      const fr = this.def.frames[this.pose];
+      if (!fr) return;
+      const sx = Math.round(this.x - camX), sy = Math.round(this.y);
+      if (this.facing < 0) { ctx.save(); ctx.translate(sx, 0); ctx.scale(-1, 1); ctx.drawImage(fr.c, Math.round(-fr.ox), Math.round(sy - fr.oy), fr.w, fr.h); ctx.restore(); }
+      else ctx.drawImage(fr.c, Math.round(sx - fr.ox), Math.round(sy - fr.oy), fr.w, fr.h);
+    }
+  }
+  C.Npc = Npc;
+  C.npc = (id) => {
+    const key = id + ':npc';
+    return loaded[key] || (loaded[key] = (async () => {
+      const c = C.byId(id), fr = await C.frames(c);
+      return { id, name: c.name, frames: fr, anims: anims(c, fr) };
+    })());
+  };
+
+  // ---------- picture stages: a ground strip that scrolls, up to three layers behind it at a slower speed ----------
+  const imgs = {};
+  const img = (src) => imgs[src] || (imgs[src] = G.loadImg('art/' + src.split('/').map(encodeURIComponent).join('/')));
+  C.img = img;
+  C.stage = async (id) => {
+    const s = (G.CAST_STAGES || []).find((x) => x.id === id);
+    const layer = (g) => img(g[0]);
+    const ground = await Promise.all(s.ground.map(layer));
+    const back = await Promise.all(s.back.map((g) => layer(g).catch(() => null)));
+    // the ground pictures side by side, scaled to the height of the screen. Taller pictures (levels that also climb) show
+    // their bottom strip; pieces of one screen with the same size are layers of one picture, drawn over each other.
+    const layers = ground.length > 1 && ground.every((im) => im.width === ground[0].width && im.height === ground[0].height && im.width < 700);
+    const strip = (im) => { const sh = Math.min(im.height, im.width < 700 ? im.height : 300); return { im, sy: im.height - sh, sh, w: Math.round(im.width * G.H / sh) }; };
+    const parts = layers ? [{ stack: ground.map(strip), w: strip(ground[0]).w }] : ground.map(strip);
+    const L = Math.max(G.W, parts.reduce((t, p) => t + p.w, 0));
+    const put = (ctx, p, x) => ctx.drawImage(p.im, 0, p.sy, p.im.width, p.sh, Math.round(x), 0, p.w, G.H);
+    return {
+      id, name: s.name, L,
+      draw(ctx, camX) {
+        ctx.fillStyle = '#120a1a'; ctx.fillRect(0, 0, G.W, G.H);
+        back.forEach((im, i) => {
+          if (!im) return;
+          const h = G.H * 0.75, w = im.width * h / im.height, k = 0.2 + i * 0.15, x0 = -((camX * k) % w);
+          for (let x = x0; x < G.W; x += w) ctx.drawImage(im, Math.round(x), 0, Math.ceil(w), Math.round(h));
+        });
+        ctx.imageSmoothingEnabled = false;
+        let x = -camX;
+        for (const p of parts) {
+          if (x < G.W && x + p.w > 0) { if (p.stack) for (const q of p.stack) put(ctx, q, x); else put(ctx, p, x); }
+          x += p.w;
+        }
+      },
+    };
+  };
+})();
+
+// the guests are also a team of the character select (the last one), with their skins
+(function () {
+  const C = G.Cast, guests = C.list('hero');
+  if (!G.RANGERTEAMS || !guests.length) return;
+  const T = { name: 'Convidados', guest: true, rangers: guests.map((c) => ({ name: c.name, id: c.id })) };
+  G.RANGERTEAMS.push(T);
+  const own = G.Rangers.loadTeam;
+  G.Rangers.loadTeam = (i) => {
+    const t = G.RANGERTEAMS[i];
+    if (!t.guest) return own(i);
+    return t.load || (t.load = Promise.all(guests.map(async (c) => {
+      const def = await C.hero(c.id, 0);
+      def.team = t;
+      def.skins = [def];
+      for (let k = 1; k <= c.skins.length; k++) { const v = await C.hero(c.id, k); v.team = t; v.skins = def.skins; def.skins.push(v); }
+      return def;
+    })).then((L) => (t.defs = L), (e) => { t.load = null; throw e; }));
+  };
+})();

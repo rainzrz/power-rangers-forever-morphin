@@ -58,7 +58,7 @@ def main():
             if not m:
                 continue
             if m.group(1) not in SHEETS:
-                print('!! %s: not in SHEETS, skipped' % d)
+                print('   %s: not in SHEETS, left to pack_cast.py' % d)
                 continue
             key, feet = SHEETS[m.group(1)]
             if key in out:

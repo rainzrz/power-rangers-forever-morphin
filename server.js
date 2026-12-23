@@ -17,7 +17,7 @@ function newest(dir) {
   try { t = fs.statSync(dir).mtimeMs; } catch { return 0; } // something was added or removed
   for (const e of list) {
     const f = path.join(dir, e.name);
-    if (e.isDirectory()) t = Math.max(t, newest(f));
+    if (e.isDirectory()) { if (e.name !== 'Convidados') t = Math.max(t, newest(f)); } // guests: tools/pack_cast.py, by hand
     else if (panel(e.name) || (sheet ? e.name === '_folha.png' : /\.(png|jpe?g|webp)$/i.test(e.name))) t = Math.max(t, stamp(f));
   }
   return t;
