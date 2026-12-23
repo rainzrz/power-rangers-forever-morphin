@@ -275,14 +275,20 @@ def units(cat, name, path):
                       'skins': [(s, os.path.join(path, s)) for s in skins if s != default], 'skinfile': os.path.join(path, '_skins.json')})
         return U
     if 'Foot' in subs and os.path.exists(os.path.join(path, '_paletas.json')):
-        # Foot Soldiers: the body of the first tier, in the colours of each weapon (_paletas.json), plus "[Weapon, Merged]":
-        # the poses of that weapon with the weapon already drawn on
-        body = os.path.join(path, 'Foot')
-        for w in sorted(x for x in os.listdir(body) if re.match(r'\[.+, Merged', x)):
-            m = re.match(r'\[(.+?), Merged(?: \((.+)\))?\]', w)
-            wn = m.group(2) or m.group(1)
-            U.append({'id': slug('foot', wn), 'name': 'FOOT ' + wn, 'foot': (body, os.path.join(body, w), m.group(1)),
-                      'dirs': [body, os.path.join(body, w)], 'skins': [], 'k': TMNT_K, 'pal': os.path.join(path, '_paletas.json')})
+        # Foot Soldiers: each tier's body ("Foot", "Foot, Tier 2", "Foot, Tier 3") in the colours of each weapon (_paletas.json),
+        # plus that tier's "[Weapon, Merged]": the poses of that weapon with the weapon already drawn on.
+        # The "(Armor)" folders have no weapon poses: only another palette of the same body, so they are left out
+        for tier, tname in (('Foot', ''), ('Foot, Tier 2', ' T2'), ('Foot, Tier 3', ' T3')):
+            body = os.path.join(path, tier)
+            if not os.path.isdir(body):
+                continue
+            t = int(tname[2:]) if tname else 1
+            for w in sorted(x for x in os.listdir(body) if re.match(r'\[.+, Merged', x)):
+                m = re.match(r'\[(.+?), Merged(?: \((.+)\))?\]', w)
+                wn = m.group(2) or m.group(1)
+                U.append({'id': slug('foot', wn) + ('-t%d' % t if t > 1 else ''), 'name': 'FOOT ' + wn + tname, 'tier': t,
+                          'foot': (body, os.path.join(body, w), m.group(1), tier),
+                          'dirs': [body, os.path.join(body, w)], 'skins': [], 'k': TMNT_K, 'pal': os.path.join(path, '_paletas.json')})
         return U
     if has_named(path):
         U.append({'id': slug(cat, name), 'name': name, 'dirs': [path], 'skins': []})
@@ -362,7 +368,7 @@ def main():
                 elif os.path.exists(u['skinfile']):
                     skins = json.load(open(u['skinfile'], encoding='utf-8'))
             cast.append({'id': u['id'], 'name': u['name'].upper(), 'cat': cat, 'src': os.path.relpath(path, ART).replace('\\', '/'),
-                         'packs': packs, 'anims': anims, 'roles': roles(anims), 'skins': skins, 'sheet': 'sheet' in u, 'k': u.get('k', TMNT_K if '(TMNT)' in path else 1)})
+                         'packs': packs, 'anims': anims, 'roles': roles(anims), 'skins': skins, 'sheet': 'sheet' in u, 'k': u.get('k', TMNT_K if '(TMNT)' in path else 1), 'tier': u.get('tier', 1)})
     stages, galleries = scenery()
     O.finish()
     with open(INDEX, 'w', encoding='utf-8') as f:
@@ -412,9 +418,10 @@ def recolour(im, cmap):
     return Image.fromarray(out)
 
 
-def foot_frames(body, merged, weapon, pal):
-    """generic body in the weapon's colours + the weapon's own poses; the weapon idle / walk / run replace the bare ones"""
-    cmap = json.load(open(pal, encoding='utf-8')).get(weapon, {}).get('Foot', [])
+def foot_frames(body, merged, weapon, tier, pal):
+    """the tier's generic body in the weapon's colours + the weapon's own poses; the weapon idle / walk / run replace the bare ones"""
+    cols = json.load(open(pal, encoding='utf-8')).get(weapon, {})
+    cmap = cols.get(tier) or cols.get('Foot', [])
     fr = {n: recolour(im, cmap) for n, im in read_frames(body).items()}
     own = read_frames(merged)
     key = re.sub(r'[^a-z]', '', weapon.lower())

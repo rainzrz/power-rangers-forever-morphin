@@ -118,10 +118,13 @@
       const idle = fr[nums(fr, c.roles.idle)[0]] || fr[first(fr)];
       const tall = Math.min(170, Math.max(30, idle ? idle.oy : 54));
       const big = tall / 56;
+      // armoured tiers (Foot T2 / T3): more hp, take a few hits without flinching, hit harder
+      const tier = (as || c.cat) === 'enemy' ? c.tier || 1 : 1, T = [1, 1, 1.8, 2.8][tier];
       const def = {
         id: 'C_' + id, cast: c, name: c.name, kind: as === 'boss' || c.cat === 'boss' || c.cat === 'zord' ? 'boss' : 'enemy', sheet: true,
         colors: { armor: '#c0c0d0', glow: '#ffffff' }, glowColor: '#ffffff', build: { s: Math.max(1, big) },
-        hp: Math.round(K.hp * Math.max(1, big * 0.9)), speed: K.speed, score: K.score, aggro: K.aggro, poise: K.poise, heavy: K.heavy,
+        hp: Math.round(K.hp * Math.max(1, big * 0.9) * T), speed: K.speed, score: Math.round(K.score * T), aggro: Math.min(0.9, K.aggro + (tier - 1) * 0.1),
+        poise: tier > 1 ? Math.max(K.poise || 0, tier === 2 ? 14 : 26) : K.poise, heavy: K.heavy,
         hw: Math.round(10 * Math.max(1, big)), hh: Math.round(tall * 0.92), dr: big > 1.4 ? 4 : 0, frames: fr, attacks: [],
       };
       def.anims = anims(c, fr);
@@ -130,7 +133,7 @@
       c.roles.attacks.forEach((parts, i) => {
         const ranged = /shoot|shot|arrow|bow|arbalet|kunai|shuriken|throw|fire|beam|blast|laser|missile|bolt|boomerang/.test(parts[0]);
         const heavy = /finisher|heavy|smash|slam|pound|charge|special|super|uppercut/.test(parts[0]);
-        const m = move(fr, parts, { d: { dmg: Math.round(K.dmg * (heavy ? 1.5 : 1)), reach: [0, ranged ? reach * 2.2 : reach], zr: [4, Math.round(tall)], dy: 14 + (big > 1.4 ? 8 : 0), knock: heavy, kbx: heavy ? 3.4 : undefined, kbz: heavy ? 3.6 : undefined, sfx: heavy ? 'hit2' : /slash|swing|katana|sword|axe|cut/.test(parts[0]) ? 'slash' : 'hit', hs: heavy ? 7 : 4, shake: big > 1.4 && heavy ? 3 : 0 } });
+        const m = move(fr, parts, { d: { dmg: Math.round(K.dmg * (heavy ? 1.5 : 1) * (1 + (tier - 1) * 0.25)), reach: [0, ranged ? reach * 2.2 : reach], zr: [4, Math.round(tall)], dy: 14 + (big > 1.4 ? 8 : 0), knock: heavy, kbx: heavy ? 3.4 : undefined, kbz: heavy ? 3.6 : undefined, sfx: heavy ? 'hit2' : /slash|swing|katana|sword|axe|cut/.test(parts[0]) ? 'slash' : 'hit', hs: heavy ? 7 : 4, shake: big > 1.4 && heavy ? 3 : 0 } });
         if (!m) return;
         const name = 'cast:' + id + ':' + i;
         G.ATTACKS[name] = m;
