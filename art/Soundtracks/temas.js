@@ -1,2 +1,26 @@
 // made by server.js from the files in art/Soundtracks/Temas (the soundtrack of the phases)
-G.THEMES = [];
+G.THEMES = [
+ "Power Rangers - Beast Morphers.mp3",
+ "Power Rangers - Dino Fury.mp3",
+ "Power Rangers - Dino Super Charge.mp3",
+ "Power Rangers - Dino Thunder.mp3",
+ "Power Rangers - In Space.mp3",
+ "Power Rangers - Jungle Fury.mp3",
+ "Power Rangers - Lightspeed Rescue.mp3",
+ "Power Rangers - Lost Galaxy.mp3",
+ "Power Rangers - Mega Force.mp3",
+ "Power Rangers - Mighty Morphin Alien Rangers.mp3",
+ "Power Rangers - Mystic Force.mp3",
+ "Power Rangers - Ninja Steel.mp3",
+ "Power Rangers - Ninja Storm.mp3",
+ "Power Rangers - Operation Overdrive.mp3",
+ "Power Rangers - RPM.mp3",
+ "Power Rangers - SPD.mp3",
+ "Power Rangers - Samurai.mp3",
+ "Power Rangers - Time Force.mp3",
+ "Power Rangers - Turbo.mp3",
+ "Power Rangers - Wild Force.mp3",
+ "Power Rangers - Zeo.mp3",
+ "TMNT - 1987.mp3",
+ "TMNT - Teenage Mutant Ninja Turtles.mp3"
+];

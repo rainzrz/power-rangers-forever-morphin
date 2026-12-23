@@ -10,3 +10,9 @@ __pycache__/
 art/Rangers/Convidados/*/*/
 !art/Rangers/Convidados/*/01 \[Default\]/
 art/Coisas_Temporarias/
+
+# soundtrack mp3s (large, kept local)
+art/Soundtracks/Temas/*.mp3
+art/Soundtracks/Temas/*.ogg
+art/Soundtracks/Temas/*.wav
+art/Soundtracks/Temas/*.m4a
