@@ -11,3 +11,6 @@ art/Rangers/Convidados/*/*/
 !art/Rangers/Convidados/*/01 \[Default\]/
 art/Coisas_Temporarias/
 
+
+# the Android app (tools/build_apk.py)
+build/

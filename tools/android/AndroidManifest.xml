@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- no INTERNET permission: everything the game needs is inside the APK -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.rainzrz.forevermorphin">
+  <uses-permission android:name="android.permission.VIBRATE" />
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+  <application android:label="Forever Morphin" android:icon="@drawable/icon" android:appCategory="game"
+      android:hardwareAccelerated="true" android:largeHeap="true" android:allowBackup="true"
+      android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">
+    <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+        android:screenOrientation="sensorLandscape" android:resizeableActivity="false"
+        android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

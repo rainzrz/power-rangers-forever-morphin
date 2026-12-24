@@ -32,6 +32,22 @@
   G.showCrt = (on) => { const sh = G.CRT.show(on); if (crt) crt.style.display = on && !sh ? 'block' : 'none'; };
   G.showCrt(G.Settings.crt);
 
+  // Phones: the 3D picture and the CRT filter are made at the same, smaller size (some Android drivers cut one WebGL canvas
+  // at the size of the other), 3 pixels per game pixel. If a match runs slowly it goes down to 2, then the CRT shader gives
+  // place to the still overlay.
+  const phone = /Android|iPhone|iPad/i.test(navigator.userAgent);
+  let level = 0, slowT = 0, slowN = 0;
+  function watchSpeed(ms) {
+    if (!phone || level > 1 || ms > 500 || G.sceneName !== 'game' || G.scene.paused) { slowT = slowN = 0; return; }
+    slowT += ms; slowN++;
+    if (slowT < 3000) return;
+    const fps = slowN * 1000 / slowT;
+    slowT = slowN = 0;
+    if (fps >= 40) return;
+    if (++level === 2) { G.CRT.ok = false; G.showCrt(G.Settings.crt); }
+    resize();
+  }
+
   function resize() {
     // Everything is measured in the screen's own pixels (not CSS pixels): if the canvas is even a fraction of a pixel off,
     // the browser resamples the whole picture and the pixel art turns soft.
@@ -51,9 +67,10 @@
     const wrap = document.getElementById('wrap');
     wrap.style.width = w + 'px'; wrap.style.height = h + 'px';
     wrap.style.left = Math.floor((ww - bw * div) / 2) / dpr + 'px'; wrap.style.top = Math.floor((wh - bh * div) / 2) / dpr + 'px';
-    if (G.R3.ok) G.R3.resize(bw, bh, w, h);
+    const rw = phone ? Math.min(bw, G.W * (level ? 2 : 3)) : bw, rh = phone ? Math.round(rw * bh / bw) : bh;
+    if (G.R3.ok) G.R3.resize(rw, rh, w, h);
     drawCrt(bw * div, bh * div);
-    G.CRT.resize(bw * div, bh * div);
+    if (phone) G.CRT.resize(rw, rh); else G.CRT.resize(bw * div, bh * div);
   }
   window.addEventListener('resize', resize);
 
@@ -190,6 +207,7 @@
     if (!logoOn) { logoEl.style.display = 'block'; logoOn = true; }
   }
   function loop(now) {
+    watchSpeed(now - last);
     acc += Math.min(100, now - last);
     last = now;
     let n = 0;

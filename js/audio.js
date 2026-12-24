@@ -95,7 +95,10 @@
     if (!el) return e;
     el.preload = 'auto';
     el.loop = !!def.loop;
-    el.src = TRACK_DIR + def.file.split('/').map(encodeURIComponent).join('/');
+    const url = TRACK_DIR + def.file.split('/').map(encodeURIComponent).join('/');
+    if (location.hostname !== 'game.localhost') el.src = url;
+    else fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.blob(); }) // the Android app: a song is loaded whole (its WebView cannot seek in the files of the app)
+      .then((b) => { el.src = URL.createObjectURL(b); if (A.bgm === e) tryStartEntry(e); }, () => el.dispatchEvent(new Event('error')));
     el.addEventListener('ended', () => {
       if (!e.loop) {
         e.ended = true;
@@ -171,6 +174,13 @@
       playChip(s);
     }
   };
+
+  // phones: silence while the game is in the background
+  if (/Android|iPhone|iPad/i.test(navigator.userAgent)) document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) { if (A.ctx) A.init(); return; }
+    for (const k in cache) if (cache[k].el) cache[k].el.pause();
+    if (A.ctx) A.ctx.suspend();
+  });
 
   A.toggleMute = () => {
     A.muted = !A.muted;

@@ -24,6 +24,11 @@ Se o navegador não tiver WebGL, o jogo volta sozinho para o renderizador 2D ori
 - Basta abrir o `index.html` no Chrome ou no Edge.
 - Outra opção é o `start.bat` (precisa do Node). Ele sobe um servidor local em http://localhost:8080, que é a opção recomendada para usar controles. Por ele, os sprites alterados são empacotados sozinhos ao abrir a página ou apertar F5 (precisa do Python).
 
+## Android (joga sem internet)
+- **Instalar:** baixe o `forever-morphin.apk` na página de [Releases](https://github.com/rainzrz/power-rangers-forever-morphin/releases/latest), abra o arquivo no celular e permita a instalação de apps dessa fonte. Precisa do Android 8 ou mais novo e de uns 700 MB livres. O jogo inteiro vai dentro do APK, que nem pede acesso à internet.
+- **Gerar de novo:** `python tools/build_apk.py --version 1.1` (precisa do JDK e do Android SDK; não usa Gradle). O APK sai em `build/`. A chave de assinatura fica em `~/.android/forever-morphin.jks`, com a senha ao lado, e não vai para o git: sem ela, uma versão nova não instala por cima da antiga.
+- **Desempenho:** se a partida ficar lenta no celular, o jogo diminui sozinho a resolução e depois troca o filtro CRT pelo mais leve.
+
 ## Controles
 | Ação | Teclado 1 | Teclado 2 | Controle |
 |---|---|---|---|
