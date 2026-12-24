@@ -89,10 +89,13 @@
 
   // the mouse plays (keyboard 1) only in a running match: in the menus it keeps clicking options
   const mousePlays = () => { const g = G.sceneName === 'game' && G.scene; return !!(g && !g.paused && g.state !== 'over'); };
-  I.update = () => {
+  // the keyboards and controllers of this device. In a LAN match (net.js) I.devices are the players of the network instead
+  const local = I.local = I.devices.slice();
+  I.update = () => { if (G.Net && G.Net.on) G.Net.input(); else I.readLocal(); };
+  I.readLocal = () => {
     updateMouse();
     const pads = navigator.getGamepads ? navigator.getGamepads() : [], mp = mousePlays();
-    for (const d of I.devices) {
+    for (const d of local) {
       const prev = {};
       BTN.forEach((b) => (prev[b] = d.s[b]));
       if (d.type === 'kb') {
@@ -133,6 +136,7 @@
   I.any = (b) => I.devices.find((d) => d.p[b]) || null;
   I.hint = (id) => (KB[id] ? KB[id].hint : 'X/Y:SOCO  A:PULO  B:ESPECIAL  LT:DEFESA');
   I.rumble = (d, strong = 0.5, ms = 120) => {
+    if (d && G.Net && d === G.Net.me) d = local.find((x) => x.type === 'gp' && x.connected);
     if (!G.Settings.rumble || !d || d.type !== 'gp' || !d.pad || !d.pad.vibrationActuator) return;
     try { d.pad.vibrationActuator.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: strong * 0.6 }); } catch (e) { /* ignore */ }
   };

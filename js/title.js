@@ -6,7 +6,7 @@
 (function () {
   const I = () => G.Input;
   const W = G.W, H = G.H;
-  const ITEMS = ['MODO HISTORIA', 'CONQUISTAS', 'JOGAR ONLINE', 'MODOS BONUS', 'CONTROLES', 'OPCOES'];
+  const ITEMS = ['MODO HISTORIA', 'CONQUISTAS', 'JOGAR EM REDE', 'MODOS BONUS', 'CONTROLES', 'OPCOES'];
   const GO = ['saves', 'achievements', 'online', 'bonus', 'controls', 'settings'];
   const HOLD = 360, SLIDE = 24; // ticks one character stays / slides in
   const RX = 456, Y0 = 56, STEP = 25, S = 2; // options: right edge, first line, line gap, letter scale

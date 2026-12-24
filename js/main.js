@@ -126,7 +126,7 @@
     if (G.sceneName !== 'game') return;
     const maps = { kb1: ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL'], kb2: ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Period', 'Slash', 'Comma'] };
     for (const p of sc.players) {
-      const m = maps[p.dev.id];
+      const m = maps[p.dev === G.Net.me && G.Net.on ? 'kb1' : p.dev.id];
       if (!m || p.out) continue;
       const foes = sc.enemies.filter((e) => e.state !== 'dying' && !e.entering).concat(sc.props);
       let t = null, bd = 1e9;
@@ -167,16 +167,18 @@
     }
     tickN++;
   }
-  let last = performance.now(), acc = 0;
+  let last = performance.now(), last0 = last, acc = 0;
   function tick() {
     if (bot) botTick();
     if (script.length) scriptTick();
     G.Touch && G.Touch.update();
-    G.Input.update();
-    G.scene.update();
-    G.Achievements && G.Achievements.updateToast();
-    G.updateFade();
-    G.frame++;
+    try {
+      G.Input.update();
+      G.scene.update();
+      G.Achievements && G.Achievements.updateToast();
+      G.updateFade();
+      G.frame++;
+    } finally { G.Net.end(); }
   }
   function render() {
     ctx.setTransform(G.UIK, 0, 0, G.UIK, 0, 0);
@@ -189,6 +191,7 @@
     if (introEl) introEl.style.display = G.sceneName === 'boot' ? 'block' : 'none'; // animated background of the opening screen (art/title.gif)
     if (G.R3.ok) { try { G.R3.frame(G.R3.req); } catch (e) { G.errors.push(String(e.stack || e).slice(0, 300)); G.R3.ok = false; } }
     G.Achievements && G.Achievements.drawToast(ctx);
+    G.Net.draw(ctx);
     if (G.fade.a > 0) { ctx.fillStyle = `rgba(8,4,16,${G.fade.a})`; ctx.fillRect(0, 0, G.W, G.H); }
     if (G.errors.length) G.errors.slice(-4).forEach((e, i) => G.text(ctx, e.slice(0, 78), 2, 60 + i * 9, { c: '#ff4040', ol: '#000' }));
     G.CRT.frame();
@@ -208,11 +211,16 @@
   }
   function loop(now) {
     watchSpeed(now - last);
-    acc += Math.min(100, now - last);
+    const lan = G.Net.on, most = lan ? 15 : 5; // LAN: a slow device draws less instead of holding everybody back
+    acc += Math.min(lan ? 250 : 100, now - last);
     last = now;
+    G.Net.beat(now - last0); last0 = now;
     let n = 0;
-    while (acc >= G.TICK && n < 5) { tick(); acc -= G.TICK; n++; }
-    if (n === 5) acc = 0;
+    while (acc >= G.TICK && n < most) {
+      if (G.Net.on && !G.Net.canTick()) { acc = Math.min(acc, G.TICK * 3); break; } // LAN: the buttons of somebody are still on their way
+      tick(); acc -= G.TICK; n++;
+    }
+    if (n === most) acc = 0;
     render();
     requestAnimationFrame(loop);
   }

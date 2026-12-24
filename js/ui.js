@@ -1,5 +1,5 @@
 'use strict';
-// Look shared by the menu panels (options, bonus modes, online): patterned backdrop, framed box, big title,
+// Look shared by the menu panels (options, bonus modes): patterned backdrop, framed box, big title,
 // purple brush behind the chosen row, key hints at the bottom. Plus G.UI.list(): a scene that is just a list of choices.
 (function () {
   const W = G.W, H = G.H, U = G.UI = {};
@@ -95,5 +95,4 @@
   });
 
   G.scenes.bonus = U.list({ title: 'MODOS BONUS', box: [90, 56, 300, 152], rowsY: 98, items: [{ label: 'VERSUS (ATE 3 X 3)', go: 'select', arg: { versus: true } }, { label: 'SANDBOX (TESTAR TUDO)', go: 'sandbox' }, { label: 'SPEED RUN' }] });
-  G.scenes.online = U.list({ title: 'JOGAR ONLINE', dark: true, box: [8, 6, W - 16, H - 12], rowsY: 120, items: [{ label: 'PARTIDA RAPIDA' }, { label: 'CONVIDAR' }] });
 })();

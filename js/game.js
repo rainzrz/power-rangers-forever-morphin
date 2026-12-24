@@ -65,9 +65,9 @@
         this.round = 1; this.wins = [0, 0]; this.roundT = 0; this.winner = -1;
         this.banner = { title: 'ROUND 1', sub: 'LUTEM!', t: 0, dur: 120 };
       }
-      for (const s of sel) { // beam in; slots nobody took are played by bots
-        const p = this.addPlayer(s.slot, s.bot ? G.Bot.dev(s.slot) : s.dev, s.hero);
-        if (s.bot) p.brain = G.Bot.brain();
+      for (const s of sel) { // beam in; slots nobody took (or whose player left the LAN room) are played by bots
+        const bot = s.bot || !!(s.dev && s.dev.gone), p = this.addPlayer(s.slot, bot ? G.Bot.dev(s.slot) : s.dev, s.hero);
+        if (bot) p.brain = G.Bot.brain();
         if (s.carry) { p.lives = s.carry.lives; p.score = s.carry.score; p.meter = s.carry.meter; } // from the last phase
         if (this.versus) { p.side = s.side; p.lives = 1; }
         p.respawn(); p.inv = 60;
@@ -235,7 +235,7 @@
         return e;
       }
       const side = how === 'left' ? -1 : 1;
-      const m = G.R3.ok ? 120 : 30; // the 3D camera shows a wider strip at the back rows
+      const m = G.R3.ok || (G.Net && G.Net.on) ? 120 : 30; // the 3D camera shows a wider strip at the back rows
       x = side < 0 ? this.camX - m - G.rnd(0, 40) : this.camX + G.W + m + G.rnd(0, 40);
       const e = new G.Enemy(def, x, y);
       e.facing = -side;
@@ -292,7 +292,7 @@
       if (sv) { sv.cleared = [...new Set((sv.cleared || []).concat(this.chapter))]; G.Save.store(); }
       if (!this.humanTookDamage && this.humans().length > 0 && G.Achievements) G.Achievements.add('noDamageClears', 1);
       this.banner = { title: 'FASE CONCLUIDA!', sub: G.CHAPTERS[this.chapter].clear || 'A FENDA FOI SELADA', t: 0, dur: 220 };
-      if (G.CHAPTERS[this.chapter + 1]) this.nextPrep = G.Story.prep(this.chapter + 1); // loads while the rangers celebrate
+      if (G.CHAPTERS[this.chapter + 1]) this.nextPrep = G.sync(G.Story.prep(this.chapter + 1)); // loads while the rangers celebrate
       G.Audio.play('victory');
     },
     // like the series: the beaten boss grows, the rangers call their zord (cutscene), then the zord battle
@@ -300,7 +300,7 @@
       this.bossDone = true; this.state = 'giant'; this.giantT = 0; this.giantGo = null;
       const lead = this.humans()[0] || this.players[0], bossDef = this.boss.def;
       const back = this.carrySel();
-      G.Story.prepZord(this.chapter).then((zp) => {
+      G.sync(G.Story.prepZord(this.chapter)).then((zp) => {
         const zsel = [{ slot: 0, dev: lead.brain ? null : lead.dev, bot: !!lead.brain, hero: zp.zord, carry: { lives: Math.max(2, lead.lives), score: lead.score, meter: 100 } }];
         zsel.chapter = this.chapter; zsel.prep = zp; zsel.zord = back;
         let steps = null;
@@ -364,6 +364,7 @@
       if (I.any('start') && this.pauseSel === 0 || I.any('cancel') || m.right) { this.paused = false; G.Audio.setPaused(false); G.Audio.sfx('pause'); return; }
       if (I.any('confirm') || (m.click && over >= 0)) {
         if (this.pauseSel === 0) { this.paused = false; G.Audio.setPaused(false); G.Audio.sfx('pause'); }
+        else if (this.pauseSel === 1 && G.Net && G.Net.on) G.Audio.sfx('back'); // the options belong to each device
         else if (this.pauseSel === 1) { this.settingsOpen = true; G.Settings.open(); G.Audio.setPaused(false); G.Audio.sfx('confirm'); }
         else if (this.pauseSel === 2) { this.movesOpen = true; G.Audio.sfx('confirm'); }
         else { G.Audio.sfx('back'); if (!this.versus && !this.sandbox) G.Save.finish(false); G.transition(() => G.setScene(this.sandbox ? 'sandbox' : 'title')); }

@@ -3,7 +3,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), { pipe
 const root = __dirname, port = +process.env.PORT || 8080;
 const types = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
-  '.png': 'image/png', '.gif': 'image/gif', '.json': 'application/json',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.gif': 'image/gif', '.json': 'application/json',
   '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav',
 };
 
@@ -49,11 +49,14 @@ function themesJs() {
   return js;
 }
 
-http.createServer((req, res) => {
-  const url = decodeURIComponent(req.url.split('?')[0]);
+let lan = () => false; // rooms for LAN play (tools/lan.js)
+const server = http.createServer((req, res) => {
+  let url;
+  try { url = decodeURIComponent(req.url.split('?')[0]); } catch { res.writeHead(400); return res.end(); }
+  if (lan(url, req, res)) return undefined;
   if (url === '/art/Soundtracks/temas.js') { res.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-store' }); return res.end(themesJs()); }
   const file = path.normalize(path.join(root, url === '/' ? 'index.html' : url));
-  if (!file.startsWith(root) || file.includes('.env')) { res.writeHead(403); return res.end(); }
+  if (!file.startsWith(root) || /[\\/]\./.test(file.slice(root.length))) { res.writeHead(403); return res.end(); }
   if (file === path.join(root, 'index.html')) {
     const wait = checkArt();
     if (wait || notice) {
@@ -86,4 +89,6 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': mime, 'Cache-Control': 'no-cache', 'Content-Length': st.size, 'Accept-Ranges': 'bytes' });
     pipeline(fs.createReadStream(file), res, () => {}); // closes the file if the browser drops the connection
   });
-}).listen(port, () => console.log('Power Rangers: Forever Morphin rodando em http://localhost:' + port));
+});
+lan = require('./tools/lan.js')(server, port);
+server.listen(port, () => console.log('Power Rangers: Forever Morphin rodando em http://localhost:' + port));

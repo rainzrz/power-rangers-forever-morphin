@@ -55,7 +55,7 @@
         const ch = this.cur, sel = this.sel;
         if (!ch) { G.transition(() => G.setScene('game', sel)); return; }
         this.loading = true; // the phase loads first, then the fade
-        G.Story.prep(ch).then((prep) => { this.ready = { ch, sel, prep }; }, (e) => { G.errors && G.errors.push(String(e)); this.loading = false; });
+        G.sync(G.Story.prep(ch)).then((prep) => { this.ready = { ch, sel, prep }; }, (e) => { G.errors && G.errors.push(String(e)); this.loading = false; });
       }
     },
     draw(ctx) {

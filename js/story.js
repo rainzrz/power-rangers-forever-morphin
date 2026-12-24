@@ -130,7 +130,7 @@
   ST.go = (sel, ch, prep, noCut) => {
     sel.chapter = ch; sel.prep = prep;
     const P = G.CHAPTERS[ch], play = () => G.setScene('game', sel);
-    if (P.cutscene === 'tmnt' && !noCut) return ST.tmntIntro().then((steps) => G.setScene('cutscene', { steps, then: play }), play);
+    if (P.cutscene === 'tmnt' && !noCut) return G.sync(ST.tmntIntro()).then((steps) => G.setScene('cutscene', { steps, then: play }), play);
     play();
   };
 

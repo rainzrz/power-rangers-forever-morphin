@@ -25,9 +25,24 @@ Se o navegador não tiver WebGL, o jogo volta sozinho para o renderizador 2D ori
 - Outra opção é o `start.bat` (precisa do Node). Ele sobe um servidor local em http://localhost:8080, que é a opção recomendada para usar controles. Por ele, os sprites alterados são empacotados sozinhos ao abrir a página ou apertar F5 (precisa do Python).
 
 ## Android (joga sem internet)
-- **Instalar:** baixe o `forever-morphin.apk` na página de [Releases](https://github.com/rainzrz/power-rangers-forever-morphin/releases/latest), abra o arquivo no celular e permita a instalação de apps dessa fonte. Precisa do Android 8 ou mais novo e de uns 700 MB livres. O jogo inteiro vai dentro do APK, que nem pede acesso à internet.
+- **Instalar:** baixe o `forever-morphin.apk` na página de [Releases](https://github.com/rainzrz/power-rangers-forever-morphin/releases/latest), abra o arquivo no celular e permita a instalação de apps dessa fonte. Precisa do Android 8 ou mais novo e de uns 700 MB livres. O jogo inteiro vai dentro do APK; a permissão de rede é só para jogar com outros aparelhos do mesmo Wi-Fi.
 - **Gerar de novo:** `python tools/build_apk.py --version 1.1` (precisa do JDK e do Android SDK; não usa Gradle). O APK sai em `build/`. A chave de assinatura fica em `~/.android/forever-morphin.jks`, com a senha ao lado, e não vai para o git: sem ela, uma versão nova não instala por cima da antiga.
 - **Desempenho:** se a partida ficar lenta no celular, o jogo diminui sozinho a resolução e depois troca o filtro CRT pelo mais leve.
+
+## Jogar em rede (LAN)
+Até 6 aparelhos no mesmo Wi-Fi, cada um na sua tela: celular com celular, PC com celular ou PC com PC. Vale para História e Versus, e não precisa de internet (o roteador de um celular também serve).
+
+1. **Abra o jogo:** no celular, pelo app; no PC, pelo `start.bat` (abrir o `index.html` direto ou o site não serve para a rede). Na primeira vez o Windows pergunta sobre o firewall: permita o Node em redes privadas.
+2. **Um cria a sala:** `JOGAR EM REDE` > `CRIAR SALA`, e escolhe o modo e se há bots.
+3. **Os outros entram:** `JOGAR EM REDE` > `ENTRAR EM UMA SALA`. As salas aparecem sozinhas; se não aparecer, use `DIGITAR ENDERECO`.
+4. Quem criou escolhe `COMECAR`. Cada um pega um ranger, como no jogo local.
+
+- **Sem o app** (outro PC, iPhone): abra no navegador o endereço que aparece na sala.
+- Todos precisam da **mesma versão** do jogo. A sala avisa quando são diferentes.
+- Quem sai ou perde a conexão vira bot e a partida continua. Se quem criou a sala sair, ela fecha.
+- Só dá para entrar antes de a partida começar. O progresso em rede não vai para os saves.
+
+Como funciona: cada aparelho roda a partida inteira e só os botões passam pela rede (`js/net.js`); a sala fica no servidor de quem a criou (`tools/lan.js` no PC, `LanServer.java` no app).
 
 ## Controles
 | Ação | Teclado 1 | Teclado 2 | Controle |
@@ -102,7 +117,7 @@ Atalhos globais: `M` deixa o jogo mudo, `F2` ativa a tela cheia e `F3` mostra o 
   - O resultado é o `art/pack.js`, com as imagens embutidas, então funciona abrindo o `index.html` direto.
 - **O que ainda não tiver imagem** continua com a arte procedural, sem precisar de nenhum ajuste.
 - **Menu principal:** o fundo é `art/Menu/fundo.png` (16:9) e cada personagem que vai se alternando é uma imagem em `art/Menu/Personagens/` (fundo transparente, encaixada na altura da tela, a partir da esquerda; uma imagem de tela inteira também serve). O F5 atualiza. Sem imagens, aparecem um fundo desenhado e os sprites dos rangers.
-- **Saves:** 3 espaços no navegador (Modo História). Um save novo escolhe antes as opções da partida (vidas infinitas, gravidade da Lua etc.). Modos Bônus e Jogar Online ainda mostram "EM BREVE".
+- **Saves:** 3 espaços no navegador (Modo História). Um save novo escolhe antes as opções da partida (vidas infinitas, gravidade da Lua etc.). Nos Modos Bônus, Speed Run ainda mostra "EM BREVE".
 - **Tela de abertura:** o fundo animado é o `art/title.gif` (640x360).
 - **Para comparar com a arte antiga:** use `?noart=1`.
 

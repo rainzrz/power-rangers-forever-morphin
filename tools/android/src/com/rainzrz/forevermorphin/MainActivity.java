@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
 import android.net.Uri;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -11,6 +12,7 @@ import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -19,14 +21,18 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
+import org.json.JSONException;
 
 /** The game in a full screen WebView. Its files are served from the APK (assets/www) on a made up https address, so
- *  nothing touches the network and the saves (localStorage) have a stable origin. */
+ *  the saves (localStorage) have a stable origin. The network is used only for LAN play (LanServer), once its screen is opened. */
 public class MainActivity extends Activity {
     private static final String HOST = "game.localhost", HOME = "https://" + HOST + "/index.html";
     private WebView web;
+    private LanServer lan;
+    private WifiManager.MulticastLock lock;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -53,10 +59,36 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100); // the font size of the phone must not change the buttons
         s.setAllowFileAccess(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW); // the page is "https", the LAN rooms are not
         web.setWebViewClient(new Client());
+        web.addJavascriptInterface(new Lan(), "AndroidLan");
         setContentView(web);
         web.requestFocus();
         web.loadUrl(HOME + query);
+    }
+
+    /** window.AndroidLan (js/net.js). */
+    private class Lan {
+        @JavascriptInterface public String start() {
+            synchronized (MainActivity.this) {
+                if (lan == null) {
+                    lan = new LanServer(new LanServer.Files() {
+                        @Override public InputStream open(String path) throws IOException { return getAssets().open("www" + path); }
+                        @Override public String type(String path) { return mime(path); }
+                    }, Build.MODEL);
+                    WifiManager w = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+                    if (w != null) { lock = w.createMulticastLock("lan"); lock.acquire(); } // or the phone ignores who is looking for rooms
+                }
+            }
+            try { return lan.info().toString(); } catch (JSONException e) { return "{\"port\":0}"; }
+        }
+        @JavascriptInterface public void find(String key) {
+            if (lan == null || !key.matches("\\w+")) return;
+            new Thread(() -> {
+                String list = lan.find().toString();
+                runOnUiThread(() -> { if (web != null) web.evaluateJavascript("lanFound('" + key + "'," + list + ")", null); });
+            }).start();
+        }
     }
 
     private class Client extends WebViewClient {
@@ -116,5 +148,10 @@ public class MainActivity extends Activity {
     }
     @Override protected void onPause() { super.onPause(); web.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
-    @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() {
+        if (lan != null) lan.stop();
+        if (lock != null && lock.isHeld()) lock.release();
+        web.destroy(); web = null;
+        super.onDestroy();
+    }
 }

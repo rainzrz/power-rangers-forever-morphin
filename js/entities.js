@@ -3,6 +3,7 @@
 (function () {
   const GRAV = 0.32;
   let UID = 1;
+  G.resetUid = () => { UID = 1; }; // a LAN match counts from the same number on every device
 
   // ============ Base fighter ============
   class Fighter {

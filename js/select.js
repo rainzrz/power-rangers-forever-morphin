@@ -352,8 +352,8 @@
           s.cursor = Math.max(0, this.freeIndex(t, pref, 1, s));
         });
       };
-      if (G.RANGERTEAMS[t].defs) show();
-      else G.Rangers.loadTeam(t).then(show, (e) => { console.error(e); if (s.want === t) s.want = -1; G.Audio.sfx('back'); });
+      if (G.RANGERTEAMS[t].defs && !(G.Net && G.Net.on)) show();
+      else G.sync(G.Rangers.loadTeam(t)).then(show, (e) => { console.error(e); if (s.want === t) s.want = -1; G.Audio.sfx('back'); });
     },
     zone(i) {
       const m = I().mouse, x = colX(i), mid = x + L.w / 2, c = this.cols[i];
