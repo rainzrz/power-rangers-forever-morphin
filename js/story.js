@@ -144,7 +144,7 @@
     giant.hp = Math.round(giant.hp * 0.8); giant.aggro = 0.3; // one against one: room to answer between its blows
     const zord = await C.hero(Z.zord, 0, Z.zordScale || 1);
     zord.name = Z.zordName; zord.title = 'ZORD';
-    zord.titan = true; zord.tough = 0.6; zord.power = 1.5; // one zord against a boss made for a whole squad
+    zord.titan = true; zord.tough = 0.45; zord.power = 2.2; // one zord against a boss made for a whole squad
     const flat = { id: base.id, name: Z.name, L: G.W, draw: base.draw };
     return { flat, waves: [{ at: 0, boss: true }], props: [], boss: giant, grunts: [], zord, chapter: { intro: Z.intro, defeat: Z.defeat, name: 'BATALHA DE ZORDS!' }, amb: Z.amb };
   };

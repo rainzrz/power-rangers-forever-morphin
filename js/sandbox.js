@@ -18,9 +18,9 @@
     const cast = (cat) => C().list(cat).map((c) => ({ id: c.id, name: c.name, cast: c }));
     switch (TABS[tab]) {
       case 'CENARIO': return [{ id: null, name: 'RUA NEON (FASE DO JOGO)' }].concat((G.CAST_STAGES || []).map((s) => ({ id: s.id, name: s.name, stage: s })));
-      case 'HEROI': return (G.HEROES || []).map((h, i) => ({ id: 'r' + i, name: h.name, ranger: h, i })).concat(cast('hero'));
+      case 'HEROI': return (G.HEROES || []).map((h, i) => ({ id: 'r' + i, name: h.name, ranger: h, i })).concat(cast('hero'), cast('zord'));
       case 'INIMIGOS': return Object.keys(G.ENEMIES).map((k) => ({ id: k, name: G.ENEMIES[k].name, own: G.ENEMIES[k] })).concat(cast('enemy'));
-      case 'CHEFE': return [{ id: null, name: 'NENHUM' }, { id: 'GOLDAR', name: 'GOLDAR (FASE DO JOGO)', own: G.BOSS }].concat(cast('boss'), cast('zord'), cast('enemy').map((r) => Object.assign({}, r, { name: r.name + ' (GIGANTE)', giant: true })));
+      case 'CHEFE': return [{ id: null, name: 'NENHUM' }, { id: 'GOLDAR', name: 'GOLDAR (FASE DO JOGO)', own: G.BOSS }].concat(cast('boss'));
       case 'NPCS': return cast('npc');
       case 'GALERIA': return (G.CAST_GALLERY || []).map((g, i) => ({ id: i, name: g.cat.toUpperCase() + ': ' + g.name, gal: g }))
         .concat(G.CAST.map((c) => ({ id: 'anim:' + c.id, name: 'ANIMACOES: ' + c.name, cast: c })));
@@ -191,7 +191,7 @@
         const [a, parts] = names[((this.animI % names.length) + names.length) % names.length];
         if (fr) {
           const list = (as) => [].concat(...as.map((p) => Object.keys(fr).filter((k) => k.replace(/_\d+$/, '') === p).sort())).map((k) => fr[k]);
-          show(ctx, list(parts), list(r.cast.roles.idle ? [r.cast.roles.idle] : parts), Math.floor(this.t / 6));
+          show(ctx, list(parts), list(r.cast.roles.idle ? [r.cast.roles.idle] : parts), Math.floor(this.t / 6), 0, this.t);
         } else G.text(ctx, 'CARREGANDO...', cx, PREV.y + 70, { c: '#8a7ab0', a: 'c' });
         G.text(ctx, '< ' + a.toUpperCase() + ' (' + (names.findIndex((n) => n[0] === a) + 1) + '/' + names.length + ') >', cx, PREV.y + PREV.h - 10, { c: '#fff27a', a: 'c' });
         if (r.cast.skins.length) G.text(ctx, 'SKINS: ' + (r.cast.skins.length + 1) + (TABS[this.tab] === 'HEROI' ? ' (CLIQUE DE NOVO)' : ''), cx, PREV.y + 4, { c: '#b8a8d8', a: 'c' });
@@ -200,7 +200,7 @@
         let t = this.t % tot, pose = an.f[0][0];
         for (const x of an.f) { if (t < x[1]) { pose = x[0]; break; } t -= x[1]; }
         const L = an.f.map((x) => def.frames[x[0]]).filter(Boolean);
-        if (def.frames[pose]) show(ctx, L, L, L.indexOf(def.frames[pose]));
+        if (def.frames[pose]) show(ctx, L, L, L.indexOf(def.frames[pose]), r.ranger ? 2 : 0); // the rangers all at the same size
       } else G.text(ctx, r.name, cx, PREV.y + 70, { c: '#e6e2f4', a: 'c' });
       ctx.restore();
     },
@@ -215,23 +215,24 @@
     if (all) for (const a of Object.keys(c.anims)) if (!/^fx_|fx\d*$/.test(a)) add([a]);
     return out;
   }
-  // a drawing in the preview box, feet on its floor. The size comes from the standing pose (one per character); an animation
-  // that would leave the box (a long whip, a jump) is drawn smaller and moved so all of it is seen
-  function show(ctx, L, idle, i) {
+  // a drawing in the preview box, feet on its floor. The size comes from the usual standing drawing (the middle one of them, so
+  // that a hop or an open wing does not make the whole character small), or is given (size); an animation that would leave the
+  // box (a long whip, a jump) is drawn smaller. Each animation is in the middle of the box
+  function show(ctx, L, idle, i, size, t = 0) {
     const f = L[((i % L.length) + L.length) % L.length];
     if (!f) return;
-    const box = (F) => F.reduce((b, g) => [Math.min(b[0], -g.ox), Math.max(b[1], g.w - g.ox), Math.max(b[2], g.oy), Math.max(b[3], g.h - g.oy)], [0, 0, 1, 0]);
-    const B = box(L), I = box(idle.length ? idle : L), top = PREV.y + 16, fy = PREV.y + PREV.h - 28, room = PREV.w - 12;
-    const fit = (b) => Math.min((fy - top) / b[2], room / (b[1] - b[0]), b[3] > 0 ? 14 / b[3] : 9);
-    let z = Math.min(3, fit(I), 134 / I[2]);
-    if (z > 1) z = Math.floor(z * 2) / 2;
-    z = Math.min(z, fit(B));
-    const mid = PREV.x + PREV.w / 2, x0 = PREV.x + 6;
-    let x = mid - (I[0] + I[1]) / 2 * z;                       // the standing pose in the middle...
-    x = Math.max(x0 - B[0] * z, Math.min(x0 + room - B[1] * z, x)); // ...and everything inside
-    ctx.fillStyle = 'rgba(20,8,30,0.45)'; ctx.beginPath(); ctx.ellipse(Math.round(x), fy, Math.max(8, Math.min(60, (I[1] - I[0]) * z * 0.4)), 4, 0, 0, Math.PI * 2); ctx.fill();
+    const S = idle.length ? idle : L, mid = (F, k) => F.map(k).sort((a, b) => a - b)[(F.length - 1) >> 1];
+    const B = L.reduce((b, g) => [Math.min(b[0], -g.ox), Math.max(b[1], g.w - g.ox), Math.max(b[2], g.oy), Math.max(b[3], g.h - g.oy)], [1e9, -1e9, 1, 0]);
+    const top = PREV.y + 12, fy = PREV.y + PREV.h - 18, room = PREV.w - 8, tall = fy - top, K = Math.max(2, G.UIK || 1);
+    let z = size || Math.min(3, tall * 0.94 / mid(S, (g) => g.oy), room * 0.94 / mid(S, (g) => g.w));
+    z = Math.min(z, (tall + 4) / B[2], room / (B[1] - B[0]), B[3] > 0 ? 14 / B[3] : 9);
+    if (z > 1) z = Math.floor(z * K + 0.01) / K; // whole screen pixels: every pixel of the drawing the same size
+    const x = PREV.x + PREV.w / 2 - (B[0] + B[1]) / 2 * z;
+    ctx.fillStyle = 'rgba(20,8,30,0.45)'; ctx.beginPath(); ctx.ellipse(Math.round(x), fy, Math.max(8, Math.min(60, mid(S, (g) => g.w) * z * 0.4)), 4, 0, 0, Math.PI * 2); ctx.fill();
+    const br = L.length === 1 && idle.length === 1 && L[0] === idle[0] ? (1 + Math.sin(t * 0.075)) * z : 0; // one drawing: breathes, as in the game
     ctx.imageSmoothingEnabled = z < 1; ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(f.c, Math.round(x - f.ox * z), Math.round(fy - f.oy * z), f.w * z, f.h * z);
+    const y = fy - f.oy * z;
+    ctx.drawImage(f.c, Math.round(x - f.ox * z), Math.round(y) + br * f.oy / f.h, f.w * z, f.h * z - br);
     ctx.imageSmoothingEnabled = false;
   }
   // pictures and frames for the preview, loaded in the background

@@ -177,7 +177,7 @@ Fica no menu **MODOS BONUS > SANDBOX (TESTAR TUDO)**.
   - Os inimigos e o chefe voltam pouco depois de vencidos.
   - Conquistas não contam.
   - PAUSA > SAIR volta para o sandbox.
-- **Qualquer inimigo como chefe:** na aba CHEFE, os inimigos aparecem também como "(GIGANTE)", com barra de chefe.
+- **Zords:** ficam na aba HEROI, depois dos convidados. São mais lentos e pesados que os outros heróis.
 
 ## Módulos visuais (`js/r3d/`)
 Cada efeito é um módulo independente, registrado com `G.R3.use({ name, build(lib), update(lib, t, camX, dyn, req) })`.
@@ -220,6 +220,7 @@ js/bot.js       rangers controlados pelo computador
 js/game.js      cena de jogo (câmera, ondas, chefe, pausa, continue)
 js/cast.js      elenco (art/elenco.js): convidados jogáveis, inimigos, chefes, NPCs e cenários em imagem
 js/sandbox.js   sandbox: tabela de escolha e partida de teste
+js/intro.js     abertura das fases: o time chega à paisana, morfa e toca o tema da temporada da maioria (tabela TEAMS)
 js/main.js      loop de 60 Hz fixo, escala e hooks de teste
 tools/          gerador Gemini (gen.py), preview de sprites, screenshot headless e three-build/
 ```
@@ -239,6 +240,7 @@ Para regerar o `vendor/three.bundle.js`, rode `cd tools/three-build && npm insta
 - `&nopost=1`: desliga o pós-processamento.
 - `&bs=0.4&bt=2.4`: ajustam a força e o limiar do bloom.
 - `&dz=3&by=178`: ajustam a profundidade e o ângulo da câmera.
+- `&intro=0`: entra na fase sem a abertura.
 - `?scene=sandbox&sb=stage:<id>,hero:<id>*<skin>,enemy:<id>*3,boss:<id>,npc:<id>,go:1&sbsim=600`: monta o sandbox e entra jogando por 600 ticks. Use o número do ranger, como `hero:0`, ou o id do elenco, como `hero:conv-leonardo*2`. Os ids estão em `art/elenco.js`.
 - `?scene=select&team=27`: os bots da seleção usam o time 27 (os convidados).
 - Screenshot: `sh tools/shot.sh saida.png "scene=game&sim=300&freeze=1" 5000`.

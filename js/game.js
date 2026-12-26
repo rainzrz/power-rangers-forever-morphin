@@ -51,7 +51,7 @@
       this.bossDying = false; this.nextPrep = null;
       this.zordBack = (sel && sel.zord) || null; // a zord battle: the rangers who were on the ground, to go on with afterwards
       if (this.zordBack) this.banner = { title: 'BATALHA DE ZORDS!', sub: this.prep.boss.name, t: 0, dur: 150 };
-      this.cutIn = null; this.talk = null;
+      this.cutIn = null; this.talk = null; this.intro = null;
       this.state = 'play';
       this.paused = false; this.pauseSel = 0; this.settingsOpen = false; this.movesOpen = false;
       this.bossActive = false; this.boss = null; this.bossDone = false;
@@ -78,9 +78,12 @@
       this.humanTookDamage = false;
       if (this.humans().length > 0 && G.Achievements) G.Achievements.add('morphs', 1);
       this.updateTokens();
-      if (this.versus) G.Audio.play('boss', { fade: 1 }); else this.playStageMusic();
+      if (this.versus) G.Audio.play('boss', { fade: 1 });
+      // the opening (intro.js): the team walks in, morphs, and the theme of its season starts. &intro=0 (test hook): straight in
+      else if (!this.sandbox && !this.zordBack && !jw && this.players.length && new URLSearchParams(location.search).get('intro') !== '0') G.Intro.start(this);
+      else this.playStageMusic();
       ['boss', 'victory', 'gameover'].forEach(G.Audio.preload);
-      G.Audio.sfx('morph');
+      if (!this.intro) G.Audio.sfx('morph');
     },
     playStageMusic() {
       if (this.playTheme()) return;
@@ -89,7 +92,7 @@
       if (STAGE_BGM[i + 1]) G.Audio.preload(STAGE_BGM[i + 1]);
     },
     // the soundtrack of the phases: the themes dropped in art/Soundtracks/Temas, one after the other in a shuffled order
-    // (TMNT phases start with a Turtles theme when one is there); boss and zord battles keep the battle music
+    // (each phase starts with the theme of the season most rangers of the team are from: intro.js); boss and zord battles keep the battle music
     playTheme(next) {
       const T = G.THEMES || [];
       if (!T.length || this.versus || this.sandbox || this.zordBack) return false;
@@ -98,7 +101,9 @@
         G.themeOrder = T.slice().sort(() => Math.random() - 0.5);
         G.themeI = 0;
       }
-      if (!this.themeOn) { // first of the phase: one that fits its world
+      const own = !this.themeOn && G.Intro.theme(this.players);
+      if (own) { this.themeOn = true; G.Audio.theme(own, { fade: 1 }); return true; }
+      if (!this.themeOn) { // no theme of theirs there: one that fits the world of the phase
         const turtles = (f) => /tmnt|turtle|tartaruga/i.test(f), tmnt = !!(this.prep && this.chapter > 0);
         const classic = !this.chapter && G.themeOrder.findIndex((f, i) => i >= G.themeI && /mighty morphin\.\w+$/i.test(f)); // phase 1 opens with the classic theme
         const k = classic > 0 || classic === 0 ? classic : G.themeOrder.findIndex((f, i) => i >= G.themeI && turtles(f) === tmnt);
@@ -325,6 +330,7 @@
       if (this.banner) { this.banner.t++; if (this.banner.t >= this.banner.dur) this.banner = null; }
       // pause
       if (this.paused) { this.updatePause(); return; }
+      if (this.intro) { G.Intro.update(this); this.updateFx(); return; }
       if (this.state === 'play' && this.players.some((p) => (p.dev.p.start || p.dev.p.back) && !p.out) && this.t > 30) { this.paused = true; this.pauseSel = 0; G.Audio.setPaused(true); G.Audio.sfx('pause'); return; }
       // join mid-game
       if (this.state === 'play' && this.canJoin()) {
@@ -556,7 +562,7 @@
       }
     },
     // the arrow with the player number over a ranger: people only (bots: their panel says CPU); in versus everybody, in the team colour
-    showTag(p) { return !p.out && (this.versus || (!p.brain && !(this.humans().length < 2 && this.t > 300))); },
+    showTag(p) { return !p.out && !this.intro && (this.versus || (!p.brain && !(this.humans().length < 2 && this.t > 300))); },
     tagOf(p) { return p.brain ? 'CPU' : 'P' + (p.slot + 1); },
     draw(ctx) {
       const sh = this.shakeT > 0 ? Math.round(G.rnd(-this.shakeT, this.shakeT)) : 0;
@@ -590,6 +596,7 @@
       }
       ctx.restore();
       if (this.flashT > 0) { ctx.globalAlpha = this.flashT / 16; ctx.fillStyle = this.flashC; ctx.fillRect(0, 0, G.W, G.H); ctx.globalAlpha = 1; }
+      if (this.intro) { G.Intro.draw(ctx, this); return; }
       // HUD
       G.HUD.drawPlayers(ctx, this);
       if (this.boss && !this.boss.remove && this.boss.state !== 'intro') G.HUD.drawBoss(ctx, this.boss);

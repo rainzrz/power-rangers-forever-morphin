@@ -130,12 +130,13 @@
       if (!h.knock && !airborne && this.superArmor(h)) return 'armor';
       this.atk = null;
       if (h.knock || airborne) {
+        if (this.state !== 'fall') this.wall = 0;
         this.juggle = this.state === 'fall' ? (this.juggle || 0) + 1 : 0;
         this.state = 'fall';
         this.atk = null;
         this.vz = h.kbz || 3.5;
         if (airborne && !h.knock) this.vz = Math.max(2.4, this.vz * 0.7);
-        this.vx = h.dir * (h.kbx || 2.5);
+        this.vx = h.dir * (h.kbx || 2.5) * (this.def.giant ? 0.7 : 1);
         this.vy = 0;
         this.facing = -h.dir;
         this.bounced = false;
@@ -154,9 +155,25 @@
     superArmor() { return !!this.def.titan && this.state === 'attack'; } // a zord does not stop its blow because it was hit
     physicsAir() {
       this.z += this.vz;
-      this.vz -= G.mod('moon') ? GRAV * 0.45 : GRAV;
+      this.vz -= GRAV * (G.mod('moon') ? 0.45 : this.def.giant ? 0.6 : 1); // giants go up and come down slowly
       this.x += this.vx;
       this.y += this.vy;
+    }
+    // nobody leaves the screen, m = how near its edge. Who is thrown against it bounces back into the fight, still in the air
+    // (it can go on being hit); the second time it just slides down
+    keepIn(m) {
+      const lo = this.scene.camX + m, hi = this.scene.camX + G.W - m;
+      if (this.x >= lo && this.x <= hi) return;
+      const side = this.x < lo ? -1 : 1;
+      this.x = side < 0 ? lo : hi;
+      if (this.state !== 'fall' || this.vx * side <= 0) return;
+      if (this.wall || Math.abs(this.vx) < 1.2 || this.z < 3) { this.vx = 0; return; }
+      this.wall = 1; this.juggle = 0; this.bounced = false;
+      this.vx *= -0.55; this.vz = Math.max(this.vz, this.def.giant ? 2.2 : 3);
+      this.hitstop = Math.max(this.hitstop, 4);
+      this.scene.shake(this.def.giant ? 6 : 3); G.Audio.sfx('hit2');
+      this.scene.particle('ring', this.x + side * 6, this.y, this.z + this.hh * 0.4, { r: 5, c: '#ffffff', life: 12, grow: 2.6 });
+      for (let i = 0; i < 3; i++) this.scene.particle('dust', this.x + side * 6, this.y, this.z + 8 + i * 14, {});
     }
     updateCommon(targets) {
       if (this.flash > 0) this.flash--;
@@ -223,6 +240,7 @@
       this.vx = 0; this.vy = 0;
       this.scene.particle('dust', this.x, this.y, 0, {});
       G.Audio.sfx('land');
+      if (this.def.giant) { this.scene.shake(5); G.Audio.sfx('boom'); }
     }
     downTime() { return 34; }
     die() { this.dead = true; }
@@ -241,13 +259,13 @@
       let sx = Math.round(this.x - camX), sy = Math.round(this.y - this.z);
       if (this.hitstop > 0 && this.flash > 0) sx += (G.frame % 2 ? 1 : -1);
       if (this.def.glide && this.state === 'walk') sy -= Math.round(Math.abs(Math.sin(this.animT * 0.16)) * 2.5 * this.def.build.s); // no walk drawn: a little step
-      const img = fr.c;
+      const img = fr.c, h = fr.h - G.breath(this), oy = fr.oy * h / fr.h;
       ctx.imageSmoothingEnabled = !!fr.art; ctx.imageSmoothingQuality = 'high';
       if (this.facing < 0) {
         ctx.save(); ctx.translate(sx, 0); ctx.scale(-1, 1);
-        ctx.drawImage(img, Math.round(-fr.ox), Math.round(sy - fr.oy), fr.w, fr.h);
+        ctx.drawImage(img, Math.round(-fr.ox), Math.round(sy - fr.oy) + fr.oy - oy, fr.w, h);
         ctx.restore();
-      } else ctx.drawImage(img, Math.round(sx - fr.ox), Math.round(sy - fr.oy), fr.w, fr.h);
+      } else ctx.drawImage(img, Math.round(sx - fr.ox), Math.round(sy - fr.oy) + fr.oy - oy, fr.w, h);
       const glow = Math.max(this.tint || 0, this.flash > 2 ? 0.65 : 0);
       if (glow) {
         ctx.globalAlpha = glow;
@@ -260,6 +278,9 @@
       ctx.imageSmoothingEnabled = false;
     }
   }
+
+  // whoever has one single drawing to stand still (the SNES sheets) breathes a little: how many pixels lower it is now
+  G.breath = (e) => (e.def.still && e.state === 'idle' && !e.atk ? Math.round((1 + Math.sin(e.animT * 0.075)) * 4 * e.def.build.s) / 4 : 0);
 
   // ============ Player ============
   class Player extends Fighter {
@@ -403,6 +424,7 @@
     }
     airMove(name, o) {
       this.usedAirAtk = true;
+      if (this.def.giant && o && o.vx) o.vx *= 0.6;
       this.state = 'attack';
       this.atk = { name, d: this.def.moves[name], fi: 0, ft: 0, hits: {}, count: 0 };
       Object.assign(this, o);
@@ -423,7 +445,7 @@
       const spd = 1.55 * this.def.speed, MV = this.def.moves;
       const mx = (s.right ? 1 : 0) - (s.left ? 1 : 0), my = (s.down ? 1 : 0) - (s.up ? 1 : 0);
       const jump = (vx) => {
-        this.state = 'jump'; this.vz = 5.7; this.vx = vx; this.vy = my * spd * 0.5; this.usedAirAtk = false;
+        this.state = 'jump'; this.vz = this.def.giant ? 4.2 : 5.7; this.vx = vx; this.vy = my * spd * 0.5; this.usedAirAtk = false;
         this.setAnim('jump'); G.Audio.sfx('jump');
       };
       if (this.pivotT > 0) this.pivotT--;
@@ -545,9 +567,9 @@
       if (this.state !== 'spawn') this.updateCommon(enemies);
       if (this.state === 'fall') this.setAnim(this.bounced ? 'bounce' : 'fall');
       if (this.state !== 'spawn' && this.state !== 'out') {
-        const cam = this.scene.camX;
-        this.x = G.clamp(this.x, cam + (this.def.titan ? 40 : 12), cam + G.W - (this.def.titan ? 40 : 12));
+        this.keepIn(this.def.giant ? 40 : 12);
       }
+      if (this.def.giant && (this.state === 'walk' || this.state === 'run') && this.animT % 30 === 15) { this.scene.shake(1.5); G.Audio.sfx('land'); } // heavy steps
       this.updateAnim();
     }
     onAttackEnd(name) {
@@ -611,6 +633,7 @@
       return true;
     }
     takeHit(h, att) {
+      if (this.entering && this.x > this.scene.camX - 12 && this.x < this.scene.camX + G.W + 12) this.entering = false; // hit while coming in: it is in
       const behind = h.dir === this.facing;
       if (this.def.heavy && this.hp - h.dmg > 0) { // only knocked down after enough accumulated damage
         this.knockAcc += h.dmg;
@@ -671,6 +694,7 @@
       if (this.state === 'held') { // position is driven by the player holding this enemy
         if (!this.heldBy || this.heldBy.grabbed !== this || this.heldBy.out) { this.heldBy = null; this.state = 'idle'; this.z = 0; }
         if (this.flash > 0) this.flash--;
+        this.x = G.clamp(this.x, this.scene.camX + 14, this.scene.camX + G.W - 14); // (thrown over the shoulder at the edge)
         this.setAnim('hurt'); this.updateAnim();
         return;
       }
@@ -684,7 +708,7 @@
       }
       if (this.state === 'idle' || this.state === 'walk') this.think();
       this.updateCommon(players);
-      if (!this.entering && this.scene.locked) this.x = G.clamp(this.x, this.scene.camX + (this.hw > 14 ? this.hw * 1.4 : 8), this.scene.camX + G.W - (this.hw > 14 ? this.hw * 1.4 : 8));
+      if (!this.entering) this.keepIn(this.hw > 14 ? this.hw * 1.4 : 14);
       if (this.entering && this.x > this.scene.camX + 30 && this.x < this.scene.camX + G.W - 30) this.entering = false;
       this.updateAnim();
     }
@@ -835,8 +859,7 @@
       if (this.state === 'idle' || this.state === 'walk') this.bossThink();
       if (this.hpShow > 0) this.hpShow--;
       this.updateCommon(players);
-      const cam = this.scene.camX;
-      this.x = G.clamp(this.x, cam + 24, cam + G.W - 24);
+      this.keepIn(24);
       this.updateAnim();
     }
     bossThink() {

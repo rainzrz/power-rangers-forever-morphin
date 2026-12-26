@@ -101,6 +101,14 @@ def arms(frames):
             frames[n] = im
         for n in legs:
             del frames[n]
+    # Mondo Gecko's skateboard: <anim>skate is only the board, it goes under <anim>
+    for n in [n for n in frames if re.search(r'skate_\d+$', n)]:
+        body = n.replace('skate_', '_')
+        if body in frames:
+            im = frames.pop(n).copy()
+            if im.size == frames[body].size:
+                im.alpha_composite(frames[body])
+                frames[body] = im
     return frames
 
 
@@ -248,7 +256,8 @@ def key_of(u):
         return dir_key(files=[u['gif']])
     if 'sheet' in u:
         return dir_key(os.path.dirname(u['sheet'])) + SLICER
-    return dir_key(*u['dirs'], files=[u['pal']] if 'foot' in u else pngs_of(u.get('fx'))) + SLICER
+    board = '+skate' if any(re.search(r'skate_', f, re.I) for d in u['dirs'] for f in os.listdir(d)) else ''
+    return dir_key(*u['dirs'], files=[u['pal']] if 'foot' in u else pngs_of(u.get('fx'))) + SLICER + board
 
 
 def frames_of(u):

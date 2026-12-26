@@ -126,6 +126,8 @@
     }
     return m;
   }
+  // giants (zords, bosses made to grow) are heavy: every drawing of their animations and moves stays longer
+  const slowed = (list, k) => { for (const a of new Set(list)) { a.f = a.f.map(([n, t]) => [n, Math.round(t * k)]); if (a.dash) a.dash *= 0.6; } };
   const NAMES = (c) => c.roles.attacks.map((parts) => parts[0]);
   const find = (c, ...pats) => { for (const p of pats) { const i = c.roles.attacks.findIndex((L) => new RegExp('^(' + p + ')$').test(L[0])); if (i >= 0) return c.roles.attacks[i]; } return null; };
 
@@ -173,6 +175,12 @@
         G.ATTACKS['cast:' + id + (sc !== 1 ? 'x' + sc : '') + ':0'] = move(fr, [c.roles.idle || anim0(fr)], { d: { dmg: K.dmg, reach: [0, reach] } }) || { f: [[first(fr), 20]], act: 0, dmg: K.dmg, reach: [0, reach], zr: [0, 60] };
         def.attacks.push('cast:' + id + (sc !== 1 ? 'x' + sc : '') + ':0');
       }
+      const giant = sc > 1 || c.cat === 'zord' || /cyclops[iu]s/.test(id), slow = giant ? 1.5 : tall >= 120 ? 1.25 : 1; // (Cyclopsis is a war zord)
+      if (slow > 1) {
+        slowed(Object.values(def.anims), slow); slowed(def.attacks.map((n) => G.ATTACKS[n]), slow);
+        def.speed /= slow * 1.1; def.giant = giant;
+      }
+      def.still = def.anims.idle.f.length === 1;
       def.face = null;
       def.portraitBig = portraitOf(idle);
       return def;
@@ -264,6 +272,8 @@
         build: { s: 1 }, anims: an, moves: MV, speed: 1, power: 1, stats: { POWER: 4, SPEED: 4, RANGE: 4 },
         skinName: skin ? c.skins[skin - 1].name : 'CLASSICO', teen: false, frames: fr, panel: null,
       };
+      def.still = an.idle.f.length === 1;
+      if (c.cat === 'zord') { slowed(Object.values(an).concat(Object.values(MV)), 1.4); def.giant = def.titan = true; def.speed = 0.55; }
       def.portrait = portraitOf(idle0); def.portraitBig = def.portrait;
       def.portrait = smallPortrait(idle0);
       if (c.cat === 'zord') { def.portrait = fitPortrait(idle0, 20); def.portraitBig = fitPortrait(idle0, 48); }
