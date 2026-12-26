@@ -15,6 +15,10 @@
   const top = (x) => 8 + x * 0.034, bot = (x) => 232 + x * 0.034;
   function band(ctx, o = 0) { ctx.beginPath(); ctx.moveTo(-1, top(-1) - o); ctx.lineTo(W + 1, top(W + 1) - o); ctx.lineTo(W + 1, bot(W + 1) + o); ctx.lineTo(-1, bot(-1) + o); ctx.closePath(); }
 
+  // ---- the Android app updates itself (tools/android, Updater.java): '' nothing, '0'..'99' downloading, 'ok' ready to start again ----
+  const APP = window.AndroidApp, NEW = { x: 4, y: H - 30, w: 190, h: 18 };
+  let upd = '';
+
   // ---- art from art/Menu (or nothing) ----
   const M = G.MENU || { bg: null, chars: [], bgs: [] };
   const img = (src) => { const im = new Image(); im.src = src; return im; };
@@ -93,6 +97,8 @@
     },
     update() {
       this.t++; this.since++;
+      if (APP && this.t % 60 === 1) upd = APP.update();
+      if (upd === 'ok' && I().mouse.click && I().mouse.over(NEW.x, NEW.y, NEW.w, NEW.h)) { upd = ''; G.Audio.sfx('confirm'); APP.restart(); return; }
       if (this.since >= HOLD) { this.since = 0; this.who = (this.who + 1) % cast().length; G.UI.nextMenuBg(); }
       const n = ITEMS.length;
       if (I().any('up')) { this.sel = (this.sel + n - 1) % n; G.Audio.sfx('select'); }
@@ -138,6 +144,11 @@
           ? { grad: ['#fff48a', '#f2ae20'], s: S, a: 'r', ol: '#1a0e08', ol1: true }
           : { c: '#f2f0fa', s: S, a: 'r', ol: '#0e081c', ol1: true });
       });
+      if (upd === 'ok') {
+        ctx.fillStyle = '#140a24'; ctx.fillRect(NEW.x, NEW.y, NEW.w, NEW.h);
+        ctx.strokeStyle = '#ffd040'; ctx.lineWidth = 1; ctx.strokeRect(NEW.x + 0.5, NEW.y + 0.5, NEW.w - 1, NEW.h - 1);
+        G.text(ctx, 'VERSAO NOVA: TOQUE AQUI', NEW.x + NEW.w / 2, NEW.y + 6, { c: '#fff48a', a: 'c', ol: '#1a0e08' });
+      } else if (upd) G.text(ctx, 'BAIXANDO VERSAO NOVA: ' + upd + '%', 4, H - 21, { c: '#c8b8e8', ol: '#120a1a' });
       if (G.Audio.muted) G.text(ctx, 'SOM DESLIGADO', 4, H - 9, { c: '#c8b8e8', ol: '#120a1a' });
       G.text(ctx, 'MVP 2026', W - 4, H - 9, { c: '#c8b8e8', a: 'r', ol: '#120a1a' });
     },

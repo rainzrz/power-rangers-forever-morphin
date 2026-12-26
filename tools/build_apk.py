@@ -2,7 +2,7 @@
 Needs a JDK and the Android SDK (build-tools and a platform) in ANDROID_HOME or %LOCALAPPDATA%/Android/Sdk. No Gradle.
 The signing key is ~/.android/forever-morphin.jks, made on the first run. KEEP IT: a new version only installs over the
 old one if it is signed with the same key. It never goes to git. Output: build/forever-morphin[-debug].apk"""
-import argparse, glob, os, re, secrets, shutil, subprocess, sys, time, urllib.parse, zipfile
+import argparse, glob, hashlib, os, re, secrets, shutil, subprocess, sys, time, urllib.parse, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AND, OUT = os.path.join(ROOT, 'tools', 'android'), os.path.join(ROOT, 'build')
@@ -29,6 +29,27 @@ def game_files():
         if os.path.isfile(p): files.add(p)
     if missing: sys.exit('Arquivos citados que nao existem:\n' + '\n'.join(sorted(missing)))
     return sorted(files)
+
+
+def file_list(built=False):
+    """The list of the game files for the app that updates itself (Updater.java). Ids: the ones git has (what the site gives out);
+    built=True, for the APK: the files as they are on the disk when they have changes that are not in git."""
+    files = game_files()
+    git = lambda *c, **k: subprocess.run(['git', '-c', 'core.quotepath=off', *c], cwd=ROOT, check=True, capture_output=True, **k).stdout
+    ids = {}
+    for l in git('ls-files', '-s', '-z').decode('utf-8').split('\0'):
+        if l: ids[l.split('\t', 1)[1]] = l.split()[1]
+    odd = [f for f in files if f not in ids]
+    changed = [f for f in git('diff', '--name-only', '-z').decode('utf-8').split('\0') if f in ids and f in set(files)]
+    if odd and not built: sys.exit('Fora do git (o site nao vai ter):\n' + '\n'.join(odd))
+    if changed and not built: print('Aviso: mudancas fora do "git add" nao entram na lista:', *changed, sep='\n  ')
+    size = {}
+    for f in odd + changed if built else []:
+        with open(os.path.join(ROOT, f), 'rb') as h: b = h.read()
+        ids[f] = hashlib.sha1(b'blob %d\0' % len(b) + b).hexdigest(); size[ids[f]] = len(b)
+    for l in git('cat-file', '--batch-check', input='\n'.join(sorted({ids[f] for f in files} - set(size))).encode() + b'\n').decode().splitlines():
+        size[l.split()[0]] = int(l.split()[2])
+    return 'v %d %d\n' % (time.time(), len(files)) + ''.join('%s %d %s\n' % (ids[f], size[ids[f]], f) for f in files)
 
 
 def main():
@@ -59,6 +80,7 @@ def main():
     with zipfile.ZipFile(raw, 'a', zipfile.ZIP_DEFLATED) as z:
         z.write(os.path.join(tmp, 'classes.dex'), 'classes.dex')
         for f in files: z.write(f, 'assets/www/' + f, zipfile.ZIP_STORED if f.lower().endswith(STORED) else zipfile.ZIP_DEFLATED)
+        z.writestr('assets/www/atualizacao.txt', file_list(built=True), zipfile.ZIP_DEFLATED)
 
     key = os.path.join(os.path.expanduser('~'), '.android', 'forever-morphin.jks')
     if not os.path.exists(key):
@@ -74,4 +96,4 @@ def main():
     print(apk, round(os.path.getsize(apk) / 1e6), 'MB')
 
 
-main()
+if __name__ == '__main__': main()

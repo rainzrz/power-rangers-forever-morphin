@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- everything the game needs is inside the APK; the network permissions are only for LAN play -->
+<!-- everything the game needs is inside the APK; the network permissions are for LAN play and to update the game (Updater.java) -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.rainzrz.forevermorphin">
   <uses-permission android:name="android.permission.VIBRATE" />
   <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
   <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
   <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
   <uses-feature android:name="android.hardware.touchscreen" android:required="false" />

@@ -3,6 +3,7 @@ package com.rainzrz.forevermorphin;
 import android.app.Activity;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
+import android.net.ConnectivityManager;
 import android.net.Uri;
 import android.net.wifi.WifiManager;
 import android.os.Build;
@@ -20,6 +21,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -27,11 +29,14 @@ import java.util.Map;
 import org.json.JSONException;
 
 /** The game in a full screen WebView. Its files are served from the APK (assets/www) on a made up https address, so
- *  the saves (localStorage) have a stable origin. The network is used only for LAN play (LanServer), once its screen is opened. */
+ *  the saves (localStorage) have a stable origin. The network is used for LAN play (LanServer), once its screen is opened, and
+ *  to look for a new version of the game when the app opens (Updater). */
 public class MainActivity extends Activity {
-    private static final String HOST = "game.localhost", HOME = "https://" + HOST + "/index.html";
+    private static final String HOST = "game.localhost", HOME = "https://" + HOST + "/index.html", SITE = "https://rainzrz.github.io/power-rangers-forever-morphin/";
+    private static final long MOBILE_MAX = 20 << 20; // on mobile data only small updates; the big ones wait for Wi-Fi
     private WebView web;
     private LanServer lan;
+    private Updater updater;
     private WifiManager.MulticastLock lock;
 
     @Override protected void onCreate(Bundle state) {
@@ -44,7 +49,18 @@ public class MainActivity extends Activity {
         }
         boolean debug = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         WebView.setWebContentsDebuggingEnabled(debug);
+        updater = new Updater(p -> getAssets().open("www/" + p), new File(getNoBackupFilesDir(), "jogo"), SITE);
+        look();
         open(debug && getIntent().getStringExtra("q") != null ? "?" + getIntent().getStringExtra("q") : ""); // test hooks of the game
+    }
+
+    /** Looks for a new version, without holding the game. */
+    private void look() {
+        Thread t = new Thread(() -> {
+            ConnectivityManager c = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            updater.check(c == null || c.isActiveNetworkMetered() ? MOBILE_MAX : Long.MAX_VALUE);
+        });
+        t.setDaemon(true); t.start();
     }
 
     private void open(String query) {
@@ -62,9 +78,18 @@ public class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW); // the page is "https", the LAN rooms are not
         web.setWebViewClient(new Client());
         web.addJavascriptInterface(new Lan(), "AndroidLan");
+        web.addJavascriptInterface(new App(), "AndroidApp");
         setContentView(web);
         web.requestFocus();
         web.loadUrl(HOME + query);
+    }
+
+    /** window.AndroidApp (js/title.js): the notice of a new version. */
+    private class App {
+        @JavascriptInterface public String update() { return updater.status(); }
+        @JavascriptInterface public void restart() {
+            runOnUiThread(() -> { if (web == null) return; WebView old = web; updater.load(); open(""); old.destroy(); });
+        }
     }
 
     /** window.AndroidLan (js/net.js). */
@@ -73,7 +98,7 @@ public class MainActivity extends Activity {
             synchronized (MainActivity.this) {
                 if (lan == null) {
                     lan = new LanServer(new LanServer.Files() {
-                        @Override public InputStream open(String path) throws IOException { return getAssets().open("www" + path); }
+                        @Override public InputStream open(String path) throws IOException { return updater.open(path.substring(1)); }
                         @Override public String type(String path) { return mime(path); }
                     }, Build.MODEL);
                     WifiManager w = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
@@ -111,7 +136,7 @@ public class MainActivity extends Activity {
         String type = mime(path);
         Map<String, String> h = new HashMap<>();
         h.put("Cache-Control", "no-cache");
-        return new WebResourceResponse(type, type.startsWith("text/") ? "utf-8" : null, 200, "OK", h, getAssets().open("www" + path));
+        return new WebResourceResponse(type, type.startsWith("text/") ? "utf-8" : null, 200, "OK", h, updater.open(path.substring(1)));
     }
 
     private static String mime(String p) {

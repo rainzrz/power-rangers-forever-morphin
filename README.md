@@ -26,6 +26,8 @@ Se o navegador não tiver WebGL, o jogo volta sozinho para o renderizador 2D ori
 
 ## Android (joga sem internet)
 - **Instalar:** baixe o `forever-morphin.apk` na página de [Releases](https://github.com/rainzrz/power-rangers-forever-morphin/releases/latest), abra o arquivo no celular e permita a instalação de apps dessa fonte. Precisa do Android 8 ou mais novo e de uns 700 MB livres. O jogo inteiro vai dentro do APK; a permissão de rede é só para jogar com outros aparelhos do mesmo Wi-Fi.
+- **Atualizações:** ao abrir com internet, o app procura uma versão nova no site, baixa só os arquivos que mudaram e avisa no menu (toque no aviso, ou ela entra na próxima vez que abrir). Nos dados móveis, só baixa atualizações de até 20 MB. APK novo, só quando muda algo em `tools/android`. (A 1.1 e as anteriores não se atualizam sozinhas.)
+- **Publicar uma versão:** `git add` nos arquivos, `python tools/make_update.py` (refaz a lista `atualizacao.txt`), commit e push para o `main`. Sem refazer a lista, os celulares ficam na versão antiga.
 - **Gerar de novo:** `python tools/build_apk.py --version 1.1` (precisa do JDK e do Android SDK; não usa Gradle). O APK sai em `build/`. A chave de assinatura fica em `~/.android/forever-morphin.jks`, com a senha ao lado, e não vai para o git: sem ela, uma versão nova não instala por cima da antiga.
 - **Desempenho:** se a partida ficar lenta no celular, o jogo diminui sozinho a resolução e depois troca o filtro CRT pelo mais leve.
 
