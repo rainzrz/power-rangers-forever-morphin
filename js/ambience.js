@@ -150,7 +150,7 @@
         const g = x.createLinearGradient(0, G.FLOOR_TOP - 10, 0, G.H);
         g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0.25)');
         x.fillStyle = g; x.fillRect(0, 0, G.W, G.H);
-        const path = (c) => { c.beginPath(); for (const q of pud) c.ellipse(q.x, q.y, q.rx, q.ry, 0, 0, Math.PI * 2); };
+        const path = (c) => { c.beginPath(); for (const q of pud) { c.moveTo(q.x + q.rx, q.y); c.ellipse(q.x, q.y, q.rx, q.ry, 0, 0, Math.PI * 2); } }; // (without moveTo a line joins them all, and the shape changed as puddles came and went)
         if (pud) { path(x); x.fillStyle = '#000'; x.fill(); } // only inside the puddles
         x.globalCompositeOperation = 'source-over';
         if (pud) { // the water: a little darker and cooler than the ground, a bright rim on its far edge
@@ -161,7 +161,7 @@
         }
         // drawn in thin rows shifted by a ripple
         const y0 = G.FLOOR_TOP - 16;
-        ctx.save(); ctx.globalAlpha = S.wetA || (pud ? 0.85 : 0.55);
+        ctx.save(); if (pud) { path(ctx); ctx.clip(); } ctx.globalAlpha = S.wetA || (pud ? 0.85 : 0.55);
         for (let y = y0; y < G.H; y += 2) {
           const off = Math.sin(y * 0.35 + t * 0.12) * (0.6 + (y - y0) * 0.012) + Math.sin(y * 0.09 - t * 0.05) * 0.8;
           ctx.drawImage(R, 0, y, G.W, 2, Math.round(off), y, G.W, 2);
@@ -276,8 +276,9 @@
       const out = [], every = 230, span = G.FLOOR_BOT - G.FLOOR_TOP - 24;
       for (let k = Math.floor((camX - 160) / every); k * every < camX + G.W + 160; k++) {
         if (hash(k) < 0.35) continue;
-        const rx = 34 + hash(k + 0.3) * 56;
-        out.push({ x: k * every + hash(k + 0.1) * 120 - camX, y: G.FLOOR_TOP + 14 + hash(k + 0.2) * span, rx, ry: 5 + rx * 0.09 });
+        const rx = Math.round(34 + hash(k + 0.3) * 56), ry = 5 + rx * 0.09, wx = Math.round(k * every + hash(k + 0.1) * 120), y = Math.round(G.FLOOR_TOP + 14 + hash(k + 0.2) * span);
+        if (amb.top && [-rx, -rx / 2, 0, rx / 2, rx].some((d) => amb.top(wx + d) > y - ry)) continue; // there is a wall there
+        out.push({ x: wx - camX, y, rx, ry });
       }
       return out;
     };

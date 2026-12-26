@@ -43,10 +43,11 @@
       this.shakeT = 0; this.flashT = 0; this.flashC = '#fff'; this.slowmo = 0;
       // story phase (story.js): 0 is the game's own street; the others come loaded in sel.prep
       this.chapter = (sel && sel.chapter) || 0; this.prep = (sel && sel.prep) || null; this.waves = this.prep ? this.prep.waves : WAVES;
-      if (this.prep) { this.flat = this.prep.flat; this.props = this.prep.props.map((p) => new G.Prop(p[0], p[1], p[2], p[3])); }
+      if (this.prep) { this.flat = this.prep.flat; this.props = this.prep.props.map((p) => new G.Prop(p[0], p[1], Math.max(p[2], this.floorTop(p[1]) + 10), p[3])); }
       // the atmosphere of the phase (ambience.js) and its people
       this.amb = this.prep && this.prep.flat && G.Ambience ? G.Ambience.make(this.prep.amb || {}) : null; // every picture stage gets the core look (ambience.js)
-      if (this.prep && this.prep.npcs) this.npcs = this.prep.npcs.map(([d, x], i) => new G.Cast.Npc(d, x, G.FLOOR_TOP + 6 + ((i * 41) % 26)));
+      if (this.amb) this.amb.top = this.flat.top;
+      if (this.prep && this.prep.npcs) this.npcs = this.prep.npcs.map(([d, x], i) => new G.Cast.Npc(d, x, this.floorTop(x) + 6 + ((i * 41) % 26)));
       this.banner = { title: 'FASE ' + (this.chapter + 1), sub: G.CHAPTERS[this.chapter].name, t: 0, dur: 150 };
       this.bossDying = false; this.nextPrep = null;
       this.zordBack = (sel && sel.zord) || null; // a zord battle: the rangers who were on the ground, to go on with afterwards
@@ -123,6 +124,8 @@
       this.updateTokens();
       return p;
     },
+    // where the floor starts at this x (picture stages have walls and desks that come down into it: cast.js)
+    floorTop(x) { return this.flat && this.flat.top ? this.flat.top(x) : G.FLOOR_TOP; },
     // how many rangers the enemies are scaled for (bots too: they fight like anybody else)
     strength() { return Math.max(1, this.players.filter((p) => !p.out).length); },
     humans() { return this.players.filter((p) => !p.brain); },
@@ -188,7 +191,8 @@
         return;
       }
       if (!proj) att.hitstop = hs;
-      if (t.team !== 'prop') t.hitstop = hs;
+      if (t.team === 'enemy' && t.def.kind === 'boss') { if (G.frame >= (t.freeze || 0)) { t.hitstop = Math.min(hs, 6); t.freeze = G.frame + 30; } } // a whole squad hitting does not keep a boss frozen
+      else if (t.team !== 'prop') t.hitstop = hs;
       const hz = t.team === 'prop' ? 16 : (proj ? proj.z : att.z + (d.zr ? (d.zr[0] + d.zr[1]) / 2 : 30));
       if (att.def.ranger) G.Rangers.hitFx(this, att.def, d, t.x - dir * 6, t.y + 1, G.clamp(hz, t.z + 8, t.z + t.hh - 6), dir);
       else this.particle('spark', t.x - dir * 4, t.y + 1, G.clamp(hz, t.z + 6, t.z + t.hh - 4), { c: att.def.glowColor || att.def.colors.glow, r: Math.random() });
@@ -230,10 +234,11 @@
     },
     spawnEnemy(type, how) {
       const def = typeof type === 'string' ? G.ENEMIES[type] : type; // the sandbox passes defs of the cast
-      let x, y = G.rnd(G.FLOOR_TOP + 10, G.FLOOR_BOT - 6);
+      let x;
+      const row = () => G.rnd(this.floorTop(x) + 10, G.FLOOR_BOT - 6);
       if (how === 'warp') {
         x = this.camX + G.rnd(60, G.W - 60);
-        const e = new G.Enemy(def, x, y);
+        const e = new G.Enemy(def, x, row());
         e.entering = false; e.cool = 70; e.startWarp();
         this.enemies.push(e);
         G.Audio.sfx('warp');
@@ -242,7 +247,7 @@
       const side = how === 'left' ? -1 : 1;
       const m = G.R3.ok || (G.Net && G.Net.on) ? 120 : 30; // the 3D camera shows a wider strip at the back rows
       x = side < 0 ? this.camX - m - G.rnd(0, 40) : this.camX + G.W + m + G.rnd(0, 40);
-      const e = new G.Enemy(def, x, y);
+      const e = new G.Enemy(def, x, row());
       e.facing = -side;
       this.enemies.push(e);
       return e;
@@ -259,7 +264,7 @@
     // how many enemies can be on the floor at the same time
     maxOnFloor() { return 4 + 2 * this.strength(); },
     summonMinions() {
-      const n = Math.min(8, 1 + this.strength());
+      const n = Math.min(8, 1 + this.strength(), this.maxOnFloor() - this.enemies.filter((e) => e.state !== 'dying').length);
       for (let i = 0; i < n; i++) this.spawnEnemy(i % 2 ? 'BLADE' : 'PUNK', 'warp');
     },
     startBoss() {
@@ -581,8 +586,9 @@
       for (const e of ents) e.drawShadow && e.drawShadow(ctx, cam);
       ents.sort((a, b) => a.y - b.y || (a.uid || 0) - (b.uid || 0));
       if (this.amb) this.amb.reflect(ctx, cam, ents, this.t, this.lights);
+      for (const p of this.particles) if (p.behind) p.draw(ctx, cam);
       for (const e of ents) e.draw(ctx, cam);
-      for (const p of this.particles) p.draw(ctx, cam);
+      for (const p of this.particles) if (!p.behind) p.draw(ctx, cam);
       if (this.amb) this.amb.front(ctx, cam, this.t, this);
       else if (this.flat && G.Ambience) G.Ambience.flashes(ctx, cam, this.lights);
       // player tags

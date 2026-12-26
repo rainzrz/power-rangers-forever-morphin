@@ -186,7 +186,40 @@
     for (let i = 0; i < A.n; i++) { const f = def.frames[base + '_' + p2((A.from || 1) + i)]; if (f) fr.push(f); }
     if (!fr.length) return;
     const tpf = o.tpf || A.tpf;
-    scene.particle('anim', x, y, z, { fr, tpf, face, ax: A.dx || 0, ay: A.dy || 0, life: o.life || fr.length * tpf + (A.hold || 0), loop: !!o.life, vx: o.vx || 0, vy: o.vy || 0, vz: o.vz || 0, tick: o.tick, done: o.done, front: o.front || 0, follow: o.follow || null, lc: o.light ? def.glowColor : null, li: o.light || 0 });
+    scene.particle('anim', x, y, z, { fr, tpf, face, ax: A.dx || 0, ay: A.dy || 0, life: o.life || fr.length * tpf + (A.hold || 0), loop: !!o.life, vx: o.vx || 0, vy: o.vy || 0, vz: o.vz || 0, tick: o.tick, done: o.done, front: o.front || 0, follow: o.follow || null, behind: !!o.behind, lc: o.light ? def.glowColor : null, li: o.light || 0 });
+  };
+  // the pillar of fire of the red ranger and the lightning of the blue one in the colours of any ranger (the opening: intro.js):
+  // a def for RS.fx whose drawings are painted by their brightness, dark -> its colour -> its glow -> white
+  RS.morphFx = (def) => {
+    const src = {}, frames = {}, list = [], rgb = G.hexToRgb;
+    for (const [h, re] of [[G.HEROES[0], /^super_flame_/], [G.HEROES[1], /^super_(bolt|splash)_/]]) for (const n in h.frames) if (re.test(n)) src[n] = h.frames[n];
+    const ink = rgb(def.color), ramp = [[0, ink.map((v) => v * 0.45)], [0.3, ink], [0.68, rgb(def.glowColor)], [1, [255, 255, 255]]];
+    for (const n in src) {
+      const f = src[n], lum = /flame/.test(n) ? 1 : 0.8 /* the lightning is almost white: more of the colour */, q = frames[n] = { w: f.w, h: f.h, ox: f.ox, oy: f.oy, c: null };
+      list.push(() => {
+        const c = G.makeCanvas(f.w, f.h), x = c.getContext('2d');
+        x.drawImage(f.c, 0, 0);
+        const d = x.getImageData(0, 0, c.width, c.height), a = d.data;
+        for (let i = 0; i < a.length; i += 4) {
+          if (!a[i + 3]) continue;
+          const v = (a[i] * 0.3 + a[i + 1] * 0.55 + a[i + 2] * 0.15) / 255 * lum;
+          let k = 1; while (k < 3 && ramp[k][0] < v) k++;
+          const [v0, c0] = ramp[k - 1], [v1, c1] = ramp[k], u = Math.min(1, (v - v0) / (v1 - v0));
+          for (let j = 0; j < 3; j++) a[i + j] = c0[j] + (c1[j] - c0[j]) * u;
+        }
+        x.putImageData(d, 0, 0); c._px = true; q.c = c;
+      });
+    }
+    // step(): paints one more drawing (a few per tick, while the team walks in); all(): whatever is left
+    return { frames, glowColor: def.glowColor, step: () => { const g = list.pop(); if (g) g(); return !!g; }, all() { while (this.step()); } };
+  };
+  // head close-up of the civilian form (null: no civilian form)
+  const teens = new WeakMap();
+  RS.teenFace = (def) => {
+    const fr = def.teen && def.frames.teen_idle_01;
+    if (!fr) return null;
+    if (!teens.has(fr)) teens.set(fr, portrait(fr, 24, 48));
+    return teens.get(fr);
   };
   RS.hitFx = (scene, def, d, x, y, z, face) => {
     const n = (d.fxk || 'combofx') + (d.fxb ? '_2' : '_1');

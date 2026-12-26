@@ -15,7 +15,7 @@
         grow: ['GOLDAR, SEU INUTIL! TOME MAIS PODER...', 'FACAM MEU MONSTRO CRESCER!'], call: ['ELE FICOU GIGANTE!', 'PRECISAMOS DO PODER DOS ZORDS!'], intro: ['AGORA EU SOU DO TAMANHO DA MINHA IRA!'], defeat: 'MINHA RAINHA... ME PERDOE...' },
     },
     {
-      name: 'CANAL 6 - A EMISSORA', cutscene: 'tmnt', stage: 'episode-01-jaw-breaking-news-tmnt', from: 0, to: 4400, npcs: ['npc-vernon-tmnt', 'npc-channel-6-workers-and-tiffany-tmnt', 'npc-burne-and-irma-tmnt', 'npc-bulk', 'npc-skull'], amb: { dust: 40, shafts: { c: '#fff0d0', a: 0.08, every: 300 }, lights: [{ every: 360, x: 120, y: 24, r: 90, c: '#ffe0a0', cone: true }], grade: '#ffd8b0', gradeA: 0.18, vignette: 0.4 },
+      name: 'CANAL 6 - A EMISSORA', cutscene: 'tmnt', stage: 'episode-01-jaw-breaking-news-tmnt', from: 30, to: 4400, npcs: ['npc-vernon-tmnt', 'npc-channel-6-workers-and-tiffany-tmnt', 'npc-burne-and-irma-tmnt', 'npc-bulk', 'npc-skull'], amb: { dust: 40, shafts: { c: '#fff0d0', a: 0.08, every: 300 }, lights: [{ every: 360, x: 120, y: 24, r: 90, c: '#ffe0a0', cone: true }], grade: '#ffd8b0', gradeA: 0.18, vignette: 0.4 },
       waves: [
         [['foot-katana', 'foot-katana'], ['foot-baton', 'foot-katana', 'foot-bow']],
         [['foot-sai', 'foot-baton', 'foot-katana'], ['enemy-mouser-tmnt', 'enemy-mouser-tmnt', 'foot-katana']],
@@ -108,7 +108,7 @@
     if (!P || !P.stage) return null;
     const C = G.Cast, base = await C.stage(P.stage);
     const L = Math.min(P.to, base.L) - P.from;
-    const flat = { id: base.id, name: P.name, L, draw: (ctx, camX, t) => base.draw(ctx, camX + P.from, t) };
+    const flat = { id: base.id, name: P.name, L, top: (x) => base.top(x + P.from), draw: (ctx, camX, t) => base.draw(ctx, camX + P.from, t) };
     const ids = new Set([].concat(...P.waves.map((w) => [].concat(...w)), P.grunts));
     const defs = {};
     for (const id of ids) defs[id] = await C.enemy(id).catch(() => null); // a missing one is skipped, not fatal
@@ -144,7 +144,7 @@
     giant.hp = Math.round(giant.hp * 0.8); giant.aggro = 0.3; // one against one: room to answer between its blows
     const zord = await C.hero(Z.zord, 0, Z.zordScale || 1);
     zord.name = Z.zordName; zord.title = 'ZORD';
-    zord.titan = true; zord.tough = 0.45; zord.power = 2.2; // one zord against a boss made for a whole squad
+    zord.titan = true; zord.tough = 0.45; zord.power = 2.6; // one zord against a boss made for a whole squad
     const flat = { id: base.id, name: Z.name, L: G.W, draw: base.draw };
     return { flat, waves: [{ at: 0, boss: true }], props: [], boss: giant, grunts: [], zord, chapter: { intro: Z.intro, defeat: Z.defeat, name: 'BATALHA DE ZORDS!' }, amb: Z.amb };
   };

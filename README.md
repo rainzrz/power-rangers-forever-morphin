@@ -220,7 +220,7 @@ js/bot.js       rangers controlados pelo computador
 js/game.js      cena de jogo (câmera, ondas, chefe, pausa, continue)
 js/cast.js      elenco (art/elenco.js): convidados jogáveis, inimigos, chefes, NPCs e cenários em imagem
 js/sandbox.js   sandbox: tabela de escolha e partida de teste
-js/intro.js     abertura das fases: o time chega à paisana, morfa e toca o tema da temporada da maioria (tabela TEAMS)
+js/intro.js     abertura das fases: o time chega à paisana, toca o tema da temporada da maioria (tabela TEAMS) e cada um morfa com fogo e raio da sua cor
 js/main.js      loop de 60 Hz fixo, escala e hooks de teste
 tools/          gerador Gemini (gen.py), preview de sprites, screenshot headless e three-build/
 ```

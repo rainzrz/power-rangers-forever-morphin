@@ -166,10 +166,26 @@
         const m = move(fr, parts, { min: c.sheet ? 28 : 18, art: !ranged, d: { dmg: Math.round(K.dmg * (heavy ? 1.5 : 1) * (1 + (tier - 1) * 0.25)), reach: [0, ranged ? reach * 2.2 : reach], zr: [4, Math.round(tall)], dy: 14 + (big > 1.4 ? 8 : 0), knock: heavy, kbx: heavy ? 3.4 : undefined, kbz: heavy ? 3.6 : undefined, sfx: heavy ? 'hit2' : /slash|swing|katana|sword|axe|cut/.test(parts[0]) ? 'slash' : 'hit', hs: heavy ? 7 : 4, shake: big > 1.4 && heavy ? 3 : 0 } });
         if (!m) return;
         if (!ranged && /charge|flyingkick|dash|dive|tackle|rush|bash|firetrail/.test(parts[0])) { m.dash = 3.2; m.multi = true; } // it runs while it hits, not on the spot
+        if (def.kind === 'boss') {
+          m.armor = heavy || !!m.dash; m.shot = ranged;
+          if (m.dash && sc === 1 && c.cat === 'boss') { // a real charge: it gets ready, then runs across the screen
+            const wind = m.f.slice(0, Math.max(1, m.act)), body = m.f.slice(m.act, m.actTo + 1), end = m.f.slice(m.actTo + 1);
+            const sum = (L) => L.reduce((s, f) => s + f[1], 0), slow = Math.max(1, 26 / sum(wind)), n = Math.max(1, Math.round(50 / sum(body)));
+            m.f = wind.map(([p, t]) => [p, Math.round(t * slow)]).concat(...new Array(n).fill(body), end);
+            m.act = wind.length; m.actTo = wind.length + body.length * n - 1; m.dash = 4.4;
+            Object.assign(m, { knock: true, kbx: 4, kbz: 3.6, sfx: 'hit2', charge: true });
+          }
+        }
         const name = 'cast:' + id + (sc !== 1 ? 'x' + sc : '') + ':' + i;
         G.ATTACKS[name] = m;
         def.attacks.push(name);
       });
+      if (def.kind === 'boss' && def.attacks.length) { // every boss has at least one move that is not interrupted
+        const L = def.attacks.map((n) => G.ATTACKS[n]);
+        if (!L.some((m) => m.armor)) (L.filter((m) => !m.shot).pop() || L[L.length - 1]).armor = true;
+        const ch = def.attacks.find((n) => G.ATTACKS[n].charge);
+        if (ch) def.far = { move: ch, min: 80, max: 260, p: 0.04 }; // it also charges from far
+      }
       def.glide = def.anims.walk.still;
       if (!def.attacks.length) { // nothing drawn as an attack: shove with the idle pose
         G.ATTACKS['cast:' + id + (sc !== 1 ? 'x' + sc : '') + ':0'] = move(fr, [c.roles.idle || anim0(fr)], { d: { dmg: K.dmg, reach: [0, reach] } }) || { f: [[first(fr), 20]], act: 0, dmg: K.dmg, reach: [0, reach], zr: [0, 60] };
@@ -316,7 +332,8 @@
       if (this.goal) {
         const dx = this.goal.x - this.x, dy = this.goal.y - this.y;
         if (Math.abs(dx) < 2 && Math.abs(dy) < 2) this.goal = null;
-        else { this.x += Math.sign(dx) * Math.min(sp, Math.abs(dx)); this.y += Math.sign(dy) * Math.min(0.35, Math.abs(dy)); if (Math.abs(dx) > 1) this.facing = Math.sign(dx); }
+        else { this.x += Math.sign(dx) * Math.min(sp, Math.abs(dx)); this.y += Math.sign(dy) * Math.min(0.35, Math.abs(dy)); if (Math.abs(dx) > 1) this.facing = Math.sign(dx); else if (this.y + 1 < sc.floorTop(this.x) + 4) this.goal = null; }
+        G.onFloor(this);
       }
       const A = this.goal ? this.def.anims.walk : this.def.anims.idle;
       let tot = 0; for (const f of A.f) tot += f[1];
@@ -344,6 +361,26 @@
   const imgs = {};
   const img = (src) => imgs[src] || (imgs[src] = G.loadImg('art/' + src.split('/').map(encodeURIComponent).join('/')));
   C.img = img;
+  // where the floor starts when a wall, a desk or a pillar of the picture comes down into the walking band: [x, y] corners in
+  // pixels of the strip as it is drawn (270 high); everywhere else it is G.FLOOR_TOP
+  const FLOORS = {
+    'episode-01-jaw-breaking-news-tmnt': [
+      [845, 172], [895, 202], [1073, 202], [1092, 172], // reception desk and the pillar beside it
+      [2205, 172], [2288, 230], [2352, 230], [2364, 215], [2384, 215], [2398, 172], // wall of the newsroom, copier
+      [2755, 172], [2826, 230], [2858, 230], [2872, 172], // wall before the studio
+      [4015, 172], [4070, 201], [4092, 201], [4120, 190], [4150, 172]], // wall of the gym set, boxes
+    'episode-05-king-of-the-spill-tmnt': [[950, 172], [985, 202], [9999, 202]], // down on the tracks: below the edge of the platform
+    'episode-07-roof-running-reptiles-tmnt': [[680, 172], [698, 186], [770, 186], [788, 172]], // the planks between two roofs
+  };
+  const floorOf = (id) => {
+    const F = FLOORS[id];
+    return (x) => {
+      if (!F || x <= F[0][0] || x >= F[F.length - 1][0]) return G.FLOOR_TOP;
+      let i = 1; while (F[i][0] < x) i++;
+      const [x0, y0] = F[i - 1], [x1, y1] = F[i];
+      return y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+    };
+  };
   C.stage = async (id) => {
     const s = (G.CAST_STAGES || []).find((x) => x.id === id);
     const layer = (g) => img(g[0]);
@@ -357,7 +394,7 @@
     const L = Math.max(G.W, parts.reduce((t, p) => t + p.w, 0));
     const put = (ctx, p, x) => ctx.drawImage(p.im, 0, p.sy, p.im.width, p.sh, Math.round(x), 0, p.w, G.H);
     return {
-      id, name: s.name, L,
+      id, name: s.name, L, top: floorOf(id),
       draw(ctx, camX) {
         ctx.fillStyle = '#120a1a'; ctx.fillRect(0, 0, G.W, G.H);
         back.forEach((im, i) => {

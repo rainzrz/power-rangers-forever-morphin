@@ -233,7 +233,7 @@
           if (--this.stateT <= 0) { this.state = 'idle'; this.setAnim('idle'); }
           break;
       }
-      this.y = G.clamp(this.y, G.FLOOR_TOP + 4, G.FLOOR_BOT);
+      G.onFloor(this);
     }
     land() {
       this.state = 'land'; this.stateT = 6; this.setAnim('land');
@@ -278,6 +278,16 @@
       ctx.imageSmoothingEnabled = false;
     }
   }
+
+  // on the floor of the stage: whoever walks against a wall, a desk or a pillar of the picture stops there and slides along its foot
+  G.onFloor = (e) => {
+    const sc = G.scene, top = sc.floorTop(e.x) + 4;
+    if (e.y < top) {
+      if (top - e.y > 4 && !(e.z > 10) && e.floorX !== undefined && Math.abs(e.floorX - e.x) < 12 && sc.floorTop(e.floorX) + 4 < top) e.x = e.floorX;
+      e.y = Math.min(top, Math.max(e.y, G.FLOOR_TOP) + 3);
+    }
+    e.y = Math.min(e.y, G.FLOOR_BOT); e.floorX = e.x;
+  };
 
   // whoever has one single drawing to stand still (the SNES sheets) breathes a little: how many pixels lower it is now
   G.breath = (e) => (e.def.still && e.state === 'idle' && !e.atk ? Math.round((1 + Math.sin(e.animT * 0.075)) * 4 * e.def.build.s) / 4 : 0);
@@ -625,19 +635,26 @@
       this.hw = def.hw || 10; this.hh = def.hh || 54; this.dr = def.dr || 0;
     }
     get team() { return 'enemy'; }
+    // a boss in the middle of one of its strong moves (charge, special): it takes the damage and goes on
+    unstoppable() { return this.def.kind === 'boss' && this.state === 'attack' && !!this.atk.d.armor; }
+    // a boss thrown into the air is hit once more at most, it is not kept up there
+    hittable() { return super.hittable() && !(this.def.kind === 'boss' && !this.def.giant && this.state === 'fall' && this.juggle >= 1); }
     superArmor(h) {
+      if (this.unstoppable()) return true;
       if (!this.def.poise) return false;
       this.poiseAcc += h.dmg;
-      if (this.poiseAcc >= this.def.poise) { this.poiseAcc = 0; return false; }
+      if (this.poiseAcc >= this.def.poise * this.crowd()) { this.poiseAcc = 0; return false; }
       if (this.def.blocks && h.dir !== this.facing && (this.state === 'idle' || this.state === 'walk')) { this.state = 'block'; this.setAnim('block'); this.stateT = G.animLen(this.def, 'block'); this.vx = 0; }
       return true;
     }
+    crowd() { return this.def.kind === 'boss' ? this.scene.strength() : 1; } // a boss against a whole squad takes that many more hits before it flinches or falls
     takeHit(h, att) {
       if (this.entering && this.x > this.scene.camX - 12 && this.x < this.scene.camX + G.W + 12) this.entering = false; // hit while coming in: it is in
       const behind = h.dir === this.facing;
-      if (this.def.heavy && this.hp - h.dmg > 0) { // only knocked down after enough accumulated damage
+      if (this.unstoppable() && this.hp - h.dmg > 0) h.knock = false;
+      else if (this.def.heavy && this.hp - h.dmg > 0) { // only knocked down after enough accumulated damage
         this.knockAcc += h.dmg;
-        if (this.knockAcc >= this.def.heavy) { this.knockAcc = 0; h.knock = true; h.kbx = 2; h.kbz = 3; } else h.knock = false;
+        if (this.knockAcc >= this.def.heavy * this.crowd()) { this.knockAcc = 0; h.knock = true; h.kbx = 2; h.kbz = 3; } else h.knock = false;
       }
       const res = super.takeHit(h, att);
       if (res === 'hurt') { if (behind) { this.facing = h.dir; this.setAnim('hurtback'); } this.animT = 0; }
@@ -648,7 +665,9 @@
       super.updateAnim();
     }
     // materialise on the spot
-    startWarp() { this.state = 'spawn'; this.setAnim('warp'); this.stateT = G.animLen(this.def, 'warp'); this.updateAnim(); }
+    startWarp() {
+      if (this.def.cast && !this.def.cast.roles.warp) { this.state = 'spawn'; this.dropIn = true; this.z = this.y + 20; this.setAnim('jumpfall'); this.updateAnim(); return; } // no arrival drawn: jumps in from above
+      this.state = 'spawn'; this.setAnim('warp'); this.stateT = G.animLen(this.def, 'warp'); this.updateAnim(); }
     onMoveEvent(ev) {
       const sc = this.scene;
       if (ev.startsWith('hold:')) this.carried = sc.spawnProjectile(ev.slice(5), this);
@@ -687,6 +706,14 @@
       }
       if (this.state === 'spawn') {
         this.updateAnim();
+        if (this.dropIn) {
+          this.z = Math.max(0, this.z - 7);
+          if (this.z > 0) return;
+          this.dropIn = false; this.state = 'idle'; this.setAnim('idle'); G.Audio.sfx('land');
+          for (let i = 0; i < 3; i++) this.scene.particle('dust', this.x + G.rnd(-12, 12), this.y, 0, {});
+          if (this.def.kind === 'boss') { this.scene.shake(6); G.Audio.sfx('boom'); }
+          return;
+        }
         if (--this.stateT <= 0) { this.state = 'idle'; this.setAnim('idle'); }
         return;
       }
@@ -707,6 +734,12 @@
         }
       }
       if (this.state === 'idle' || this.state === 'walk') this.think();
+      if (this.def.kind === 'boss') { // it shines while nothing stops it; a charge lines up with its target first
+        const u = this.unstoppable(), a = this.atk;
+        this.tint = u ? 0.22 + 0.16 * Math.sin(G.frame * 0.5) : 0;
+        if (u && a.d.dash && a.fi < a.d.act && this.target) { this.y = G.approach(this.y, this.target.y, 1); this.facing = this.target.x >= this.x ? 1 : -1; }
+        if (u && a.d.dash && this.vx && G.frame % 4 === 0) this.scene.particle('dust', this.x - this.facing * this.hw, this.y, 0, {});
+      }
       this.updateCommon(players);
       if (!this.entering) this.keepIn(this.hw > 14 ? this.hw * 1.4 : 14);
       if (this.entering && this.x > this.scene.camX + 30 && this.x < this.scene.camX + G.W - 30) this.entering = false;
@@ -739,6 +772,7 @@
       }
       const cam = this.scene.camX;
       goalX = G.clamp(goalX, cam + 28, cam + G.W - 28);
+      goalY = Math.max(goalY, this.scene.floorTop(this.x) + 4);
       const gx = goalX - this.x, gy = goalY - this.y;
       let mx = Math.abs(gx) > 3 ? Math.sign(gx) : 0, my = Math.abs(gy) > 2 ? Math.sign(gy) : 0;
       if (def.anims.run && mx === Math.sign(dx) && (this.entering || adx > 170)) { run = true; spd *= 1.9; }
@@ -778,23 +812,22 @@
       this.state = 'intro'; this.stateT = 0;
       this.z = 260;
       this.rage = false; this.summoned = 0;
-      this.poiseAcc = 0; this.knockAcc = 0;
+      this.poiseAcc = 0; this.alone = 0;
       this.cool = 60;
       this.entering = false;
     }
+    // too heavy to be thrown: he takes the damage with his feet on the ground and goes on attacking. Between his attacks he
+    // flinches now and then, for a moment, never in a row
     superArmor(h) {
       this.poiseAcc += h.dmg;
-      if (this.poiseAcc >= 38) { this.poiseAcc = 0; return false; }
-      return true;
+      if (this.state === 'attack' || this.poiseAcc < 38 || G.frame < (this.steady || 0)) return true;
+      this.poiseAcc = 0; this.steady = G.frame + 200;
+      h.stun = Math.min(h.stun || 14, 14); h.kb = Math.min(h.kb || 1, 1);
+      return false;
     }
     takeHit(h, a) {
-      // the boss is only knocked down after enough accumulated damage
-      this.knockAcc += h.dmg;
-      if (this.hp - h.dmg > 0) {
-        if (this.knockAcc >= 120) { this.knockAcc = 0; h.knock = true; h.kbx = 2; h.kbz = 3; }
-        else h.knock = false;
-      }
-      return super.takeHit(h, a);
+      if (this.hp - h.dmg > 0) h.knock = false;
+      return Fighter.prototype.takeHit.call(this, h, a);
     }
     downTime() { return this.hp <= 0 ? 10 : 50; }
     hittable() { return this.hp > 0 && this.state !== 'intro' && this.state !== 'dying' && this.state !== 'down' && this.state !== 'roar'; }
@@ -807,6 +840,7 @@
         this.z = Math.max(0, this.z - 6);
         this.setAnim('drop'); this.updateAnim();
         if (this.z === 0) {
+          this.pendingSummon = true; // his putties come with him
           this.state = 'roar'; this.stateT = 90; this.setAnim('roar'); this.updateAnim();
           this.scene.shake(8); G.Audio.sfx('boom'); G.Audio.sfx('roar');
           for (let i = 0; i < 20; i++) this.scene.particle('debris', this.x + G.rnd(-40, 40), this.y + G.rnd(-10, 10), 0, { vz: G.rnd(2, 5), vx: G.rnd(-2, 2), c: '#8a7a9a' });
@@ -845,6 +879,9 @@
       if (this.summoned === 1 && frac < 0.3 && (this.state === 'idle' || this.state === 'walk')) {
         this.summoned = 2; this.state = 'roar'; this.stateT = 60; this.pendingSummon = true; G.Audio.sfx('roar'); return;
       }
+      // never alone for long
+      this.alone = this.scene.enemies.some((e) => e !== this && e.state !== 'dying') ? 0 : this.alone + 1;
+      if (this.alone > 480 && (this.state === 'idle' || this.state === 'walk')) { this.alone = 0; this.state = 'roar'; this.stateT = 50; this.pendingSummon = true; G.Audio.sfx('roar'); return; }
       this.tint = this.rage ? 0.12 + 0.1 * Math.sin(G.frame * 0.2) : 0;
       if (this.state === 'attack' && this.atk.name === 'bkick' && this.atk.fi < this.atk.d.act) {
         // align during wind-up

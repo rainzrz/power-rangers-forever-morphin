@@ -1,7 +1,7 @@
 'use strict';
 // The opening of every phase, like the show: with no music the team walks in as civilians, stops, somebody calls "e hora de
-// morfar!" and the theme of the season most of them belong to starts; one picture of each ranger, they morph in the light,
-// strike the pose with an explosion behind, and the phase begins. START / ENTER / attack / a click skips it.
+// morfar!" and the theme of the season most of them belong to starts; they morph, each one with a lightning
+// and a pillar of fire of their own colour, one picture of each ranger, the pose with all the fire behind, and the phase begins. START / ENTER / attack / a click skips it.
 // It runs inside the game scene (game.js: scene.intro), on the stage of the phase, in 2D and in 3D, and gives the same
 // result on every device of a LAN match.
 (function () {
@@ -54,11 +54,20 @@
       p.x = p.inX - W / 2 - (n * step) / 2 - 30; p.y = p.inY; p.z = 0; p.vx = p.vy = p.vz = 0; p.facing = 1;
       p.teen = !!p.def.teen; p.inv = 0; p.state = 'intro'; p.animT = i * 9; p.inDone = false;
     });
+    it.fx = new Map(ps.map((p) => [p, G.Rangers.morphFx(p.def)])); // painted little by little while they walk
     sc.state = 'intro'; sc.banner = null; sc.themeOn = false;
     G.Audio.stop({ fade: 0.8 });
     const f = IN.theme(ps); if (f) G.Audio.preloadTheme(f); // ready to start on the shout
     it.shout = L.def.guest && !ps.some((p) => p.def.teen) ? 'E HORA DE LUTAR!' : 'E HORA DE MORFAR!';
     it.first = sc.prep ? 'ELES ESTAO AQUI. FIQUEM JUNTOS!' : 'OS CAPANGAS DA RITA ESTAO POR PERTO...';
+  };
+  // lightning in front, fire behind
+  const blast = (sc, p, big) => {
+    const D = sc.intro.fx.get(p);
+    D.all();
+    G.Rangers.fx(sc, D, 'super_flame', p.x, p.y - 2, 0, 1, { light: big ? 1.2 : 3, front: -4, behind: true });
+    G.Rangers.fx(sc, D, 'bolt', p.x, p.y + 1, 0, 1, big ? { front: -3, behind: true } : { light: 3, front: 3 }); // (in the pose nothing covers the rangers)
+    G.Rangers.fx(sc, D, 'bolt_splash', p.x, p.y + (big ? -1 : 1), 0, 1, { front: big ? -3 : 3, behind: !!big });
   };
   const go = (it, phase) => { it.phase = phase; it.t = 0; };
   // over: everybody in the suit, on the floor, the phase begins (also when it is skipped)
@@ -74,6 +83,7 @@
     if (it.all > 30 && !it.out && (G.Input.mouse.click || sc.players.some((p) => !p.brain && (p.dev.p.start || p.dev.p.confirm || p.dev.p.attack)))) { it.out = 1; G.Audio.sfx('select'); }
     if (it.out && ++it.out > 12) { IN.end(sc); return; }
     for (const p of it.order) p.updateAnim();
+    if (it.phase === 'walk' || it.phase === 'call') for (const D of it.fx.values()) if (D.step()) break;
     switch (it.phase) {
       case 'walk': {
         let moving = 0;
@@ -91,11 +101,11 @@
         if (t === 66) { // the shout: the theme starts
           sc.playStageMusic(); G.Audio.sfx('special'); sc.shake(4); sc.flashT = 10; sc.flashC = it.lead.def.glowColor;
         }
-        if (t >= CALL) go(it, 'roll');
+        if (t >= CALL) { sc.flashT = 10; sc.flashC = '#ffffff'; go(it, 'morph'); }
         break;
       case 'roll': // one strip of the screen for each ranger
         if (t % STRIP === 1 && t < n * STRIP) { G.Audio.sfx('slash'); sc.shake(2); }
-        if (t === n * STRIP + SHOW) { sc.flashT = 14; sc.flashC = '#ffffff'; G.Audio.sfx('boom'); go(it, 'morph'); }
+        if (t === n * STRIP + SHOW) { sc.flashT = 14; sc.flashC = '#ffffff'; G.Audio.sfx('boom'); go(it, 'pose'); }
         break;
       case 'morph': {
         let last = 0;
@@ -107,17 +117,17 @@
             G.Rangers.fx(sc, p.def, 'warp_beam', p.x, p.y, 0, 1, { tpf: 4, light: 2, front: -2 });
           }
           if (t > s && t < s + len && (t - s) % 16 === 0) sc.particle('ring', p.x, p.y + 1, 30, { r: 6, c: p.def.glowColor, life: 20, grow: 2.4 });
+          if (t === s + len - 14) { blast(sc, p); sc.shake(5); G.Audio.sfx('zap'); G.Audio.sfx('fire'); }
           if (t === s + len) { p.setAnim('idle'); sc.particle('ring', p.x, p.y + 1, 26, { r: 4, c: '#ffffff', life: 16, grow: 4 }); G.Audio.sfx('power'); }
         });
-        if (t >= last + 10) go(it, 'pose');
+        if (t >= last + 34) go(it, 'roll');
         break;
       }
       case 'pose':
         if (t === 1) for (const p of it.order) { p.setAnim('win'); p.animT = 0; }
-        if (t === 24) { sc.shake(9); sc.flashT = 14; sc.flashC = '#fff0c0'; G.Audio.sfx('boom'); G.Audio.sfx('fire'); }
-        if (t >= 24 && t < 60 && t % 4 === 0) { // the explosion behind them
-          for (const k of [-1, 1]) sc.particle('boom', sc.camX + W / 2 + k * (t - 20) * 5 + G.rnd(-14, 14), G.FLOOR_TOP + 6 + G.rnd(0, 8), G.rnd(6, 70), {});
-          if (t % 12 === 0) G.Audio.sfx('boom');
+        if (t === 24) { // the explosion behind them, each one in their colour
+          for (const p of it.order) blast(sc, p, true);
+          sc.shake(9); sc.flashT = 6; sc.flashC = '#fff0c0'; G.Audio.sfx('boom'); G.Audio.sfx('fire'); G.Audio.sfx('zap');
         }
         if (t >= POSE) IN.end(sc);
         break;
@@ -126,13 +136,13 @@
 
   // ---------- over the stage: the black bars, the words, the strips ----------
   const words = (ctx, p, name, line, t) => {
-    const y = H - 34, im = face(p);
+    const y = H - 34, human = G.Rangers.teenFace(p.def), im = human || face(p); // they talk before the morph: still civilians
     let x = 16;
     if (im && im.width) {
       const k = Math.min(1, t / 10);
       ctx.save(); ctx.beginPath(); ctx.rect(10, y - 22, 48, 52); ctx.clip();
       ctx.fillStyle = G.shade(p.def.color, 0.55); ctx.fillRect(10, y - 22, 48, 52);
-      if (p.def.panel) G.HUD.drawPanel(ctx, im, 10 - (1 - k) * 48, y - 20, 48); else G.drawArt(ctx, im, 10 - (1 - k) * 48, y - 18, 48, 48);
+      if (!human && p.def.panel) G.HUD.drawPanel(ctx, im, 10 - (1 - k) * 48, y - 20, 48); else G.drawArt(ctx, im, 10 - (1 - k) * 48, y - 18, 48, 48);
       ctx.restore();
       x = 66;
     }
