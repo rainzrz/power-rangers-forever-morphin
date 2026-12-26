@@ -379,6 +379,8 @@
     def.portraitBig = portrait(fr.idle_01, 24, 48);
   }
 
+  RS.wear = wear; // (the recoloured suits: inventory.js)
+
   async function makeHero(team, r) {
     const fr = await loadSet(r.packs), C = COLORS[r.color];
     const style = (body, f) => { // poses and moves of one of the six drawn rangers

@@ -14,7 +14,7 @@
   // layout (480x270 logical pixels) — reclaimed bottom legend space for cleaner plates
   const FRAME = { x: 4, y: 20, w: G.W - 8, h: 244 };
   const SEASON = { y: 26, h: 14 }, WIN = { y: 43, h: 146 }, GEM = { y: 189, r: 10 }, PLATE = { y: 192, h: 66 };
-  const BACK = { x: 4, y: 2, w: 62, h: 15 }, START = { x: G.W / 2 - 68, y: 2, w: 136, h: 16 };
+  const BACK = { x: 4, y: 2, w: 62, h: 15 }, START = { x: G.W / 2 - 68, y: 2, w: 136, h: 16 }, INV = { x: G.W - 96, y: 1, w: 92, h: 16 };
   const L = { w: Math.floor((FRAME.w - 14 - (MAX - 1) * 5) / MAX), zoom: 3, rows: 40 };
   const N = MAX, X0 = Math.round((G.W - N * L.w - (N - 1) * 5) / 2);
   FRAME.x = X0 - 7;
@@ -31,6 +31,7 @@
 
   const defsOf = (s) => G.RANGERTEAMS[s.team].defs;
   const heroOf = (s) => { const list = defsOf(s)[s.cursor].skins; return list[s.skin % list.length]; };
+  const savedSkin = (team, i) => { const L = G.RANGERTEAMS[team].defs; return L && L[i] ? G.Hero.skinIndex(L[i]) : 0; }; // the suit of the inventory
   const titleOf = (def) => TITLE_PT[def.title] || def.title;
   const skinLabel = (def) => def.skinName.split(' ').filter((w) => w !== def.title && w !== 'RANGER').join(' ') || def.skinName;
 
@@ -143,7 +144,7 @@
       this.cpuAuto = true;
       this.cols = new Array(MAX);
       for (let i = 0; i < MAX; i++) this.cols[i] = this.makeEmpty(i, 0);
-      if (arg && arg.back && this.kept) { this.cols = this.kept; this.cols.forEach((c) => { if (c.kind === 'human') c.locked = false; }); this.cpuAuto = false; } // back from the phase choice
+      if (arg && arg.back && this.kept) { this.cols = this.kept; this.cols.forEach((c) => { if (c.kind === 'human') c.locked = false; }); this.cpuAuto = !!arg.auto; if (arg.changed) for (const c of this.cols) if (c.kind !== 'empty' && defsOf(c) && arg.changed.has(defsOf(c)[c.cursor].key)) c.skin = savedSkin(c.team, c.cursor); } // back from the phase choice or the inventory
       this.syncAutoBots();
       G.Audio.play('select', { fade: 0.6 });
       G.Audio.preload('stage1');
@@ -154,7 +155,7 @@
     sideOf(i) { return this.versus && i >= MAX / 2 ? 1 : 0; },
     sameSide(a, b) { return a === undefined || b === undefined || this.sideOf(a) === this.sideOf(b); },
     makeEmpty(slot, team) { return { kind: 'empty', slot, team }; },
-    makeBot(slot, team, cursor) { return { kind: 'bot', slot, team, cursor, skin: 0, want: -1, slide: null, noSkin: 0 }; },
+    makeBot(slot, team, cursor) { return { kind: 'bot', slot, team, cursor, skin: this.versus ? 0 : savedSkin(team, cursor), want: -1, slide: null, noSkin: 0 }; },
     humans() { return this.cols.filter((c) => c.kind === 'human'); },
     bots() { return this.cols.filter((c) => c.kind === 'bot'); },
     nextPnum() {
@@ -266,7 +267,7 @@
       const cursor = prev.kind === 'bot' ? prev.cursor : fallback;
       const s = {
         kind: 'human', slot: idx, dev, pnum: this.nextPnum(),
-        team, cursor, skin: 0, locked: false, lockT: 0,
+        team, cursor, skin: this.versus ? 0 : savedSkin(team, cursor), locked: false, lockT: 0,
         want: -1, slide: null, noSkin: 0, edit: -1,
       };
       this.cols[idx] = s;
@@ -283,7 +284,7 @@
       for (const o of this.humans()) {
         if (o !== s && !o.locked && o.team === s.team && o.cursor === s.cursor && this.sameSide(o.slot, s.slot)) {
           const i = this.freeIndex(o.team, o.cursor, 1, o);
-          if (i >= 0) this.show(o, 0, 1, () => { o.cursor = i; o.skin = 0; });
+          if (i >= 0) this.show(o, 0, 1, () => { o.cursor = i; o.skin = this.versus ? 0 : savedSkin(o.team, i); });
         }
       }
       // push manual bots off this ranger too
@@ -291,7 +292,7 @@
         for (const c of this.bots()) {
           if (c.team === s.team && c.cursor === s.cursor && this.sameSide(c.slot, s.slot)) {
             const i = this.freeIndex(c.team, c.cursor, 1, c);
-            if (i >= 0) this.show(c, 0, 1, () => { c.cursor = i; c.skin = 0; });
+            if (i >= 0) this.show(c, 0, 1, () => { c.cursor = i; c.skin = this.versus ? 0 : savedSkin(c.team, i); });
           }
         }
       }
@@ -300,6 +301,16 @@
       if (s.locked) { s.locked = false; s.edit = -1; }
       else { this.cols[s.slot] = this.makeEmpty(s.slot, s.team); }
       G.Audio.sfx('back');
+    },
+    // the inventory (story with a save): the rangers on the screen first, then the rest of their seasons
+    hasInv() { return !this.versus && G.Hero.on(); },
+    openInv(first) {
+      const cols = this.cols.filter((c) => c.kind !== 'empty' && defsOf(c)).sort((a, b) => (b === first) - (a === first) || (a.kind === 'bot') - (b.kind === 'bot'));
+      const list = cols.map((c) => defsOf(c)[c.cursor]).concat(...cols.map((c) => defsOf(c)));
+      if (!list.length) list.push(...G.HEROES);
+      this.kept = this.cols; const auto = this.cpuAuto;
+      G.Audio.sfx('confirm');
+      G.transition(() => G.setScene('inventory', { list, back: () => G.setScene('select', { back: true, auto, changed: G.Inventory.changed }) }));
     },
     exitMenu() { G.Audio.sfx('back'); G.transition(() => G.setScene(this.versus ? 'bonus' : 'title')); },
     ready() {
@@ -328,7 +339,7 @@
       if (s.kind === 'bot') this.cpuAuto = false;
       const i = this.freeIndex(s.team, s.cursor + dir, dir, s);
       if (i < 0 || i === s.cursor) return;
-      this.show(s, 0, dir, () => { s.cursor = i; s.skin = 0; });
+      this.show(s, 0, dir, () => { s.cursor = i; s.skin = this.versus ? 0 : savedSkin(s.team, i); });
       G.Audio.sfx('select');
     },
     nextSkin(s, dir) {
@@ -350,6 +361,7 @@
           s.team = t; s.skin = 0;
           const pref = s.kind === 'bot' ? (core(t).find((k) => !this.taken(t, k, s)) || 0) : 0;
           s.cursor = Math.max(0, this.freeIndex(t, pref, 1, s));
+          s.skin = this.versus ? 0 : savedSkin(t, s.cursor);
         });
       };
       if (G.RANGERTEAMS[t].defs && !(G.Net && G.Net.on)) show();
@@ -371,6 +383,7 @@
       const m = I().mouse, dev = I().byId.kb1;
       const mine = this.cols.find((q) => q.kind === 'human' && q.dev === dev);
       if (this.ready() && m.over(START.x, START.y, START.w, START.h)) { if (m.click) this.start(); return; }
+      if (this.hasInv() && m.over(INV.x, INV.y, INV.w, INV.h)) { if (m.click) this.openInv(mine); return; }
       if (m.over(BACK.x, BACK.y, BACK.w, BACK.h)) { if (m.click) this.exitMenu(); return; }
       for (let i = 0; i < MAX; i++) {
         const z = this.zone(i);
@@ -421,6 +434,7 @@
       if (G.fade.dir === 1) return;
       for (const d of I().devices) {
         const s = this.cols.find((q) => q.kind === 'human' && q.dev === d);
+        if (d.p.block && this.hasInv()) return this.openInv(s);
         if (!s) {
           if (d.p.confirm) this.join(d);
           else if (d.p.cancel && !this.humans().length) this.exitMenu();
@@ -487,6 +501,7 @@
       for (let i = 1; i < N; i++) { const gx = colX(i) - 3; px(ctx, GOLD_D, gx, y + 5, 1, h - 10); px(ctx, GOLD_L, gx + 1, y + 5, 1, h - 10); }
       const m = I().mouse;
       G.text(ctx, '< VOLTAR', BACK.x + 5, BACK.y + 4, { c: m.over(BACK.x, BACK.y, BACK.w, BACK.h) ? GOLD : CREAM });
+      if (this.hasInv()) G.UI.hint(ctx, INV.x + INV.w, INV.y + 1, I().lastDevice && I().lastDevice.type === 'gp' ? 'LT' : 'I', 'INVENTARIO', true);
       if (this.ready()) {
         const hot = m.over(START.x, START.y, START.w, START.h);
         box(ctx, GOLD_L, START.x, START.y, START.w, START.h);
@@ -559,7 +574,8 @@
       px(ctx, INK, x + w - pw - 8, P + 2, pw + 5, 10); G.text(ctx, pn, x + w - 5, P + 4, { c: PNUM[(c.pnum - 1) % PNUM.length], a: 'r' });
       px(ctx, GOLD_D, x + 3, P + 13, w - 6, 16); px(ctx, CREAM, x + 4, P + 14, w - 8, 14);
       uText(ctx, h.name, mid, P + 21, w - 8, { c: INK }, 1);
-      uText(ctx, c.skin ? skinLabel(h) : titleOf(h), mid, P + 35, w - 6, { c: BROWN }, 1);
+      const tint = !c.skin && this.hasInv() && G.Hero.tintOf(h);
+      uText(ctx, (tint ? tint.name : c.skin ? skinLabel(h) : titleOf(h)) + (this.hasInv() ? ' N' + G.Hero.level(h) : ''), mid, P + 35, w - 6, { c: BROWN }, 1);
       [['F', 'POWER'], ['V', 'SPEED'], ['A', 'RANGE']].forEach(([l, k], r) => {
         const sx = Math.round(mid - 29) + r * 21;
         G.text(ctx, l, sx, P + 49, { c: BROWN });

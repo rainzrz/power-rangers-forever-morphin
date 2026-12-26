@@ -77,6 +77,17 @@ Os menus também funcionam com o **mouse**: clique esquerdo escolhe, clique dire
 
 Atalhos globais: `M` deixa o jogo mudo, `F2` ativa a tela cheia e `F3` mostra o debug.
 
+## Inventário (Modo História)
+Cada save guarda o nível, os pontos, a arma e o traje de cada ranger. Abra na seleção de personagens (`I` no teclado, LT no controle, ou clique em INVENTARIO) ou na pausa, durante a fase.
+
+- **Nível:** lutar dá experiência (6% da pontuação; os bots ganham 60% disso). O máximo é 20, e cada nível dá 2 pontos.
+- **Atributos** (até 10 pontos em cada um, e dá para tirar e redistribuir quando quiser): FORÇA (+4% de dano), VIDA (+8), ESPECIAL (+5% no especial e na energia), DEFESA (-2,5% de dano recebido) e VELOCIDADE (+1,5%).
+- **Armas:** três por ranger (níveis 1, 5 e 10), no formato do corpo dele: espada, lança, adagas, arco, machado ou adaga do dragão, nas cores do ranger. A arma aparece no inventário e na faixa do especial; nos golpes continua a arma pintada no sprite. Os convidados ainda não têm armas.
+- **Trajes:** as skins da pasta `skins/` e três feitos por código para qualquer ranger: SOMBRA (nível 3), DOURADO (7) e ENERGIA PURA (12).
+- **Onde não vale:** Versus, Sandbox, batalha de zords e partidas em rede usam os rangers sem melhorias.
+- **Mexer nos números:** começo do `js/inventory.js`. **Desenhar uma arma nova:** `SHAPES`, em `js/forge.js` (a forja vem do [dotta-experiments](https://github.com/rainzrz/dotta-experiments), licença MIT).
+- **Testes:** `?scene=inventory&save=1&lv=12&tab=1&row=2` (`save=1` usa um save que não é gravado; `lv` é o nível dos rangers).
+
 ## O que tem no jogo
 - **Menus:** tela inicial, história, controles e tela de seleção de personagens. Cada jogador entra com o próprio teclado ou controle, e dois jogadores não podem escolher o mesmo herói.
 - **Rangers:** JASON, BILLY, TRINI, KIMBERLY, ZACK e TOMMY, cada um com sprites, forma civil, armas, alcance, especial e super próprios (diferenças em `OWN`, no `js/rangers.js`).

@@ -18,7 +18,9 @@
     ['crate', 2760, 200, 'core'], ['crate', 2980, 250, 'food'], ['barrel', 3500, 200, 'food'], ['crate', 3540, 248, 'core'],
   ];
 
-  const PAUSE = ['CONTINUAR', 'OPCOES', 'GOLPES', 'SAIR'], PX = 129, PY0 = 114, PSTEP = 22;
+  const PX = 129, PY0 = 112, PSTEP = 20;
+  // the inventory only in the story (not with a zord): the rangers there carry their save (inventory.js)
+  const pauseList = (sc) => (G.Hero.on() && sc.players.some((p) => p.def.save) ? ['CONTINUAR', 'INVENTARIO', 'OPCOES', 'GOLPES', 'SAIR'] : ['CONTINUAR', 'OPCOES', 'GOLPES', 'SAIR']);
   // more rangers, more enemies: each group is multiplied by the number of rangers (bots count as rangers), and each enemy
   // gets HP_PER_RANGER more of its life per extra ranger (0.5: 2 rangers = x1.5, 4 = x2.5; 1 would make 2 rangers = x2).
   // The boss has x1 its life per ranger. Only so many are on the floor at once; the rest wait their turn off screen.
@@ -54,7 +56,7 @@
       if (this.zordBack) this.banner = { title: 'BATALHA DE ZORDS!', sub: this.prep.boss.name, t: 0, dur: 150 };
       this.cutIn = null; this.talk = null; this.intro = null;
       this.state = 'play';
-      this.paused = false; this.pauseSel = 0; this.settingsOpen = false; this.movesOpen = false;
+      this.paused = false; this.pauseSel = 0; this.settingsOpen = false; this.movesOpen = false; this.invOpen = false;
       this.bossActive = false; this.boss = null; this.bossDone = false;
       this.spawnQueue = [];
       this.cont = 0; this.clearT = 0; this.goT = 0; this.goShown = false;
@@ -117,6 +119,7 @@
       return true;
     },
     addPlayer(slot, dev, hero) {
+      hero = this.versus || this.sandbox || this.zordBack ? hero.worn || hero : G.Hero.loadout(hero);
       const n = this.players.length;
       const p = new G.Player(slot, dev, hero, this.camX + 50 + (slot % 3) * 26, 200 + (slot % 3) * 18 + Math.floor(slot / 3) * 8);
       if (this.t > 0) { p.respawn(); p.lives = 3; }
@@ -173,7 +176,8 @@
       } else return add(type, o, o.x, o.y, o.z, 0, { held: true }); // bomb, pie: carried overhead until released
     },
     resolveHit(att, t, d, last, proj) {
-      const pw = att.def.power || 1;
+      const sp = att.def.spMul && att.atk && (att.atk.name === 'super' || att.atk.name === 'desperation') ? att.def.spMul : 1;
+      const pw = (att.def.power || 1) * sp;
       const dmg = Math.max(1, Math.round(d.dmg * pw * ((t.def && t.def.tough) || 1)));
       const dir = proj ? Math.sign(proj.vx) || 1 : Math.sign(t.x - att.x) || att.facing;
       const h = { dmg, dir, knock: !!(d.knock || last), kbx: d.kbx, kbz: d.kbz, kb: d.kb, stun: d.stun, unblockable: d.unblockable };
@@ -366,18 +370,24 @@
         if (G.Settings.update()) { this.settingsOpen = false; G.Audio.setPaused(true); }
         return;
       }
+      if (this.invOpen) {
+        if (G.Inventory.update()) { this.invOpen = false; for (const p of this.players) G.Hero.refresh(p, G.Inventory.changed.has(p.def.key)); }
+        return;
+      }
       if (this.movesOpen) { if (I.any('confirm') || I.any('cancel') || I.mouse.click || I.mouse.right) { this.movesOpen = false; G.Audio.sfx('back'); } return; }
-      const mv = (I.any('down') ? 1 : 0) - (I.any('up') ? 1 : 0), n = PAUSE.length;
+      const mv = (I.any('down') ? 1 : 0) - (I.any('up') ? 1 : 0), list = pauseList(this), n = list.length;
       if (mv) { this.pauseSel = (this.pauseSel + mv + n) % n; G.Audio.sfx('select'); }
       const m = I.mouse, over = m.row(PX + 20, PY0 - 4, 170, PSTEP, n);
       if (over >= 0) m.hot = true;
       if (over >= 0 && (m.moved || m.click) && over !== this.pauseSel) { this.pauseSel = over; if (!m.click) G.Audio.sfx('select'); }
       if (I.any('start') && this.pauseSel === 0 || I.any('cancel') || m.right) { this.paused = false; G.Audio.setPaused(false); G.Audio.sfx('pause'); return; }
       if (I.any('confirm') || (m.click && over >= 0)) {
-        if (this.pauseSel === 0) { this.paused = false; G.Audio.setPaused(false); G.Audio.sfx('pause'); }
-        else if (this.pauseSel === 1 && G.Net && G.Net.on) G.Audio.sfx('back'); // the options belong to each device
-        else if (this.pauseSel === 1) { this.settingsOpen = true; G.Settings.open(); G.Audio.setPaused(false); G.Audio.sfx('confirm'); }
-        else if (this.pauseSel === 2) { this.movesOpen = true; G.Audio.sfx('confirm'); }
+        const it = list[this.pauseSel];
+        if (it === 'CONTINUAR') { this.paused = false; G.Audio.setPaused(false); G.Audio.sfx('pause'); }
+        else if (it === 'INVENTARIO') { this.invOpen = true; G.Inventory.open(this.players.slice().sort((a, b) => !!a.brain - !!b.brain).map((p) => p.def)); G.Audio.sfx('confirm'); }
+        else if (it === 'OPCOES' && G.Net && G.Net.on) G.Audio.sfx('back'); // the options belong to each device
+        else if (it === 'OPCOES') { this.settingsOpen = true; G.Settings.open(); G.Audio.setPaused(false); G.Audio.sfx('confirm'); }
+        else if (it === 'GOLPES') { this.movesOpen = true; G.Audio.sfx('confirm'); }
         else { G.Audio.sfx('back'); if (!this.versus && !this.sandbox) G.Save.finish(false); G.transition(() => G.setScene(this.sandbox ? 'sandbox' : 'title')); }
       }
     },
@@ -533,7 +543,7 @@
       ctx.save(); shape(0); ctx.clip(); ctx.fillStyle = '#2c1858'; ctx.fillRect(x, y, w + sl, 32); ctx.restore();
       G.text(ctx, 'PAUSADO', x + w / 2, y + 9, { grad: ['#fff48a', '#f2ae20'], s: 2, a: 'c', ol: '#1a0e08', ol1: true });
       G.text(ctx, 'TEMPO: ' + G.Save.clock(this.t), x + w / 2, y + 38, { c: '#b8a8d8', a: 'c', ol: '#0e081c' });
-      PAUSE.forEach((it, i) => {
+      pauseList(this).forEach((it, i) => {
         const on = i === this.pauseSel, ry = PY0 + i * PSTEP;
         if (on) U.brush(ctx, x + w / 2, ry - 3, 160);
         G.text(ctx, it, x + w / 2, ry, Object.assign({ a: 'c' }, on ? U.GOLD : U.WHITE));
@@ -621,6 +631,9 @@
       if (this.paused && this.settingsOpen) {
         ctx.fillStyle = 'rgba(12,6,24,0.8)'; ctx.fillRect(0, 0, G.W, G.H);
         G.Settings.draw(ctx);
+      } else if (this.paused && this.invOpen) {
+        ctx.fillStyle = 'rgba(12,6,24,0.8)'; ctx.fillRect(0, 0, G.W, G.H);
+        G.Inventory.draw(ctx);
       } else if (this.paused && this.movesOpen) {
         ctx.fillStyle = 'rgba(12,6,24,0.88)'; ctx.fillRect(0, 0, G.W, G.H);
         G.drawControls(ctx);

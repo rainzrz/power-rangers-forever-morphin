@@ -35,6 +35,7 @@
       if (p.out) { ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(x + 1, y + 5, 19, 19); }
       // lives + score
       G.text(ctx, 'x' + Math.max(0, p.lives), x + 1, y - 1, { c: '#ffffff', ol: '#120a1a' });
+      if (p.def.save) G.text(ctx, 'N' + p.def.save.lv, x + 16, y - 1, { c: '#fff27a', ol: '#120a1a' }); // level (inventory.js)
       G.text(ctx, String(p.score).padStart(6, '0'), x + PW - 1, y + 1, { c: '#ffffff', a: 'r', ol: '#120a1a' });
       // HP segmented bar
       const bx = x + 23, by = y + 10, segs = 10, sw = 5;
@@ -142,6 +143,10 @@
         G.drawIcon(ctx, D, G.badgeOf(D), bx, y, 62);
         G.drawIcon(ctx, D, 'empty_badge_ring', bx, y, 62 + Math.max(0, 24 - t) * 3, Math.min(1, t / 14));
         ctx.save(); ctx.beginPath(); ctx.arc(bx, y, 30, 0, 7); ctx.clip(); G.drawIcon(ctx, D, 'schwing_badge', bx - 90 + t * 5, y, 90, 0.55); ctx.restore();
+      }
+      if (!ci.sup && D.weapon) { // the ranger's weapon comes in lying down, from the other side
+        const w = D.weapon.icon();
+        ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(Math.round(G.lerp(G.W + 90, G.W - 74, Math.min(1, t / 12))), y); ctx.rotate(-Math.PI / 2); ctx.drawImage(w, -Math.round(w.width / 2), -Math.round(w.height / 2)); ctx.restore();
       }
       G.drawArt(ctx, D.portraitBig, px, y - 24, 48, 48);
       G.text(ctx, ci.sup ? D.superName : D.spName, px + 60, y - 8, { grad: ['#ffffff', ci.p.def.glowColor], s: 2, ol: '#120a1a' });

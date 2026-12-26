@@ -298,6 +298,7 @@
       super(def, x, y);
       this.slot = slot; this.dev = dev;
       this.lives = 3; this.score = 0; this.meter = 50;
+      this.hp = this.maxHp = def.maxHp || 100; // more with points in VIDA (inventory.js)
       this.combo = null; this.comboT = 0; this.buffer = 0;
       this.hitCount = 0; this.hitCountT = 0; this.noHitStreak = 0;
       this.out = false; this.usedAirAtk = false;
@@ -310,8 +311,8 @@
     get team() { return 'hero'; }
     hittable() { return !this.out && super.hittable(); }
     downTime() { return this.hp <= 0 ? 60 : 30; }
-    gainMeter(v) { this.meter = Math.min(100, this.meter + v); }
-    addScore(v) { this.score += Math.round(v); }
+    gainMeter(v) { this.meter = Math.min(100, this.meter + v * (this.def.meterMul || 1)); }
+    addScore(v) { this.score += Math.round(v); G.Hero.gain(this, v); }
     die() {
       if (!G.mod('infinite')) this.lives--;
       if (this.lives > 0) this.respawn();
