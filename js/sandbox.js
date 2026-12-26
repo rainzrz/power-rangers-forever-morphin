@@ -177,7 +177,7 @@
       if (this.loading) { ctx.fillStyle = 'rgba(8,4,16,0.7)'; ctx.fillRect(0, 0, W, H); G.text(ctx, this.loading, W / 2, H / 2 - 6, Object.assign({ a: 'c' }, U().GOLD)); }
     },
     drawPreview(ctx, r) {
-      const cx = PREV.x + PREV.w / 2, fy = PREV.y + PREV.h - 26;
+      const cx = PREV.x + PREV.w / 2;
       ctx.save(); ctx.beginPath(); ctx.rect(PREV.x, PREV.y, PREV.w, PREV.h); ctx.clip();
       if (r.gal || r.stage) { // a picture
         const files = r.gal ? r.gal.files : r.stage.ground.concat(r.stage.back), f = files[this.galI % files.length];
@@ -186,32 +186,53 @@
         else G.text(ctx, 'CARREGANDO...', cx, PREV.y + 70, { c: '#8a7ab0', a: 'c' });
         G.text(ctx, (this.galI % files.length + 1) + '/' + files.length + '  ' + f[0].split('/').pop().slice(0, 30), cx, PREV.y + PREV.h - 10, { c: '#b8a8d8', a: 'c' });
       } else if (r.cast) { // a character of the cast: its animations, one after the other
-        const fr = frameSet(r.cast);
-        const names = Object.keys(r.cast.anims).filter((a) => !a.startsWith('fx_'));
-        const a = names[((this.animI % names.length) + names.length) % names.length];
+        const fr = frameSet(r.cast, TABS[this.tab] === 'HEROI' && cfg.hero.id === r.id ? cfg.skin : 0); // the picked hero in the picked skin
+        const names = animsOf(r.cast, TABS[this.tab] === 'GALERIA');
+        const [a, parts] = names[((this.animI % names.length) + names.length) % names.length];
         if (fr) {
-          const L = Object.keys(fr).filter((k) => k.replace(/_\d+$/, '') === a).sort(), f = fr[L[Math.floor(this.t / 6) % L.length]];
-          if (f) { const z = zoomOf(r.cast, fr); ctx.drawImage(f.c, Math.round(cx - f.ox * z), Math.round(fy - f.oy * z), f.w * z, f.h * z); }
+          const list = (as) => [].concat(...as.map((p) => Object.keys(fr).filter((k) => k.replace(/_\d+$/, '') === p).sort())).map((k) => fr[k]);
+          show(ctx, list(parts), list(r.cast.roles.idle ? [r.cast.roles.idle] : parts), Math.floor(this.t / 6));
         } else G.text(ctx, 'CARREGANDO...', cx, PREV.y + 70, { c: '#8a7ab0', a: 'c' });
-        G.text(ctx, '< ' + a.toUpperCase() + ' (' + (names.indexOf(a) + 1) + '/' + names.length + ') >', cx, PREV.y + PREV.h - 10, { c: '#fff27a', a: 'c' });
+        G.text(ctx, '< ' + a.toUpperCase() + ' (' + (names.findIndex((n) => n[0] === a) + 1) + '/' + names.length + ') >', cx, PREV.y + PREV.h - 10, { c: '#fff27a', a: 'c' });
         if (r.cast.skins.length) G.text(ctx, 'SKINS: ' + (r.cast.skins.length + 1) + (TABS[this.tab] === 'HEROI' ? ' (CLIQUE DE NOVO)' : ''), cx, PREV.y + 4, { c: '#b8a8d8', a: 'c' });
       } else if (r.ranger || r.own) { // the game's own rangers and putties
         const def = r.ranger || r.own, an = def.anims.idle, tot = an.f.reduce((s, x) => s + x[1], 0);
         let t = this.t % tot, pose = an.f[0][0];
         for (const x of an.f) { if (t < x[1]) { pose = x[0]; break; } t -= x[1]; }
-        const f = def.frames[pose];
-        if (f) ctx.drawImage(f.c, Math.round(cx - f.ox * 2), Math.round(fy - f.oy * 2), f.w * 2, f.h * 2);
+        const L = an.f.map((x) => def.frames[x[0]]).filter(Boolean);
+        if (def.frames[pose]) show(ctx, L, L, L.indexOf(def.frames[pose]));
       } else G.text(ctx, r.name, cx, PREV.y + 70, { c: '#e6e2f4', a: 'c' });
       ctx.restore();
     },
   };
-  // one zoom per character, from its standing pose: every animation in the preview at the same size
-  const zooms = {};
-  function zoomOf(c, fr) {
-    if (zooms[c.id]) return zooms[c.id];
-    const idle = Object.keys(fr).filter((k) => /^idle_?\d*_\d+$/.test(k)).sort()[0] || Object.keys(fr).sort()[0];
-    const h = fr[idle] ? fr[idle].oy : 60;
-    return (zooms[c.id] = Math.min(2, Math.max(1, Math.floor(100 / Math.max(h, 1)))));
+  // the animations to look through, [[label, parts], ...]: what the game uses (standing first), or every one in the gallery
+  function animsOf(c, all) {
+    const R = c.roles, out = [], used = new Set();
+    const add = (parts) => { const k = parts.join('+'); if (parts[0] && !used.has(k)) { used.add(k); out.push([parts[0], parts]); } };
+    for (const k of ['idle', 'walk', 'run', 'jump', 'jumpfall']) add([R[k]]);
+    R.attacks.forEach(add);
+    for (const k of ['block', 'hurt', 'hurt2', 'fall', 'bounce', 'down', 'getup', 'stun', 'death', 'taunt', 'warp']) add([R[k]]);
+    if (all) for (const a of Object.keys(c.anims)) if (!/^fx_|fx\d*$/.test(a)) add([a]);
+    return out;
+  }
+  // a drawing in the preview box, feet on its floor. The size comes from the standing pose (one per character); an animation
+  // that would leave the box (a long whip, a jump) is drawn smaller and moved so all of it is seen
+  function show(ctx, L, idle, i) {
+    const f = L[((i % L.length) + L.length) % L.length];
+    if (!f) return;
+    const box = (F) => F.reduce((b, g) => [Math.min(b[0], -g.ox), Math.max(b[1], g.w - g.ox), Math.max(b[2], g.oy), Math.max(b[3], g.h - g.oy)], [0, 0, 1, 0]);
+    const B = box(L), I = box(idle.length ? idle : L), top = PREV.y + 16, fy = PREV.y + PREV.h - 28, room = PREV.w - 12;
+    const fit = (b) => Math.min((fy - top) / b[2], room / (b[1] - b[0]), b[3] > 0 ? 14 / b[3] : 9);
+    let z = Math.min(3, fit(I), 134 / I[2]);
+    if (z > 1) z = Math.floor(z * 2) / 2;
+    z = Math.min(z, fit(B));
+    const mid = PREV.x + PREV.w / 2, x0 = PREV.x + 6;
+    let x = mid - (I[0] + I[1]) / 2 * z;                       // the standing pose in the middle...
+    x = Math.max(x0 - B[0] * z, Math.min(x0 + room - B[1] * z, x)); // ...and everything inside
+    ctx.fillStyle = 'rgba(20,8,30,0.45)'; ctx.beginPath(); ctx.ellipse(Math.round(x), fy, Math.max(8, Math.min(60, (I[1] - I[0]) * z * 0.4)), 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.imageSmoothingEnabled = z < 1; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(f.c, Math.round(x - f.ox * z), Math.round(fy - f.oy * z), f.w * z, f.h * z);
+    ctx.imageSmoothingEnabled = false;
   }
   // pictures and frames for the preview, loaded in the background
   const pics = {}, fsets = {};
@@ -219,9 +240,10 @@
     if (!(src in pics)) { pics[src] = null; C().img(src).then((im) => { pics[src] = im; }, () => {}); }
     return pics[src];
   }
-  function frameSet(c) {
-    if (!(c.id in fsets)) { fsets[c.id] = null; C().frames(c).then((f) => { fsets[c.id] = f; }, () => {}); }
-    return fsets[c.id];
+  function frameSet(c, skin) {
+    const k = c.id + ':' + skin;
+    if (!(k in fsets)) { fsets[k] = null; C().frames(c, skin).then((f) => { fsets[k] = f; }, () => {}); }
+    return fsets[k];
   }
   G.scenes.sandbox = S;
 
@@ -231,7 +253,7 @@
     const out = { stage: null, enemies: [], boss: null, npcs: [] };
     if (c.stage) out.stage = await C().stage(c.stage);
     for (const id in c.enemies) out.enemies.push([G.ENEMIES[id] || await C().enemy(id), c.enemies[id]]);
-    if (c.boss) out.boss = c.boss.id === 'GOLDAR' ? G.BOSS : await C().enemy(c.boss.id, 'boss');
+    if (c.boss) out.boss = c.boss.id === 'GOLDAR' ? G.BOSS : await C().enemy(c.boss.id, 'boss', c.boss.giant ? 1.7 : 1);
     for (const id of c.npcs) out.npcs.push(await C().npc(id));
     return out;
   };

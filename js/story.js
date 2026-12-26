@@ -141,10 +141,11 @@
     const base = await C.stage(Z.stage);
     // drawn at the size of a giant: the boss grown (scale), the zord as tall as it (zordScale)
     const giant = Object.assign({}, await C.enemy(Z.boss, 'boss', Z.scale || 1), { name: Z.name });
-    giant.hp = Math.round(giant.hp * 1.2);
+    giant.hp = Math.round(giant.hp * 0.8); giant.aggro = 0.3; // one against one: room to answer between its blows
     const zord = await C.hero(Z.zord, 0, Z.zordScale || 1);
     zord.name = Z.zordName; zord.title = 'ZORD';
-    const flat = { id: base.id, name: Z.name, L: Math.max(G.W, base.L), draw: base.draw };
+    zord.titan = true; zord.tough = 0.6; zord.power = 1.5; // one zord against a boss made for a whole squad
+    const flat = { id: base.id, name: Z.name, L: G.W, draw: base.draw };
     return { flat, waves: [{ at: 0, boss: true }], props: [], boss: giant, grunts: [], zord, chapter: { intro: Z.intro, defeat: Z.defeat, name: 'BATALHA DE ZORDS!' }, amb: Z.amb };
   };
   // the series moment: the boss is made to grow, the rangers call the zord, it rises
@@ -152,9 +153,10 @@
     const P = G.CHAPTERS[ch], Z = P.giant, CS = G.Cutscene, C = G.Cast;
     const rita = new Image(); rita.src = 'art/Menu/Personagens/13-rita.png';
     const fr = (def, ...names) => { if (!def || !def.frames) return null; for (const n of names) { const k = Object.keys(def.frames).filter((x) => x.startsWith(n)).sort()[0]; if (k) return def.frames[k]; } return def.frames[Object.keys(def.frames)[0]]; };
-    const giantF = fr(zp.boss, 'idle', 'r01'), bossF = fr(bossDef, 'idle', 'r01') || giantF, /* the game's own Goldar has no cast frames: his cast drawing */ zordF = fr(zp.zord, 'r02', 'taunt', 'idle', 'r01'), zordIdle = fr(zp.zord, 'idle', 'r01');
+    const giantF = fr(zp.boss, 'idle'), bossF = fr(bossDef, 'idle') || giantF, /* the game's own Goldar has no cast frames: his cast drawing */ zordF = fr(zp.zord, 'taunt', 'attackfinisher', 'idle'), zordIdle = fr(zp.zord, 'idle');
+    const fit = (f, s) => (f ? Math.min(s, (G.H - 66) / f.oy) : s); // never out of the top of the screen
     const face = (leader && (leader.panel || leader.portraitBig)) || null;
-    const city = (ctx, t, dark) => { zp.flat.draw(ctx, Math.max(0, (zp.flat.L - G.W) / 2) + Math.sin(t * 0.01) * 10, t); if (dark) { ctx.fillStyle = `rgba(20,0,30,${dark})`; ctx.fillRect(0, 0, G.W, G.H); } };
+    const city = (ctx, t, dark) => { zp.flat.draw(ctx, 0, t); /* one screen: the rest of these pictures are other pieces of the arena */ if (dark) { ctx.fillStyle = `rgba(20,0,30,${dark})`; ctx.fillRect(0, 0, G.W, G.H); } };
     return [
       { dur: 170, music: 'boss', who: rita, name: true, lines: ['RITA REPULSA:'].concat(Z.grow), color: '#c040ff',
         draw(ctx, t) { city(ctx, t, 0.55); const k = Math.min(1, t / 30); if (rita.width) { const h = 230, w = rita.width * h / rita.height; ctx.globalAlpha = k; ctx.drawImage(rita, G.W - w * k - 10 + (1 - k) * 80, G.H - h - 40, w, h); ctx.globalAlpha = 1; } } },
@@ -162,7 +164,7 @@
         draw(ctx, t) {
           city(ctx, t, 0.25); CS.rays(ctx, G.W / 2, G.H - 60, t, '#c040ff');
           const s = (0.8 + Math.min(1, t / 140) * 1.6) / (t < 100 ? 1 : Z.scale || 1), sh = t < 150 ? Math.sin(t * 1.7) * 3 : 0;
-          CS.figure(ctx, t < 100 ? bossF : giantF, G.W / 2 + sh, G.H - 40, s, true);
+          CS.figure(ctx, t < 100 ? bossF : giantF, G.W / 2 + sh, G.H - 52, fit(t < 100 ? bossF : giantF, s), true);
           CS.lightning(ctx, t, 28);
           if (t % 28 === 0) G.Audio.sfx('boom');
         } },
@@ -171,8 +173,8 @@
       { dur: 220, sfx: 'morph', lines: [Z.zordName + ', ATIVAR!'], color: '#ffd040',
         draw(ctx, t) {
           city(ctx, t, 0.2); CS.rays(ctx, G.W / 2, G.H - 70, t, '#ffe070');
-          const rise = Math.max(0, 1 - t / 120), y = G.H - 40 + rise * 220;
-          CS.figure(ctx, t < 150 ? zordIdle : zordF, G.W / 2, y, 2.2 / (Z.zordScale || 1), false);
+          const rise = Math.max(0, 1 - t / 120), y = G.H - 52 + rise * 220;
+          CS.figure(ctx, t < 150 ? zordIdle : zordF, G.W / 2, y, fit(zordF.oy > zordIdle.oy ? zordF : zordIdle, 2.2 / (Z.zordScale || 1)), false);
           if (t === 120) G.Audio.sfx('boom');
           if (t > 118 && t < 132) { ctx.fillStyle = `rgba(255,255,255,${1 - (t - 118) / 14})`; ctx.fillRect(0, 0, G.W, G.H); }
         } },

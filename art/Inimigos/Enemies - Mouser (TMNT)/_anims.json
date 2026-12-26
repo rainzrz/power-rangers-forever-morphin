@@ -1,0 +1,10 @@
+{
+  "idle": "r04:1-4",
+  "walk": "r04:1-6",
+  "attack1": "r06:1-7",
+  "bite": "r04:12-16",
+  "chargeattack": "r05",
+  "hurt": "r07:1-3",
+  "fall": "r07:4-8",
+  "death": "r08"
+}

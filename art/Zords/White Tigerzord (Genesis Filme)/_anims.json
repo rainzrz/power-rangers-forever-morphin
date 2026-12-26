@@ -1,0 +1,16 @@
+{
+  "_gap": 1,
+  "idle": "r01:1,2",
+  "walk": "r02:1-6",
+  "attack1": "r05:2,1,4",
+  "attack2": "r04:1,3,4",
+  "attack3": "r06:1-3",
+  "attackfinisher": "r03:1-4",
+  "shoot": "r08:1-3",
+  "hurt": "r09:1,r08:7",
+  "fall": "r09:3",
+  "down": "r09:2",
+  "getup": "r09:4,5",
+  "death": "r09:1,3,2",
+  "taunt": "r01:3,4"
+}

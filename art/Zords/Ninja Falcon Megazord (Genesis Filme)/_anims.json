@@ -1,0 +1,11 @@
+{
+  "_gap": 1,
+  "idle": "r06:1",
+  "walk": "r04:1,2",
+  "attack1": "r03:1,2",
+  "attack2": "r03:3,4",
+  "kick": "r04:3,4",
+  "attackfinisher": "r05:1,2,3,5",
+  "attackspecial1": "r06:2",
+  "jump": "r01:1"
+}

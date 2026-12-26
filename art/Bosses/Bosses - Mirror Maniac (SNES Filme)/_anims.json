@@ -1,0 +1,11 @@
+{
+  "_flip": true,
+  "taunt": "r02",
+  "idle": "r04:1",
+  "walk": "r04:1-4",
+  "jump": "r04:5",
+  "attack1": "r08:1-3",
+  "shoot": "r10:1-4",
+  "attackspecial1": "r06:1-4",
+  "hurt": "r12:1-2"
+}

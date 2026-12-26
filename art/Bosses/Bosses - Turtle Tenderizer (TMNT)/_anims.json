@@ -1,0 +1,7 @@
+{
+  "idle": "r01:4",
+  "walk": "r01:1-6",
+  "chargeattack": "r01:1-6",
+  "hurt": "r08:1-6",
+  "death": "r08:1-6"
+}

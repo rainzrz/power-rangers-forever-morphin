@@ -8,14 +8,15 @@ Reads (see README, "Elenco"):
     art/Inimigos/Enemies - <Name>/, art/Bosses/Bosses - <Name>/, art/NPCs/<Name>/, art/Zords/<Name>/
     art/Cenarios/<Name>/, art/Cutscenes/<Name>/, art/Interface/<Name>/, art/Efeitos/<Name>/
 A character is either a folder of named frames (idle_01.png, Attack2_05-06.png = frames 5 and 6 share one drawing) or one
-sprite sheet (cut by tools/slice_sheet.py; each row becomes an animation r01, r02...; an optional _anims.json in the folder
-renames them, e.g. {"r02": "idle", "r03": "walk", "r05": "attack"}).
+sprite sheet, cut by tools/slice_sheet.py in rows r01, r02... The _anims.json of its folder says which drawings make each
+animation (see sheet_frames); what it does not pick (effects, credits, palettes) stays out of the game.
 Skins are not stored as pictures: a skin is a colour swap worked out by comparing its frames with the default ones.
 
 Writes art/elenco/<id>.js (one atlas per character, loaded when needed) and art/elenco.js (the list).
 Characters already packed by pack_enemies.py (the putties and Goldar) are skipped here.
 """
 import base64, hashlib, io, json, os, re, sys
+from concurrent.futures import ProcessPoolExecutor, as_completed
 import numpy as np
 from PIL import Image
 
@@ -25,7 +26,7 @@ from pack_enemies import SHEETS
 from slice_sheet import slice_sheet
 
 OUT_DIR = os.path.join(ART, 'elenco')
-SLICER = 's5'  # bump when tools/slice_sheet.py cuts differently, so the sheets are cut again
+SLICER = 's7'  # bump when the frames are read or cut differently, so everything is packed again
 TMNT_K = 0.85  # Shredder's Revenge sprites are drawn bigger than the Rita's Rewind ones the game is built on
 INDEX = os.path.join(ART, 'elenco.js')
 STATE = os.path.join(OUT_DIR, '_estado.json')
@@ -43,6 +44,12 @@ def slug(*t):
 
 def frame_names(stem):
     """file stem -> list of frame names: 'Attack2_05-06' -> ['attack2_05', 'attack2_06']"""
+    stem = re.sub(r'_fixed$', '', stem)  # a corrected drawing replaces the first one (it comes later in the folder)
+    v = re.match(r'(.+_\d{2,})([a-z])$', stem)  # 05a, 05b...: versions of one frame; the first one is enough
+    if v:
+        stem = v.group(1) if v.group(2) == 'a' else ''
+    if not stem or stem.endswith('_unfixed'):
+        return []
     m = FRAME.match(stem)
     if not m:
         return [stem.lower()]
@@ -71,7 +78,30 @@ def read_frames(d, prefix=''):
         p = os.path.join(d, sub)
         if os.path.isdir(p) and re.match(r'(effects|projectiles|explosions|vfx)$', sub, re.I):
             out.update(read_frames(p, 'fx_'))
-    return out
+    return arms(out)
+
+
+def arms(frames):
+    """bodies drawn without arms (Statue of Tyranny): <anim>fararm goes behind <anim> and <anim>arm in front"""
+    for n in [n for n in frames if re.search(r'fararm_\d+$', n)]:
+        body, near = n.replace('fararm_', '_'), n.replace('fararm_', 'arm_')
+        far = frames.pop(n)
+        if body in frames:
+            im = Image.new('RGBA', frames[body].size)
+            for layer in (far, frames[body], frames.pop(near, None)):
+                if layer:
+                    im.alpha_composite(layer)
+            frames[body] = im
+    # Krang splits in two: the body shoots its beam in the air (beam...) while the legs kick on the ground (splitkick)
+    legs, beam = (sorted(n for n in frames if re.match(p, n)) for p in (r'splitkick_\d+$', r'beam(start|loop|end)_\d+$'))
+    if legs and beam:
+        for i, n in enumerate(sorted(beam, key=lambda n: ('start' not in n, 'loop' not in n, n))):
+            im = frames[legs[i % len(legs)]].copy()
+            im.alpha_composite(frames[n])
+            frames[n] = im
+        for n in legs:
+            del frames[n]
+    return frames
 
 
 def anim_of(name):
@@ -86,10 +116,21 @@ ATTACK = re.compile(r'(attack|punch|kick|slash|swing|combo|bite|slap|throw|shoot
                     r'shot|arrow|shuriken|kunai|boomerang|dash|bolt|missile|ram|cone_arms|tail|r\d\d)', re.I)
 NOT_ATTACK = re.compile(r'(fx|hit|hurt|knock|death|idle|walk|run|jump|fall|getup|block|taunt|turn|land)', re.I)
 
+# pieces that go on top of another drawing, ends of a move with nothing in them, scenes of the original games: not a blow
+JUNK = re.compile(r'(cutscene|levelcomplete|ammo|spawn|unbolting|jumpspin|weapon|teleport|crystal|barrier|summon|defect|skate$|fx\d*$|miss$|turn$|recover$|stuck$|drag$|cycle$|land\d$)')
+
 
 def roles(anims):
     """{role: animation name(s)} from the names (Rita's Rewind: hit_high; Shredder's Revenge: HitstunStomach...)"""
-    A = sorted(anims)
+    # names that start with who it is (bulk_idle, megaputty_walk): read without it
+    pre = next((m.group(1) for m in (re.match(r'(.+_)(idle|walk_right|walk)$', a) for a in sorted(anims)) if m), '')
+    real = {(a[len(pre):] if pre and a.startswith(pre) else a): a for a in anims}
+    R = read_roles(sorted(real))
+    back = lambda v: [back(x) for x in v] if isinstance(v, list) else real.get(v)
+    return {k: back(v) for k, v in R.items()}
+
+
+def read_roles(A):
     def first(*pats, avoid=None):
         for p in pats:
             for a in A:
@@ -97,19 +138,19 @@ def roles(anims):
                     return a
         return None
     R = {
-        'idle': first(r'idle', r'idle_?1', r'idle\w*', r'stand\w*', r'r01', avoid='wait|hold|carry'),
-        'walk': first(r'walk', r'walkforward', r'walk_?forward', r'walk\w*', r'r02', avoid='up|back|engine|wheel|carry'),
+        'idle': first(r'idle', r'idle_?1', r'idle\w*', r'stand\w*', r'r01', avoid='wait|hold|carry|arm$'),
+        'walk': first(r'walk', r'walk_right', r'walkforward', r'walk_?forward', r'walk\w*', r'flying', avoid='up|back|engine|wheel|carry'),
         'run': first(r'run', r'sprint', r'run\w*', r'dash', avoid='kick|attack|stop|abovehold'),
-        'jump': first(r'jumpup', r'jump_?up', r'jump', r'jump_?start'),
+        'jump': first(r'jumpup', r'jump_?up', r'jump', r'jump_?start', r'jump_?leap'),
         'jumpfall': first(r'jumpfall', r'jump_?fall', r'fall_?loop'),
         'hurt': first(r'hitstun1', r'hitstun', r'hit_?high', r'hithigh', r'hitstunstomachlight', r'hit', r'hurt', r'damage\w*', r'hit\w*', avoid='back|behind|fx'),
-        'hurt2': first(r'hitstun2', r'hit_?low', r'hitlow', r'hitstunstomach', avoid='fx'),
+        'hurt2': first(r'hitstun2', r'hit_?low', r'hitlow', r'hitstunstomach', r'hurt2', avoid='fx'),
         'hurtback': first(r'hitstunhitfrombehind', r'hit_?back', r'hitback', r'\w*behind\w*'),
         'fall': first(r'knockdownfall', r'knockdown_?fall', r'knockdownascending', r'knockdowndescending', r'launchedloop', r'knockdown', r'fall', r'knockback'),
         'bounce': first(r'knockdownbounce', r'knockdown_?bounce', r'bounce\w*'),
         'down': first(r'knockdowndown', r'down', r'knockdown_?down', r'lying\w*'),
         'getup': first(r'knockdowngetup', r'getup', r'get_?up', r'knockdownup'),
-        'death': first(r'death', r'knockdownko', r'ko', r'die\w*', r'defeat\w*', r'death\w*'),
+        'death': first(r'death', r'knockdownko', r'ko', r'die\w*', r'defeat\w*', r'deathstart', r'death\w*'),
         'taunt': first(r'taunt', r'laugh', r'levelcompleteloop', r'win', r'taunt\w*', r'laugh\w*', r'cheerup'),
         'block': first(r'block', r'block\w*', r'guard\w*', r'shield\w*', avoid='hit|drop'),
         'stun': first(r'hitstundizzyloop', r'knockdownstunned', r'stun\w*', r'dizzy\w*'),
@@ -120,19 +161,23 @@ def roles(anims):
         'warp': first(r'warp', r'teleport', r'portal'),
         'entrance': first(r'entrance\w*', r'intro\w*', r'spawnjump'),
     }
+    R['hurt'] = R['hurt'] or R['hurtback']
+    if not R['idle']:  # one loop and nothing else (the bird, the cat, Baboo...), or only a run
+        R['idle'] = R['walk'] or R['run'] or next((a for a in A if not a.startswith('fx_')), None)
+        R['walk'] = R['walk'] or R['run']
     used = {v for v in R.values() if v}
     # attacks: the Startup / Loop / Recovery pieces of one move go together, in that order
-    order = ['startup', 'start', 'antic', 'impulse', 'charging', 'hold', 'firststrike', '', 'loop', 'apex', 'ascending', 'ascendingloop', 'descending', 'landing', 'recovery', 'end']
+    order = ['startup', 'start', 'antic', 'impulse', 'charging', 'hold', 'firststrike', '', 'ascending', 'ascendingloop', 'loop', 'apex', 'descending', 'landing', 'recovery', 'end']
     moves = {}
     for a in A:
-        if a.startswith('fx_') or a in used or re.match(r'(hitstun|knockdown|hit_|death|held|grabbed)', a) or a.endswith('fx') or NOT_ATTACK.search(re.sub(r'(attack|kick|punch)', '', a)) and not ATTACK.search(a):
+        if a.startswith('fx_') or a in used or JUNK.search(a) or re.match(r'(hitstun|knockdown|hit_|death|held|grabbed)', a) or a.endswith('fx') or NOT_ATTACK.search(re.sub(r'(attack|kick|punch)', '', a)) and not ATTACK.search(a):
             continue
         base = re.sub(PART, '', a) or a
         if not ATTACK.search(base) and not ATTACK.search(a):
             continue
         part = a[len(base):]
         moves.setdefault(base, []).append((order.index(part) if part in order else 7, a))
-    R['attacks'] = [[n for _, n in sorted(v)] for k, v in sorted(moves.items(), key=lambda kv: kv[0])]
+    R['attacks'] = [[n for _, n in sorted(v)] for k, v in sorted(moves.items(), key=lambda kv: kv[0]) if max(v)[0] > 6]  # not only a wind-up
     return R
 
 
@@ -169,23 +214,26 @@ class Out:
             self.state = {}
         self.force, self.used, self.built = force, set(), 0
 
-    def pack(self, pid, key, make):
-        """art/elenco/<pid>.js from make() -> {name: (image, feet)}; rebuilt only when key changed. Returns the frame table."""
-        self.used.add(pid)
-        path = os.path.join(OUT_DIR, pid + '.js')
-        if not self.force and self.state.get(pid, {}).get('key') == key and os.path.exists(path):
-            return self.state[pid]['frames']
-        atlas, table = pack(make())
-        buf = io.BytesIO()
-        atlas.save(buf, 'PNG', optimize=True)
-        with open(path, 'w', encoding='utf-8') as f:
-            f.write('G.PACKS[%s] = ' % json.dumps(pid))
-            json.dump({'img': 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode(), 'frames': table}, f, separators=(',', ':'))
-            f.write(';\n')
-        self.state[pid] = {'key': key, 'frames': table}
-        self.built += 1
-        print('  %s: %d quadros, %.0f KB' % (pid, len(table), buf.tell() / 1024))
-        return table
+    def pack(self, units):
+        """art/elenco/<id>.js of every unit whose files changed, two at a time. {id: frame table}, {id: error}"""
+        keys, bad = {u['id']: key_of(u) for u in units}, {}
+        ok = lambda u: not self.force and self.state.get(u['id'], {}).get('key') == keys[u['id']] and os.path.exists(os.path.join(OUT_DIR, u['id'] + '.js'))
+        todo = [u for u in units if not ok(u)]
+        with ProcessPoolExecutor(2) as pool:  # few on purpose: each one holds whole sheets in memory
+            jobs = {pool.submit(build, u): u['id'] for u in todo}
+            for job in as_completed(jobs):
+                pid = jobs[job]
+                try:
+                    table, kb = job.result()
+                except Exception as e:
+                    bad[pid] = e
+                    print('!! %s: %s' % (pid, e))
+                    continue
+                self.state[pid] = {'key': keys[pid], 'frames': table}
+                self.built += 1
+                print('  %s: %d quadros, %.0f KB' % (pid, len(table), kb))
+        self.used |= set(keys)
+        return {i: self.state[i]['frames'] for i in keys if i not in bad}
 
     def finish(self):
         for f in os.listdir(OUT_DIR):
@@ -193,6 +241,40 @@ class Out:
                 os.remove(os.path.join(OUT_DIR, f))
         self.state = {k: v for k, v in self.state.items() if k in self.used}
         json.dump(self.state, open(STATE, 'w', encoding='utf-8'), separators=(',', ':'))
+
+
+def key_of(u):
+    if 'gif' in u:
+        return dir_key(files=[u['gif']])
+    if 'sheet' in u:
+        return dir_key(os.path.dirname(u['sheet'])) + SLICER
+    return dir_key(*u['dirs'], files=[u['pal']] if 'foot' in u else pngs_of(u.get('fx'))) + SLICER
+
+
+def frames_of(u):
+    """{name: (image, feet)} of a unit"""
+    if 'gif' in u:
+        return gif_frames(u['gif'])
+    if 'sheet' in u:
+        return sheet_frames(u['sheet'])
+    if 'foot' in u:
+        return foot_frames(*u['foot'], u['pal'])
+    fr = merge(read_frames(d) for d in u['dirs'])
+    if u.get('fx'):  # effect pictures loose in the hero folder
+        fr.update({'fx_' + n: im for n, im in read_frames(u['fx']).items()})
+    return anchored(fr)
+
+
+def build(u):
+    """art/elenco/<id>.js: the atlas and the frame table"""
+    atlas, table = pack(frames_of(u))
+    buf = io.BytesIO()
+    atlas.save(buf, 'PNG', optimize=True)
+    with open(os.path.join(OUT_DIR, u['id'] + '.js'), 'w', encoding='utf-8') as f:
+        f.write('G.PACKS[%s] = ' % json.dumps(u['id']))
+        json.dump({'img': 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode(), 'frames': table}, f, separators=(',', ':'))
+        f.write(';\n')
+    return table, buf.tell() / 1024
 
 
 def pngs_of(d):
@@ -306,68 +388,84 @@ def units(cat, name, path):
     return U
 
 
-def silhouette(row):
-    """rows of black shapes (the shadows some sheets draw first) are not poses"""
-    px = np.concatenate([np.asarray(f['img'])[..., :3][np.asarray(f['img'])[..., 3] > 0] for f in row] or [np.zeros((0, 3))])
-    return len(px) > 0 and px.mean() < 28
+def picks(txt):
+    """'r03:1,2,5-7, r04' -> [('r03', 1), ('r03', 2), ('r03', 5), ... ('r04', None)]; None = the whole row"""
+    out, row = [], None
+    for tok in re.split(r'[,\s]+', txt.strip()):
+        m = re.fullmatch(r'(?:(r\d\d)(:)?)?(?:(\d+)(?:-(\d+))?)?', tok)
+        if not m or not tok:
+            raise ValueError('_anims.json: nao entendi "%s"' % txt)
+        row = m.group(1) or row
+        if not m.group(3):
+            out.append((row, None))
+            continue
+        a, b = int(m.group(3)), int(m.group(4) or m.group(3))
+        out += [(row, k) for k in (range(a, b + 1) if a <= b else range(a, b - 1, -1))]
+    return out
 
 
 def sheet_frames(path):
-    rows = slice_sheet(path)
-    rename = {}
-    jf = os.path.join(os.path.dirname(path), '_anims.json')
-    if os.path.exists(jf):
-        rename = json.load(open(jf, encoding='utf-8'))
-    # _key.json: more colours to clear (marker fills some rips put behind a few frames), as "#rrggbb"
-    kf = os.path.join(os.path.dirname(path), '_key.json')
-    if os.path.exists(kf):
-        cols = [tuple(int(h.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)) for h in json.load(open(kf, encoding='utf-8'))]
-        for r in rows:
-            for f in r:
-                px = np.asarray(f['img']).copy()
-                for c in cols:
-                    px[(px[..., 0] == c[0]) & (px[..., 1] == c[1]) & (px[..., 2] == c[2])] = 0
-                f['img'] = Image.fromarray(px, 'RGBA')
+    """{name: (image, feet)} of a sheet.
+    _anims.json: {"walk": "r01:3-8", "attack1": "r03:1,2,5", "idle": "r04:1-5 + r12:1-3", ...}: the drawings of each animation, in
+    order. "A + B" draws B behind A (wings), "A ^ B" in front (a rider), over again if it has fewer. "_flip": true for sheets
+    that look to the left; "_gap": 1 for sheets whose drawings almost touch. Without the file, every row is an animation.
+    _key.json: more colours to clear (marker fills some rips put behind the frames), as "#rrggbb"."""
+    here = os.path.dirname(path)
+    def read(f, none):
+        f = os.path.join(here, f)
+        return json.load(open(f, encoding='utf-8')) if os.path.exists(f) else none
+    A = read('_anims.json', {})
+    rows = slice_sheet(path, clear=[int(h.lstrip('#'), 16) for h in read('_key.json', [])], gap=A.get('_gap', 2))
+    R = {'r%02d' % i: r for i, r in enumerate(rows, 1)}
+    spec = {k: v for k, v in A.items() if not k.startswith('_')} or {k: k for k in R}
+    def get(txt):
+        L = []
+        for r, k in picks(txt):
+            if r not in R or k and k > len(R[r]):
+                raise ValueError('%s:%s nao existe em %s' % (r, k, os.path.basename(path)))
+            L += R[r] if k is None else [R[r][k - 1]]
+        return L
     out = {}
-    rows = [r for r in rows if not silhouette(r)]
-    for i, r in enumerate(rows, 1):
-        a = rename.get('r%02d' % i, 'r%02d' % i)
-        k = sum(1 for n in out if anim_of(n) == a)  # two rows with one name continue its numbering
-        for j, f in enumerate(r, k + 1):
-            out['%s_%02d' % (a, j)] = (f['img'], f['feet'])
+    for a, txt in spec.items():
+        body, op, other = re.match(r'([^+^]+)([+^]?)(.*)', txt).groups()
+        main_, more = get(body), get(other) if op else []
+        for j, f in enumerate(main_):
+            im, feet = f['img'], f['feet']
+            if more:
+                g = more[j % len(more)]
+                im, feet = over(*((g, f) if op == '+' else (f, g)))
+            if A.get('_flip'):
+                im, feet = im.transpose(Image.FLIP_LEFT_RIGHT), (im.width - feet[0], feet[1])
+            out['%s_%02d' % (a, j + 1)] = (im, feet)
+    # cells of a grid: the ground is where the standing pose touches it (the box may end a little lower). Who hovers stays up
+    if rows and rows[0][0].get('grid'):
+        im, feet = next((out[n] for n in out if anim_of(n) == 'idle'), next(iter(out.values())))
+        up = feet[1] - (im.getbbox() or (0, 0, 0, feet[1]))[3]
+        if -80 <= up <= 24:
+            out = {n: (im, (fx, fy - up)) for n, (im, (fx, fy)) in out.items()}
     return out
+
+
+def over(low, top):
+    """two frames as one picture, feet on feet"""
+    x = max(low['feet'][0], top['feet'][0])
+    y = max(low['feet'][1], top['feet'][1])
+    at = [(round(x - f['feet'][0]), round(y - f['feet'][1])) for f in (low, top)]
+    im = Image.new('RGBA', tuple(max(p[k] + f['img'].size[k] for p, f in zip(at, (low, top))) for k in (0, 1)))
+    for p, f in zip(at, (low, top)):
+        im.alpha_composite(f['img'], p)
+    return im, (x, y)
 
 
 def main():
     force = '--all' in sys.argv
     O = Out(force)
     cast = []
-    for cat, name, path in characters():
-        for u in units(cat, name, path):
-            label = '%s / %s' % (cat, u['name'])
-            try:
-                if 'gif' in u:
-                    table = O.pack(u['id'], dir_key(files=[u['gif']]), lambda u=u: gif_frames(u['gif']))
-                    packs = [u['id']]
-                elif 'sheet' in u:
-                    key = dir_key(os.path.dirname(u['sheet'])) + SLICER
-                    table = O.pack(u['id'], key, lambda u=u: sheet_frames(u['sheet']))
-                    packs = [u['id']]
-                elif 'foot' in u:
-                    table = O.pack(u['id'], dir_key(*u['dirs'], files=[u['pal']]), lambda u=u: foot_frames(*u['foot'], u['pal']))
-                    packs = [u['id']]
-                else:
-                    def make(u=u):
-                        fr = merge(read_frames(d) for d in u['dirs'])
-                        if u.get('fx'):  # effect pictures loose in the hero folder
-                            fr.update({'fx_' + n: im for n, im in read_frames(u['fx']).items()})
-                        return anchored(fr)
-                    table = O.pack(u['id'], dir_key(*u['dirs'], files=pngs_of(u.get('fx'))), make)
-                    packs = [u['id']]
-            except Exception as e:
-                print('!! %s: %s' % (label, e))
-                continue
-            anims = summary(table)
+    found = [(cat, path, u) for cat, name, path in characters() for u in units(cat, name, path)]
+    tables = O.pack([u for _, _, u in found])
+    for cat, path, u in found:
+        if u['id'] in tables:
+            anims = summary(tables[u['id']])
             skins = []
             for sn, sd in u['skins']:
                 skins.append({'name': re.sub(r'^\d+\s*', '', sn).strip('[] ') or 'SKIN ' + sn, 'map': skin_map(O, u, sd)})
@@ -378,7 +476,7 @@ def main():
                 elif os.path.exists(u['skinfile']):
                     skins = json.load(open(u['skinfile'], encoding='utf-8'))
             cast.append({'id': u['id'], 'name': u['name'].upper(), 'cat': cat, 'src': os.path.relpath(path, ART).replace('\\', '/'),
-                         'packs': packs, 'anims': anims, 'roles': roles(anims), 'skins': skins, 'sheet': 'sheet' in u, 'k': u.get('k', TMNT_K if '(TMNT)' in path else 1), 'tier': u.get('tier', 1)})
+                         'packs': [u['id']], 'anims': anims, 'roles': roles(anims), 'skins': skins, 'sheet': 'sheet' in u, 'k': u.get('k', TMNT_K if '(TMNT)' in path else 1), 'tier': u.get('tier', 1)})
     stages, galleries = scenery()
     O.finish()
     with open(INDEX, 'w', encoding='utf-8') as f:
@@ -489,7 +587,9 @@ def cut_layers(path, sid, rects, key):
     out = []
     for i, (x, y, w, h) in enumerate(rects):
         f = os.path.join(d, '%s-%d.png' % (sid, i))
-        Image.fromarray(a[y:y + h, x:x + w]).save(f, optimize=True)
+        im = Image.fromarray(a[y:y + h, x:x + w])
+        if not os.path.exists(f) or not np.array_equal(np.asarray(Image.open(f).convert('RGBA')), np.asarray(im)):
+            im.save(f, optimize=True)
         out.append([os.path.relpath(f, ART).replace('\\', '/'), w, h])
     return out
 

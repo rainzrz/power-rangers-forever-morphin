@@ -1,0 +1,16 @@
+{
+  "idle": "r07",
+  "walk": "r08:1-8",
+  "attack1": "r32:10-17",
+  "attack2": "r33:1-8",
+  "attack3": "r33:9-17",
+  "flyingkick": "r31:3-20",
+  "hurt": "r24:1-3",
+  "fall": "r24:4-9",
+  "bounce": "r24:10-12",
+  "down": "r24:15",
+  "getup": "r24:16-18",
+  "death": "r26",
+  "warp": "r23:1-8",
+  "taunt": "r39"
+}

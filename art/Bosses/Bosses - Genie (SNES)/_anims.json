@@ -1,0 +1,10 @@
+{
+  "idle": "r01:1",
+  "attack1": "r01:3-5",
+  "attack2": "r02:1-3",
+  "attackspecial1": "r03:1-4",
+  "hurt": "r04:1,2",
+  "hurt2": "r04:3,4",
+  "down": "r02:5",
+  "death": "r04:3,4"
+}

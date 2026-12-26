@@ -1,0 +1,15 @@
+{
+  "idle": "r01:1",
+  "walk": "r01:1-5",
+  "attack1": "r02:6-9",
+  "attack2": "r03:4-8",
+  "attack3": "r06:1-4",
+  "shoot": "r07:6-9",
+  "attackspecial1": "r01:10-13",
+  "hurt": "r09:1,2",
+  "hurt2": "r09:3,4",
+  "fall": "r09:7",
+  "down": "r09:9",
+  "getup": "r09:10,11",
+  "death": "r09:7-9"
+}

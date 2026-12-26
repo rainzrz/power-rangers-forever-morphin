@@ -151,7 +151,7 @@
       this.hurtAlt = !this.hurtAlt;
       return 'hurt';
     }
-    superArmor() { return false; }
+    superArmor() { return !!this.def.titan && this.state === 'attack'; } // a zord does not stop its blow because it was hit
     physicsAir() {
       this.z += this.vz;
       this.vz -= G.mod('moon') ? GRAV * 0.45 : GRAV;
@@ -206,7 +206,7 @@
         case 'down':
           if (--this.stateT <= 0) {
             if (this.hp <= 0) this.die();
-            else { this.state = 'getup'; this.stateT = 16; this.setAnim('getup'); this.inv = Math.max(this.inv, 34); }
+            else { this.state = 'getup'; this.stateT = this.def.cast || this.def.guest ? Math.max(16, G.animLen(this.def, 'getup')) : 16; this.setAnim('getup'); this.inv = Math.max(this.inv, 34); }
           }
           break;
         case 'getup':
@@ -240,6 +240,7 @@
       if (!fr) return;
       let sx = Math.round(this.x - camX), sy = Math.round(this.y - this.z);
       if (this.hitstop > 0 && this.flash > 0) sx += (G.frame % 2 ? 1 : -1);
+      if (this.def.glide && this.state === 'walk') sy -= Math.round(Math.abs(Math.sin(this.animT * 0.16)) * 2.5 * this.def.build.s); // no walk drawn: a little step
       const img = fr.c;
       ctx.imageSmoothingEnabled = !!fr.art; ctx.imageSmoothingQuality = 'high';
       if (this.facing < 0) {
@@ -545,7 +546,7 @@
       if (this.state === 'fall') this.setAnim(this.bounced ? 'bounce' : 'fall');
       if (this.state !== 'spawn' && this.state !== 'out') {
         const cam = this.scene.camX;
-        this.x = G.clamp(this.x, cam + 12, cam + G.W - 12);
+        this.x = G.clamp(this.x, cam + (this.def.titan ? 40 : 12), cam + G.W - (this.def.titan ? 40 : 12));
       }
       this.updateAnim();
     }
@@ -683,7 +684,7 @@
       }
       if (this.state === 'idle' || this.state === 'walk') this.think();
       this.updateCommon(players);
-      if (!this.entering && this.scene.locked) this.x = G.clamp(this.x, this.scene.camX + 8, this.scene.camX + G.W - 8);
+      if (!this.entering && this.scene.locked) this.x = G.clamp(this.x, this.scene.camX + (this.hw > 14 ? this.hw * 1.4 : 8), this.scene.camX + G.W - (this.hw > 14 ? this.hw * 1.4 : 8));
       if (this.entering && this.x > this.scene.camX + 30 && this.x < this.scene.camX + G.W - 30) this.entering = false;
       this.updateAnim();
     }

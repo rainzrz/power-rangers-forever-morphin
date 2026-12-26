@@ -78,13 +78,28 @@
     const hold = (L) => L.concat([[L[L.length - 1][0], 99]]);
     const idle = loop(idleF);
     const walk = loop(A(R.walk, 6, idleF));
+    // no walk drawn: people stay where they are (Npc), fighters move with a little step over their idle pose (glide, entities.js)
+    walk.still = !has(R.walk);
+    // about `total` ticks for the whole of it, whatever the number of drawings
+    const span = (L, total, lo, hi) => { const t = Math.max(lo, Math.min(hi, Math.round(total / L.length))); return L.map((f) => [f[0], t]); };
+    const top = (k) => (fr[k] ? fr[k].oy : 0), low = (k) => (fr[k] ? fr[k].oy - fr[k].h : 0); // how high it reaches, how far from the ground it hangs
     const hurt = A(R.hurt, 6, [[idleF[0][0], 18]]);
-    const down = A(R.down, 1, null) || (has(R.fall) ? [[nums(fr, R.fall).slice(-1)[0], 1]] : hurt.slice(-1));
+    const fallEnd = has(R.fall) && nums(fr, R.fall).slice(-1)[0];
+    const down = A(R.down, 3, null) || (fallEnd && low(fallEnd) < 8 ? [[fallEnd, 1]] : hurt.slice(-1)); // (a fall drawn in the air is not a body on the ground)
+    // the end comes when the body is already on the ground: a death that starts with the fall skips it. It stays on its last
+    // drawing (a robot that blew up does not come back)
+    let death = A(R.death, 5, null);
+    if (death) {
+      const lying = has(R.down) || down[0][0] === fallEnd ? top(down[down.length - 1][0]) * 1.3 + 4 : 1e9, i = death.findIndex((f) => top(f[0]) <= lying);
+      if (i > 0) death = death.slice(i);
+      death = span(death, 90, 1, 5);
+      death.push([death[death.length - 1][0], 30]);
+    }
     const D = {
       idle, walk, run: has(R.run) ? loop(cells(fr, R.run, 4)) : walk,
       hurt: once(hurt), hurt2: once(A(R.hurt2, 6, hurt)), hurtback: once(A(R.hurtback, 6, hurt)),
       fall: once(hold(A(R.fall, 5, hurt))), bounce: once(hold(A(R.bounce, 5, down))), down: once(down),
-      getup: once(A(R.getup, 4, idleF.slice(0, 2))), death: once(A(R.death, 5, hold(down)).concat([[down[down.length - 1][0], 30]])),
+      getup: once(has(R.getup) ? span(cells(fr, R.getup, 1), 24, 2, 6) : idleF.slice(0, 2)), death: once(death || down.concat([[down[down.length - 1][0], 60]])),
       warp: once(A(R.warp, 3, A(R.entrance, 4, idleF.slice(0, 3)))), stun: loop(A(R.stun, 6, hurt)),
       taunt: once(A(R.taunt, 6, idleF)), block: once(A(R.block, 5, [[hurt[0][0], 16]])),
       jump: once(A(R.jump, 5, idleF.slice(0, 1))), jumpfall: once(A(R.jumpfall, 6, A(R.jump, 5, idleF.slice(0, 1)))),
@@ -96,6 +111,8 @@
   function move(fr, parts, o) {
     const f = cells(fr, parts, o.t || 4);
     if (!f.length) return null;
+    if (o.min) for (const x of f) x[1] = Math.max(x[1], Math.min(24, Math.ceil(o.min / f.length))); // two or three drawings: slow enough to be seen
+    if (f.length > 14) for (const x of f) x[1] = Math.max(2, x[1] - 1);
     const n = f.length;
     let act = Math.max(0, Math.min(n - 1, Math.floor(n * 0.35))), actTo = Math.min(n - 1, act + Math.max(1, Math.floor(n * 0.25)));
     const m = Object.assign({ f, act, actTo, reach: [0, 52], zr: [8, 60], kb: 1.3, stun: 20, sfx: 'hit', hs: 4 }, o.d);
@@ -144,12 +161,14 @@
       c.roles.attacks.forEach((parts, i) => {
         const ranged = /shoot|shot|arrow|bow|arbalet|kunai|shuriken|throw|fire|beam|blast|laser|missile|bolt|boomerang/.test(parts[0]);
         const heavy = /finisher|heavy|smash|slam|pound|charge|special|super|uppercut/.test(parts[0]);
-        const m = move(fr, parts, { art: !ranged, d: { dmg: Math.round(K.dmg * (heavy ? 1.5 : 1) * (1 + (tier - 1) * 0.25)), reach: [0, ranged ? reach * 2.2 : reach], zr: [4, Math.round(tall)], dy: 14 + (big > 1.4 ? 8 : 0), knock: heavy, kbx: heavy ? 3.4 : undefined, kbz: heavy ? 3.6 : undefined, sfx: heavy ? 'hit2' : /slash|swing|katana|sword|axe|cut/.test(parts[0]) ? 'slash' : 'hit', hs: heavy ? 7 : 4, shake: big > 1.4 && heavy ? 3 : 0 } });
+        const m = move(fr, parts, { min: c.sheet ? 28 : 18, art: !ranged, d: { dmg: Math.round(K.dmg * (heavy ? 1.5 : 1) * (1 + (tier - 1) * 0.25)), reach: [0, ranged ? reach * 2.2 : reach], zr: [4, Math.round(tall)], dy: 14 + (big > 1.4 ? 8 : 0), knock: heavy, kbx: heavy ? 3.4 : undefined, kbz: heavy ? 3.6 : undefined, sfx: heavy ? 'hit2' : /slash|swing|katana|sword|axe|cut/.test(parts[0]) ? 'slash' : 'hit', hs: heavy ? 7 : 4, shake: big > 1.4 && heavy ? 3 : 0 } });
         if (!m) return;
+        if (!ranged && /charge|flyingkick|dash|dive|tackle|rush|bash|firetrail/.test(parts[0])) { m.dash = 3.2; m.multi = true; } // it runs while it hits, not on the spot
         const name = 'cast:' + id + (sc !== 1 ? 'x' + sc : '') + ':' + i;
         G.ATTACKS[name] = m;
         def.attacks.push(name);
       });
+      def.glide = def.anims.walk.still;
       if (!def.attacks.length) { // nothing drawn as an attack: shove with the idle pose
         G.ATTACKS['cast:' + id + (sc !== 1 ? 'x' + sc : '') + ':0'] = move(fr, [c.roles.idle || anim0(fr)], { d: { dmg: K.dmg, reach: [0, reach] } }) || { f: [[first(fr), 20]], act: 0, dmg: K.dmg, reach: [0, reach], zr: [0, 60] };
         def.attacks.push('cast:' + id + (sc !== 1 ? 'x' + sc : '') + ':0');
@@ -160,12 +179,24 @@
     })());
   };
   const anim0 = (fr) => first(fr).replace(/_\d+$/, '');
-  // head close-up: the top of the idle pose
+  // the square around the head of a standing pose, in pixels of its picture: over the feet, below a raised sword or wings
+  function headOf(fr) {
+    const w = fr.w, h = fr.h, px = fr.c.getContext('2d').getImageData(0, 0, w, h).data;
+    const s = Math.round(Math.max(22, Math.min(64, fr.h * 0.42))), mid = Math.max(0, Math.min(w, fr.ox)), half = s * 0.45;
+    const row = (y) => { let n = 0, sum = 0; for (let x = Math.max(0, Math.floor(mid - half)); x < Math.min(w, mid + half); x++) if (px[(y * w + x) * 4 + 3] > 40) { n++; sum += x; } return [n, sum]; };
+    let y0 = 0;
+    while (y0 < h * 0.5 && row(y0)[0] < s * 0.22) y0++;
+    if (y0 >= h * 0.5) y0 = 0;
+    let n = 0, sum = 0;
+    for (let y = y0; y < Math.min(h, y0 + s * 0.6); y++) { const r = row(y); n += r[0]; sum += r[1]; }
+    return { x: Math.round((n ? sum / n : w / 2) - s / 2), y: y0 - 2, s };
+  }
+  // head close-up
   function portraitOf(fr) {
     const c = G.makeCanvas(48, 48), x = c.getContext('2d');
     x.imageSmoothingEnabled = false;
-    if (fr) { const z = Math.max(1, Math.round(48 / Math.max(24, fr.w))); x.drawImage(fr.c, 24 - fr.w * z / 2, 2, fr.w * z, fr.h * z); }
-    c._px = true; c.headX = fr ? fr.w / 2 : 24;
+    if (fr) { const b = headOf(fr); x.drawImage(fr.c, b.x, b.y, b.s, b.s, 0, 0, 48, 48); c.headX = b.x + b.s / 2; } else c.headX = 24;
+    c._px = true;
     return c;
   }
   C.portraitOf = portraitOf;
@@ -202,22 +233,25 @@
       const any = c.roles.attacks.filter((L) => !/jump|dive|air|special|super|radical|throw|fling|grab/.test(L[0]));
       for (let i = 0; i < 5; i++) if (!combo[i]) combo[i] = any[i % Math.max(1, any.length)] || [anim0(fr)];
       const reach = (r) => [0, Math.round(r * k / 0.85)];
-      const mk = (parts, d, t = 3) => move(fr, parts, { t, d }) || move(fr, [anim0(fr)], { t, d });
+      const mk = (parts, d, t = 3) => { const min = c.sheet ? (d.min || 18) : 0; return move(fr, parts, { t, d, min }) || move(fr, [anim0(fr)], { t, d, min }); };
       const MV = {
         c1: mk(combo[0], { dmg: 4, reach: reach(38), next: 'c2' }), c2: mk(combo[1], { dmg: 5, reach: reach(40), next: 'c3' }),
-        c3: mk(combo[2], { dmg: 6, reach: reach(46), next: 'c4' }), c4: mk(combo[3], { dmg: 8, reach: reach(54), next: 'c5', kb: 0.8, stun: 30 }),
-        c5: mk(combo[4], { dmg: 13, reach: reach(60), knock: true, kbx: 3.6, kbz: 4, sfx: 'hit2', hs: 8, shake: 3, dy: 18, fxb: true }),
+        c3: mk(combo[2], { dmg: 6, reach: reach(46), next: 'c4' }), c4: mk(combo[3], { min: 24, dmg: 8, reach: reach(54), next: 'c5', kb: 0.8, stun: 30 }),
+        c5: mk(combo[4], { min: 32, dmg: 13, reach: reach(60), knock: true, kbx: 3.6, kbz: 4, sfx: 'hit2', hs: 8, shake: 3, dy: 18, fxb: true }),
       };
       MV.cmove = Object.assign({}, mk(pick('attackmoving', 'attack_?moving', 'dashattack') || combo[0], { dmg: 6, reach: reach(42), next: 'c2', dash: 2.4 }));
-      MV.runkick = mk(pick('slidingkick\\w*', 'sprintattack', 'runattack', 'dashattack', 'shoulderbash') || combo[4], { dmg: 12, reach: reach(46), knock: true, kbx: 4.2, kbz: 3.4, dash: 5.5, sfx: 'hit2', hs: 7 });
-      const air = (parts, d) => { const m = mk(parts, Object.assign({ air: true, knock: true, kbx: 3, kbz: 3 }, d)); m.f = m.f.concat([[m.f[m.f.length - 1][0], 999]]); return m; };
+      MV.runkick = mk(pick('slidingkick\\w*', 'sprintattack', 'runattack', 'dashattack', 'shoulderbash') || combo[4], { min: 24, dmg: 12, reach: reach(46), knock: true, kbx: 4.2, kbz: 3.4, dash: 5.5, sfx: 'hit2', hs: 7 });
+      const LAND = /(recovery|landing|end)$/; // the part of an air move that is drawn on the ground: not while still in the air
+      const flying = (parts) => { const L = parts.filter((a) => !LAND.test(a)); return L.length ? L : parts; };
+      const air = (parts, d) => { const m = mk(flying(parts), Object.assign({ air: true, knock: true, kbx: 3, kbz: 3 }, d)); m.f = m.f.concat([[m.f[m.f.length - 1][0], 999]]); return m; };
       MV.jslash = air(pick('flyingkick\\w*', 'jumpattack', 'jumpkick\\w*', 'airattack\\w*') || combo[1], { dmg: 10, reach: [-8, 52], zr: [-14, 84], dy: 16 });
       MV.dive = air(pick('divekick\\w*', 'specialdivekick\\w*') || MV.jslash.f.map((x) => x[0].replace(/_\d+$/, '')).slice(0, 1), { dmg: 11, reach: [-4, 34], zr: [-12, 40], dive: true });
       MV.smash = air(pick('specialdivekick\\w*', 'divekick\\w*', 'risingkick\\w*') || combo[4], { dmg: 8, reach: [-16, 30], zr: [-10, 60], land: 'smashland' });
-      MV.smashland = mk(pick('groundpound\\w*', 'risingkick\\w*') || combo[4], { dmg: 16, reach: [-62, 62], zr: [-5, 30], knock: true, kbx: 3, kbz: 5, sfx: 'boom', hs: 7, shake: 6, dy: 28, fx: 'quake', groundOnly: true });
+      const drop = (pick('specialdivekick\\w*', 'divekick\\w*') || []).filter((a) => LAND.test(a));
+      MV.smashland = mk((drop.length && drop) || pick('groundpound\\w*', 'risingkick\\w*') || combo[4], { dmg: 16, reach: [-62, 62], zr: [-5, 30], knock: true, kbx: 3, kbz: 5, sfx: 'boom', hs: 7, shake: 6, dy: 28, fx: 'quake', groundOnly: true });
       MV.smashland.act = 0;
-      MV.desperation = mk(pick('attackspecial1', 'special\\w*', 'whirlwind\\w*', 'heavyswing\\w*') || combo[4], { dmg: 25, reach: [-34, 90], zr: [0, 76], knock: true, kbx: 4.4, kbz: 4.6, sfx: 'fire', hs: 9, shake: 5, dy: 22 }, 4);
-      MV.super = mk(pick('specialflyingkick\\w*', 'flyingguillotine\\w*', 'whirlwind\\w*', 'attackspecial2', 'radicalmode\\w*') || combo[4], { dmg: 9, reach: [-96, 96], zr: [-5, 130], kb: 0.3, stun: 40, rehit: 10, sfx: 'slash', hs: 1, dy: 40, knockLast: true, kbx: 4, kbz: 5 }, 4);
+      MV.desperation = mk(pick('attackspecial1', 'special\\w*', 'whirlwind\\w*', 'heavyswing\\w*') || combo[4], { min: 36, dmg: 25, reach: [-34, 90], zr: [0, 76], knock: true, kbx: 4.4, kbz: 4.6, sfx: 'fire', hs: 9, shake: 5, dy: 22 }, 4);
+      MV.super = mk(pick('specialflyingkick\\w*', 'flyingguillotine\\w*', 'whirlwind\\w*', 'attackspecial2', 'radicalmode\\w*') || combo[4], { min: 56, dmg: 9, reach: [-96, 96], zr: [-5, 130], kb: 0.3, stun: 40, rehit: 10, sfx: 'slash', hs: 1, dy: 40, knockLast: true, kbx: 4, kbz: 5 }, 4);
       MV.super.act = 0; MV.super.actTo = MV.super.f.length - 1;
       // the Player expects every animation and move to have drawings
       for (const a of Object.values(an).concat(Object.values(MV))) for (const f of a.f) if (!fr[f[0]]) f[0] = idleF[0][0];
@@ -250,12 +284,12 @@
   function smallPortrait(fr) {
     const c = G.makeCanvas(20, 20), x = c.getContext('2d');
     x.imageSmoothingEnabled = false;
-    if (fr) x.drawImage(fr.c, 10 - fr.w / 2, 1, fr.w, fr.h);
-    c._px = true; c.headX = fr ? fr.w / 2 : 10;
+    if (fr) { const b = headOf(fr); x.imageSmoothingEnabled = b.s > 24; x.drawImage(fr.c, b.x, b.y, b.s, b.s, 0, 0, 20, 20); c.headX = b.x + b.s / 2; } else c.headX = 10;
+    c._px = true;
     return c;
   }
 
-  // ---------- NPCs: they stand around, walk a little and get out of the way ----------
+  // ---------- NPCs: they stand around, walk a little and get out of the way (those with no walk drawn stay in their place) ----------
   class Npc {
     constructor(def, x, y) {
       this.def = def; this.x = x; this.y = y; this.z = 0; this.facing = Math.random() < 0.5 ? 1 : -1;
@@ -264,10 +298,11 @@
     update(sc) {
       this.t++;
       // a fight close by: run away from it (to the other side of the screen), quicker
-      const foe = (sc.enemies || []).find((e) => !e.remove && e.hp > 0 && Math.abs(e.x - this.x) < 90 && Math.abs(e.y - this.y) < 50);
+      const still = this.def.anims.walk.still;
+      const foe = !still && (sc.enemies || []).find((e) => !e.remove && e.hp > 0 && Math.abs(e.x - this.x) < 90 && Math.abs(e.y - this.y) < 50);
       if (foe && !(this.goal && this.goal.run)) { const dir = this.x < foe.x ? -1 : 1; this.goal = { x: this.x + dir * G.rnd(140, 220), y: G.clamp(this.y + G.rnd(-20, 20), G.FLOOR_TOP + 4, G.FLOOR_BOT - 4), run: true }; }
       const sp = this.goal && this.goal.run ? 1.6 : 0.6;
-      if (!this.goal && this.t % 240 === 0 && Math.random() < 0.5 && this.def.anims.walk !== this.def.anims.idle) this.goal = { x: G.clamp(this.x + G.rnd(-80, 80), sc.camX + 20, sc.camX + G.W - 20), y: G.rnd(G.FLOOR_TOP + 8, G.FLOOR_BOT - 4) };
+      if (!this.goal && this.t % 240 === 0 && Math.random() < 0.5 && !still) this.goal = { x: G.clamp(this.x + G.rnd(-80, 80), sc.camX + 20, sc.camX + G.W - 20), y: G.rnd(G.FLOOR_TOP + 8, G.FLOOR_BOT - 4) };
       if (this.goal) {
         const dx = this.goal.x - this.x, dy = this.goal.y - this.y;
         if (Math.abs(dx) < 2 && Math.abs(dy) < 2) this.goal = null;
@@ -275,7 +310,7 @@
       }
       const A = this.goal ? this.def.anims.walk : this.def.anims.idle;
       let tot = 0; for (const f of A.f) tot += f[1];
-      let t = this.t % tot; for (const f of A.f) { if (t < f[1]) { this.pose = f[0]; break; } t -= f[1]; }
+      let t = Math.floor(this.t * (sp > 1 ? 1.8 : 1)) % tot; for (const f of A.f) { if (t < f[1]) { this.pose = f[0]; break; } t -= f[1]; }
     }
     drawShadow(ctx, camX) { ctx.fillStyle = 'rgba(20,8,30,0.3)'; ctx.beginPath(); ctx.ellipse(Math.round(this.x - camX), Math.round(this.y), 11, 3, 0, 0, Math.PI * 2); ctx.fill(); }
     draw(ctx, camX) {

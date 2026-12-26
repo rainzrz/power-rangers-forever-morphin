@@ -166,7 +166,7 @@
     },
     resolveHit(att, t, d, last, proj) {
       const pw = att.def.power || 1;
-      const dmg = Math.max(1, Math.round(d.dmg * pw));
+      const dmg = Math.max(1, Math.round(d.dmg * pw * ((t.def && t.def.tough) || 1)));
       const dir = proj ? Math.sign(proj.vx) || 1 : Math.sign(t.x - att.x) || att.facing;
       const h = { dmg, dir, knock: !!(d.knock || last), kbx: d.kbx, kbz: d.kbz, kb: d.kb, stun: d.stun, unblockable: d.unblockable };
       const wasAlive = t.hp > 0;

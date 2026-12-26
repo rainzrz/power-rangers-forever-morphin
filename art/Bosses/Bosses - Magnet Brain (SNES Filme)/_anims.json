@@ -1,0 +1,12 @@
+{
+  "_flip": true,
+  "idle": "r01:2",
+  "walk": "r01:2-6",
+  "attack1": "r03:1-5",
+  "shoot": "r02:1,2",
+  "hurt": "r05:5",
+  "fall": "r05:4,2",
+  "down": "r05:3",
+  "getup": "r05:4",
+  "death": "r05:5,2,3"
+}

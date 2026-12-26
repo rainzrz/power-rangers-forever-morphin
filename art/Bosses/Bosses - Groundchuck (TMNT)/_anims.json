@@ -1,0 +1,14 @@
+{
+  "idle": "r07",
+  "walk": "r08:1-6",
+  "taunt": "r06:2-9",
+  "chargeattack": "r10:4-6,r11",
+  "attack1": "r12:2-6",
+  "attack2": "r09",
+  "shoot": "r13",
+  "hurt": "r14:1-4",
+  "fall": "r14:5-8",
+  "down": "r15:3",
+  "getup": "r15:4-9",
+  "death": "r16"
+}
