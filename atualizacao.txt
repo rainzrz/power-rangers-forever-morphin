@@ -1,4 +1,4 @@
-v 1798411212 5295
+v 1798412985 5295
 a8790f7073b26b0712ffd8bff0f57097c168a5b3 14313 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/DayMainGround.png
 838715d2e15fc0fcd40f7dcae45c6e512d62f41d 4967 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daybuildings.png
 124f4b118aa5ed7349de96399818744841b69e4d 3340 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daysky.png
@@ -5232,13 +5232,13 @@ e37bfdab57520c0ef05401203e0729a6263f418f 267575 art/packs/turbo-carlos-green-ran
 755dcdad894776f87f00f3ee3c498a86cdaf26e0 290420 art/packs/wild-force-max-blue-ranger.js
 9121e727bb8ba1e53df4772935c75138c784c570 415804 art/packs/wild-force-merrick-lunar-wolf-ranger.js
 ae82ed82a1f9e8f49148cbf804f355c04f5cb363 265571 art/packs/wild-force-taylor-yellow-ranger.js
-32b8a3a88c3bd70894daca4e14d07cd9dab7eee4 277877 art/packs/zeo-adam-green-ranger.js
-a783d09168aaaa7dd7cda4ac69c978027a2b55a6 368585 art/packs/zeo-jason-gold-ranger.js
-9b9721758355c7c3f224dfd0e5b7c4425accc523 319945 art/packs/zeo-katherine-pink-ranger.js
+ef707678149f9330448e9773c3d2e8f9c06e9993 278505 art/packs/zeo-adam-green-ranger.js
+82f775dc928edebb34bf563d8d3f562f256a99f8 368449 art/packs/zeo-jason-gold-ranger.js
+cf06842293514c277474eaba9b8ee88aa0c503cf 317893 art/packs/zeo-katherine-pink-ranger.js
 c9e73386a1ebde3afbb58e4a34fb59820d1a7a42 287498 art/packs/zeo-rocky-blue-ranger.js
-24e8a82a5cfb3fce1903a822c5f8473ec71d2431 274002 art/packs/zeo-tanya-yellow-ranger.js
-5bf0413012c7d39a82b0f9a8b536e9697c99ef3f 425430 art/packs/zeo-tommy-red-ranger.js
-2ad6dd4d50d7feda6ada2f2a62a2d4749c5008cf 368584 art/packs/zeo-trey-gold-ranger.js
+a3c86e2e167c0baf392b4f24d68589b96518228b 270342 art/packs/zeo-tanya-yellow-ranger.js
+9954b64fd85f7aec235a5b5a96d9020c68f6d229 417126 art/packs/zeo-tommy-red-ranger.js
+bd534e400b18a2f41530edd005c840523db991e0 368448 art/packs/zeo-trey-gold-ranger.js
 4ece8bc240cb84a08d3568991971540ea6214fb5 56315 art/rangers.js
 f7ea881765c30022dd6d93d856d9a9e2ee8b98f2 295686 art/sfx/chuva.js
 901db7abfef1c21a4efc57294f330383d33298b8 295687 art/sfx/cidade.js
