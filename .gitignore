@@ -14,3 +14,9 @@ art/Coisas_Temporarias/
 
 # the Android app (tools/build_apk.py)
 build/
+
+# drawings in progress (tools/aseprite.py)
+desenhos/
+
+# Python of the tools (numpy, pillow)
+.venv/
