@@ -19,7 +19,7 @@ def one(k):
     d = os.path.join(ROOT, 'art', 'Rangers', *k.split('/'))
     with open(os.path.join(d, '_modelo.json'), encoding='utf-8') as f:
         c = json.load(f)['template']
-    sheet = np.array(Image.open(os.path.join(TPL, c, '_folha.png')).convert('RGBA'))
+    sheet = np.array(Image.open(os.path.join(d if suits.S[k].get('only') else os.path.join(TPL, c), '_folha.png')).convert('RGBA'))
     Image.fromarray(paint_sheet(sheet, c if c in BODIES else 'Red', suits.S[k])).save(os.path.join(d, '_folha.png'))
     return k
 

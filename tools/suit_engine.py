@@ -31,7 +31,7 @@ RAMP = {'r': '#4b002e #960038 #e12222 #f06d6d', 'b': '#0d1149 #001593 #004cc6 #2
         'm': '#1c1f24 #3c4148 #646b74 #8a929c', 'k': '#08080c #0b0a12 #0e0c16 #16141f', '#': '#1c2032 #2c3350 #46507a #6c78a8', 'e': '#5a0010 #b00818 #ff2828 #ff8070',
         'u': '#4a3018 #7a5228 #a87a44 #d0a870', 'h': '#7a5a30 #c9a45c #ecd9a0 #fdf3cf', 'a': '#1e2a34 #34506a #5a86a8 #9cc4dc'}
 RAMP = {k: np.array([hx(z) for z in v.split()], np.uint8) for k, v in RAMP.items()}
-SIDE = [None, -7, -7, -6, -5, -5, -4, -3, -2, -1, 0, 1, 2, 4, 6]  # column of the front that shows at each column of the 3/4 view
+SIDE = [None, -7, -7, -6, -5, -5, -4, -3, -2, -1, 0, 1, 2, 3, 6]  # column of the front that shows at each column of the 3/4 view
 P = dict(helmet=1, torso=2, sleeve=3, legs=4, gauntlet=5, hand=6, boot=7, foot=8, gcuff=9, bcuff=10, belt=11, buckle=12, holster=13, hem=14)
 
 
@@ -154,9 +154,38 @@ def turned(F):
     return S
 
 
+def fit(F, vis='k'):
+    """brings a helmet drawn with a large visor to the proportion of the original sprites: a visor 7 wide and 3 high (rows 8 to
+    10), its upper edge on row 7 and the lower one, darker, on row 11. The crest above is stretched, the mouthpiece moves along"""
+    m = np.isin(F, list(vis)); big = [r for r in range(3, 13) if m[r, 3:12].sum() >= 4]
+    if not big: return F
+    runs = np.split(big, np.where(np.diff(big) > 1)[0] + 1); R = max(runs, key=len); r0, r1 = int(R[0]), int(R[-1]); n = r1 - r0 + 1; G = np.full_like(F, '.')
+    if n < 3: return F
+    half = lambda r, s: F[r, 7::s]  # from the middle to one side
+    wide = max(max([j + 1 for j in range(8) if m[r, 7 + s * j]] or [0]) for r in R for s in (1, -1)); cut = max(0, wide - 4)
+
+    def narrow(r, s, edge):
+        x = list(half(r, s)); w = max([j + 1 for j in range(8) if m[r, 7 + s * j]] or [0]) if not edge else max([j + 1 for j in range(8) if x[j] != '.'] or [0])
+        k = max(1, w - cut) if w else 0; y = x[:k] + ([] if edge else x[w:]); y = (y + ['.'] * 8)[:8]
+        if not edge and k < 8 and y[k] == 'w': y[k] = 's'
+        return y
+    src = [(r0 - 1, 7, True), (r0, 8, False), (r0 + n // 2, 9, False), (r1, 10, False), (r1 + 1, 11, True)]
+    for old, new, edge in src:
+        if not 0 <= old < 15: continue
+        for s in (1, -1):
+            y = narrow(old, s, edge)
+            if new == 11: y = ['s' if c == 'w' else c for c in y]
+            G[new, 7::s] = y
+    top = max(r0 - 1, 1)
+    for i in range(7): G[i] = F[min(top - 1, int(i * top / 7))]
+    for i in range(12, 15):
+        if r1 + 2 + i - 12 < 15: G[i] = F[r1 + 2 + i - 12]
+    return G
+
+
 def suit_rules(f):
     """fills what a suit leaves out"""
-    f = dict(f); F = rows(f['F'], 15); f['F_'] = F; f['S_'] = rows(f['S'], 15) if f.get('S') else turned(F); f['B_'] = rows(f['B'], 15) if f.get('B') else np.full((15, 15), '.')
+    f = dict(f); F = rows(f['F'], 15); F = fit(F, f.get('visor', 'k')) if f.get('fit', True) else F; f['F_'] = F; f['S_'] = rows(f['S'], 15) if f.get('S') else turned(F); f['B_'] = rows(f['B'], 15) if f.get('B') else np.full((15, 15), '.')
     T = rows(f.get('T', ''), 17); f['T_'] = T; f['TB_'] = rows(f['TB'], 17) if f.get('TB') else np.where(np.isin(T, list(f.get('emblem', ''))), '.', T); m = f['main']
     for k, d in (('helmet', m), ('sleeve', m), ('sleeve2', None), ('legs', m), ('hand', 'w'), ('gauntlet', None), ('foot', 'w'), ('boot', None), ('gcuff', 'w'), ('bcuff', None), ('belt', 'w'), ('buckle', 'g'), ('holster', 'w'), ('hem', m)): f.setdefault(k, d)
     f['sleeve2'] = f['sleeve2'] or f['sleeve']; f['gauntlet'] = f['gauntlet'] or f['hand']; f['boot'] = f['boot'] or f['foot']; f['bcuff'] = f['bcuff'] or f['gcuff']
@@ -213,6 +242,7 @@ def paint_sheet(target, C, f):
         sl, s = B.frame(n)
         if s is None: continue
         key = B.sheet[sl].tobytes() + s['part'].tobytes()
-        src = np.where((s['part'] > 0)[..., None], B.sheet[sl], target[sl]); A[sl] = paint(src, s, f)
+        src = np.where((s['part'] > 0)[..., None], B.sheet[sl], target[sl]); new = paint(src, s, f)
+        A[sl] = np.where((s['part'] == P[f['only']])[..., None], new, target[sl]) if f.get('only') else new
     assert (A[..., 3] == target[..., 3]).all()
     return A
