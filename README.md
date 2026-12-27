@@ -1,6 +1,6 @@
 # Power Rangers: Forever Morphin (MVP)
 
-Beat 'em up 2.5D cooperativo, para até 6 jogadores locais. Foi feito em JavaScript puro, sem engine. As músicas são os MP3 de `art/Soundtracks` e os efeitos sonoros são gerados por código; os rangers vêm de `art/rangers.js`, os inimigos de `art/enemies.js` e o cenário pintado de `art/pack.js`.
+Beat 'em up 2.5D cooperativo, para até 6 jogadores locais. Foi feito em JavaScript puro, sem engine. As músicas são os MP3 de `art/Soundtracks` e os efeitos sonoros são gravações CC0 montadas por `tools/make_sfx.py` (`art/sfx`, com sons gerados por código de reserva); os rangers vêm de `art/rangers.js`, os inimigos de `art/enemies.js` e o cenário pintado de `art/pack.js`.
 
 > **⚠️ Aviso: projeto de fã, sem fins lucrativos**
 >
@@ -218,6 +218,7 @@ js/sprites.js   desenhos pequenos feitos de texto (itens, caixas, barris)
 js/data.js      textos da história e do chefe
 js/enemies.js   inimigos e chefe: sprites, animações, golpes e atributos
 js/audio.js     trilha sonora (tabela TRACKS → art/Soundtracks), SFX (WebAudio) e chiptune de reserva
+js/sfx.js       efeitos gravados (variações, volume de cada um, estéreo) e o ambiente de cada fase (`amb.snd` em js/story.js)
 js/input.js     2 teclados + 4 gamepads (+ mouse do Teclado 1 na partida)
 js/touch.js     controles de toque do celular (apertam as teclas do Teclado 1)
 js/settings.js  menu de configurações e preferências salvas

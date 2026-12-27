@@ -1,5 +1,5 @@
 'use strict';
-// Synthesized chiptune SFX (WebAudio) + MP3 soundtracks (art/Soundtracks) with chiptune fallback
+// Synthesized chiptune SFX (WebAudio; the reserve of the recorded ones: js/sfx.js) + MP3 soundtracks (art/Soundtracks) with chiptune fallback
 (function () {
   const A = {
     ctx: null, master: null, sfxBus: null, musBus: null, noiseBuf: null, pulse: null, pulse12: null,
@@ -30,8 +30,15 @@
   const cache = {}; // file -> { file, el, loop, fade, rate, failed, ended, waiting }
 
   function targetVol() {
-    return A.muted ? 0 : A.bgmMax * A.vol.music / 100 * A.vol.master / 100 * (A.ducked ? 0.28 : 1);
+    return A.muted ? 0 : A.bgmMax * A.vol.music / 100 * A.vol.master / 100 * (A.ducked ? 0.28 : 1) * (performance.now() < dipEnd ? 0.45 : 1);
   }
+  // the music steps back for a moment under a big effect (js/sfx.js)
+  let dipEnd = 0;
+  A.dip = (sec) => {
+    dipEnd = Math.max(dipEnd, performance.now() + sec * 1000);
+    applyVolumes();
+    setTimeout(applyVolumes, sec * 1000 + 30);
+  };
 
   // gains of the synthesized side (effects + fallback chiptunes)
   function applyGains() {
@@ -264,6 +271,7 @@
       case 'power': [523, 659, 784, 1047, 1319].forEach((f, i) => osc('pulse', f, f, t + i * 0.045, 0.1, 0.18)); break;
       case 'select': osc('pulse', 880, 880, t, 0.05, 0.16); break;
       case 'confirm': osc('pulse', 660, 1320, t, 0.14, 0.2); osc('pulse12', 990, 1980, t + 0.05, 0.14, 0.12); break;
+      case 'flute0': case 'flute1': case 'flute2': { const f = [392, 523, 659][+name[5]]; osc('triangle', f, f, t, 0.32, 0.4, null, 0.03); osc('sine', f * 2, f * 2, t, 0.26, 0.1, null, 0.04); noise(t, 0.2, 0.05, 'bandpass', f * 3, null, null, 4); break; } // the dagger of the dragon
       case 'back': osc('pulse', 500, 250, t, 0.1, 0.16); break;
       case 'coin': osc('pulse', 988, 988, t, 0.07, 0.2); osc('pulse', 1319, 1319, t + 0.07, 0.25, 0.2); break;
       case 'break': noise(t, 0.25, 0.7, 'bandpass', 1400, 500, null, 0.6); osc('square', 300, 90, t, 0.12, 0.2); break;

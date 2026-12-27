@@ -40,6 +40,7 @@ G.shade = (hex, f) => {
 
 G.setScene = (name, arg) => {
   if (G.scene && G.scene.exit) G.scene.exit();
+  if (name !== 'game' && G.Audio && G.Audio.ambience) G.Audio.ambience(null);
   G.sceneName = name;
   G.scene = G.scenes[name];
   G.scene.enter && G.scene.enter(arg);

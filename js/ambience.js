@@ -125,7 +125,7 @@
           if (!K.move(p, t)) { if (p.splash) { splashes.push({ x: p.x, y: p.y, t: 6 }); p.splash = 0; } K.born(p, false); }
         }
         for (let i = splashes.length - 1; i >= 0; i--) { splashes[i].x -= dc; if (--splashes[i].t <= 0) splashes.splice(i, 1); }
-        if (S.storm && --nextBolt <= 0) { flash = 14; nextBolt = G.rndi(240, 700); G.Audio && G.Audio.sfx && setTimeout(() => G.Audio.sfx('boom'), 300); }
+        if (S.storm && --nextBolt <= 0) { flash = 14; nextBolt = G.rndi(240, 700); G.Audio && G.Audio.sfx && setTimeout(() => G.Audio.sfx('thunder'), 300); }
         if (flash > 0) flash--;
       },
       // wet ground: the fighters, people and things upside down under their feet, rippling; the lights as streaks on the floor

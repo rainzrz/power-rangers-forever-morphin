@@ -87,6 +87,7 @@
       else this.playStageMusic();
       ['boss', 'victory', 'gameover'].forEach(G.Audio.preload);
       if (!this.intro) G.Audio.sfx('morph');
+      G.Audio.ambience(G.Audio.placeSounds(this));
     },
     playStageMusic() {
       if (this.playTheme()) return;
@@ -201,7 +202,7 @@
       if (att.def.ranger) G.Rangers.hitFx(this, att.def, d, t.x - dir * 6, t.y + 1, G.clamp(hz, t.z + 8, t.z + t.hh - 6), dir);
       else this.particle('spark', t.x - dir * 4, t.y + 1, G.clamp(hz, t.z + 6, t.z + t.hh - 4), { c: att.def.glowColor || att.def.colors.glow, r: Math.random() });
       if (res === 'armor') this.particle('ring', t.x, t.y, t.z + 30, { r: 6, c: '#ffffff', life: 10, grow: 2 });
-      G.Audio.sfx(d.sfx || 'hit');
+      G.Audio.sfx(d.sfx || 'hit', { pan: (t.x - this.camX - G.W / 2) / G.W });
       if (d.shake) this.shake(d.shake);
       if (att.team === 'hero') {
         att.addScore(dmg * 10);
@@ -228,7 +229,7 @@
           if (att.team === 'hero') { att.addScore(t.def.score); this.popText(String(t.def.score), t.x, t.y - 60, '#fff27a'); }
           if (t instanceof G.Boss) {
             if (G.Achievements) G.Achievements.add('bosses', 1);
-            this.slowmo = 90; this.flashT = 14; this.flashC = '#ffffff'; G.Audio.stop(); G.Audio.sfx('ko');
+            this.slowmo = 90; this.flashT = 14; this.flashC = '#ffffff'; G.Audio.stop(); G.Audio.sfx('bossko');
           } else {
             if (att.team === 'hero' && G.Achievements) G.Achievements.add('enemies', 1);
             G.Audio.sfx('ko');

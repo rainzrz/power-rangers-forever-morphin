@@ -92,19 +92,19 @@
           if (a) { p.x = Math.min(p.inX, p.x + WALK); moving++; }
           p.setAnim((p.teen ? 'teen_' : '') + (a ? 'walk' : 'idle'));
         }
-        if (moving && t % 24 === 0) G.Audio.sfx('guard'); // steps
+        if (moving && t % 24 === 0) G.Audio.sfx('step');
         if (!moving) go(it, 'call');
         break;
       }
       case 'call':
         if (t === 12) { G.Audio.sfx('warp'); sc.shake(2); }
         if (t === 66) { // the shout: the theme starts
-          sc.playStageMusic(); G.Audio.sfx('special'); sc.shake(4); sc.flashT = 10; sc.flashC = it.lead.def.glowColor;
+          sc.playStageMusic(); G.Audio.sfx('shout'); sc.shake(4); sc.flashT = 10; sc.flashC = it.lead.def.glowColor;
         }
         if (t >= CALL) { sc.flashT = 10; sc.flashC = '#ffffff'; go(it, 'morph'); }
         break;
       case 'roll': // one strip of the screen for each ranger
-        if (t % STRIP === 1 && t < n * STRIP) { G.Audio.sfx('slash'); sc.shake(2); }
+        if (t % STRIP === 1 && t < n * STRIP) { G.Audio.sfx('swing'); G.Audio.sfx('slash'); sc.shake(2); }
         if (t === n * STRIP + SHOW) { sc.flashT = 14; sc.flashC = '#ffffff'; G.Audio.sfx('boom'); go(it, 'pose'); }
         break;
       case 'morph': {

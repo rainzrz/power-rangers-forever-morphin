@@ -580,7 +580,8 @@
       if (this.state !== 'spawn' && this.state !== 'out') {
         this.keepIn(this.def.giant ? 40 : 12);
       }
-      if (this.def.giant && (this.state === 'walk' || this.state === 'run') && this.animT % 30 === 15) { this.scene.shake(1.5); G.Audio.sfx('land'); } // heavy steps
+      if (this.def.giant && (this.state === 'walk' || this.state === 'run') && this.animT % 30 === 15) { this.scene.shake(1.5); G.Audio.sfx('bigstep'); } // heavy steps
+      else if (!this.def.giant && !this.brain && this.team === 'hero' && this.z <= 0 && (this.state === 'run' ? this.animT % 14 === 7 : this.state === 'walk' && this.animT % 22 === 11)) G.Audio.sfx('step', { vol: this.state === 'run' ? 1 : 0.6 });
       this.updateAnim();
     }
     onAttackEnd(name) {
@@ -597,7 +598,7 @@
       this.startAttack(name, d);
       this.inv = d.f.reduce((s, f) => s + f[1], 0) + 4;
       this.scene.specialFlash(this, name === 'super');
-      G.Audio.sfx('special');
+      G.Audio.sfx(name === 'super' ? 'super' : 'special');
       if (d.sfx) setTimeout(() => G.Audio.sfx(d.sfx), 150);
     }
     onMoveEvent(ev) {

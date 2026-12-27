@@ -13,7 +13,7 @@ def game_files():
     """Only what the game loads (art/ also has the sources of the sprites, over 1 GB)."""
     os.chdir(ROOT)
     files = {'index.html', *glob.glob('js/**/*.js', recursive=True), *glob.glob('vendor/**/*.js', recursive=True), *glob.glob('art/*.js'),
-             *glob.glob('art/elenco/**/*.*', recursive=True), *glob.glob('art/packs/**/*.js', recursive=True), 'art/Soundtracks/temas.js'}
+             *glob.glob('art/elenco/**/*.*', recursive=True), *glob.glob('art/packs/**/*.js', recursive=True), *glob.glob('art/sfx/*.js'), 'art/Soundtracks/temas.js'}
     files = {f.replace('\\', '/') for f in files if not f.endswith('.json')}
     missing = set()
     for f in sorted(f for f in files if f.endswith(('.js', '.html')) and not f.startswith('vendor')):

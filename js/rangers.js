@@ -261,12 +261,12 @@
         G.Audio.sfx('zap'); finish(p); break;
       case 'PINK:strike': case 'PINK:finale': {
         const drop = (x, y, done) => fx('arrow', x - f * 154, y, 154, { vx: f * 11, vz: -11, life: 14, light: 2, front: 2, done: () => { fx('arrow_splash', x, y, 0, { front: 3, light: 3 }); G.Audio.sfx('boom'); done(); } });
-        G.Audio.sfx('swing');
+        G.Audio.sfx('arrow');
         if (ev === 'strike') { const [x, y] = spot(p, n); drop(x, y, () => { sc.shake(4); strike(p, x, y, 48, 22, HIT); }); } else fan((x, y, mid) => drop(x, y, () => { if (mid) finish(p); }));
         break;
       }
       case 'GREEN:call':
-        [392, 523, 659].forEach((_, i) => setTimeout(() => G.Audio.sfx('select'), i * 130)); // dagger tune
+        [392, 523, 659].forEach((_, i) => setTimeout(() => G.Audio.sfx('flute' + i), i * 130)); // dagger tune
         fx('elec', p.x, p.y, 34, { life: 60, light: 2, front: 3 }); break;
       case 'GREEN:strike': {
         const [x, y] = spot(p, n), from = f > 0 ? sc.camX - 40 : sc.camX + G.W + 40, T = Math.max(6, Math.round(Math.abs(x - from) / 13));
@@ -280,12 +280,12 @@
         G.Audio.sfx('special'); break;
       case 'YELLOW:finale':
         fan((x, y, mid) => { fx('super_slash_1', x, y, 34, { front: 4, light: 2 }); fx('super_slash_2', x, y, 44, { front: 5 }); if (mid) fx('tornado', x, y, 0, { life: 24, front: -3 }); });
-        G.Audio.sfx('slash'); finish(p); break;
+        G.Audio.sfx('slash'); G.Audio.sfx('tornado'); finish(p); break;
       case 'BLACK:slam': case 'BLACK:finale': {
         const x = p.x + f * 8;
         fx('super_impact', x, p.y + 2, 0, { front: 3, light: 4 });
         sc.particle('ring', x, p.y, 0, { r: 10, c: D.glowColor, life: 22, grow: 5 });
-        if (ev === 'slam') { sc.shake(6); G.Audio.sfx('boom'); strike(p, x, p.y, 92, 34, { ...HIT, dmg: 22 }); } else { fx('super_gust', x, p.y, 0, { front: 2 }); finish(p); }
+        if (ev === 'slam') { sc.shake(6); G.Audio.sfx('quake'); strike(p, x, p.y, 92, 34, { ...HIT, dmg: 22 }); } else { fx('super_gust', x, p.y, 0, { front: 2 }); finish(p); }
         break;
       }
     }
