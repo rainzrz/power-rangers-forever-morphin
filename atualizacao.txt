@@ -1,4 +1,4 @@
-v 1798414890 5295
+v 1798415690 5295
 a8790f7073b26b0712ffd8bff0f57097c168a5b3 14313 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/DayMainGround.png
 838715d2e15fc0fcd40f7dcae45c6e512d62f41d 4967 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daybuildings.png
 124f4b118aa5ed7349de96399818744841b69e4d 3340 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daysky.png
@@ -5172,15 +5172,15 @@ aea2b3b16dd89696f6116d79ee0d45ee0c03c7c9 275820 art/packs/rpm-ziggy-green-ranger
 70b78d76fb132026418a3c515e19e1440dc68dbd 268042 art/packs/samurai-kevin-blue-ranger.js
 8ef667b640647bf4dac98191beb957684b55904a 289595 art/packs/samurai-mia-pink-ranger.js
 12664a87ec18a63686a4795ceaa86dab26e9974b 256559 art/packs/samurai-mike-green-ranger.js
-08daad69f5a279f4ce3cd3a096fa051475218120 270437 art/packs/spd-bridge-green-ranger.js
-cb899f3b9486b38c58461744bcdf2853aee6cb31 282412 art/packs/spd-doggie-shadow-ranger.js
-d3d843632f4450c645fcc7c637dd220cb702ee6f 428584 art/packs/spd-jack-red-ranger.js
-82b332812dbacd049fe64982678da9433e8bb16d 416099 art/packs/spd-kat-kat-ranger.js
+832f52510821758f9e9251948aedc0bb8b70744a 269285 art/packs/spd-bridge-green-ranger.js
+4f8abaa6521260e4f3bee0ddd2f83e2f03dc12b8 285023 art/packs/spd-doggie-shadow-ranger.js
+f4fd12a22bb7e5b0db8c616dfc47d5fc89fcc6ee 415960 art/packs/spd-jack-red-ranger.js
+c8a34bbcc90417a58cde1bff810285ba332f9e78 413224 art/packs/spd-kat-kat-ranger.js
 5472bcd0632ae40e66038ac1da444822308f7324 400881 art/packs/spd-nova-nova-ranger.js
-10ee2de568f9226e8ff600d423faee1d1977d0cd 410425 art/packs/spd-sam-omega-ranger.js
-770225ff53dd1a517f27e4b56cbabe86e3a619f8 280700 art/packs/spd-sky-blue-ranger.js
-6924c1a201698b1dccd01ad995f048995e719112 314991 art/packs/spd-syd-pink-ranger.js
-8e3e40a735171f8376860a430e9701c3daf3b464 261683 art/packs/spd-z-yellow-ranger.js
+0a0c1243170c060f06662aab65b25239b49f221e 403345 art/packs/spd-sam-omega-ranger.js
+3e93871bd626e6c158e3b7496ff6a42ceaf4dbe8 271904 art/packs/spd-sky-blue-ranger.js
+b5ee7c44153936a05b963d7aa8e434285bcd99cb 307159 art/packs/spd-syd-pink-ranger.js
+ad6f8b14c4a1b39d097127ff35d4fc1ce3a9290b 254212 art/packs/spd-z-yellow-ranger.js
 0c2926f4fc1f36cc0dcd29af5a84126b8b730a28 325396 art/packs/super-megaforce-emma-pink-ranger.js
 85dd35a92f2456eb3db24385a1aeb0a8672db24c 269365 art/packs/super-megaforce-gia-yellow-ranger.js
 884d446ad25d958875e7dadcd0b04d8d6a1f9516 289031 art/packs/super-megaforce-jake-green-ranger.js
