@@ -1,4 +1,4 @@
-v 1798408158 5295
+v 1798411212 5295
 a8790f7073b26b0712ffd8bff0f57097c168a5b3 14313 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/DayMainGround.png
 838715d2e15fc0fcd40f7dcae45c6e512d62f41d 4967 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daybuildings.png
 124f4b118aa5ed7349de96399818744841b69e4d 3340 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daysky.png
@@ -5020,13 +5020,13 @@ a386efc28047f1976aabd88706d67d680ef6c6a6 304962 art/packs/lightspeed-rescue-dana
 e959e7af0b37972f92067ec24aa3c84e692d90cb 262533 art/packs/lightspeed-rescue-joel-green-ranger.js
 d53af3e1019e8d03ca2e7ef93c8870c7c1b713d5 253266 art/packs/lightspeed-rescue-kelsey-yellow-ranger.js
 4f09e96aeeba4d44de4ce97a3324403bac65c65f 409750 art/packs/lightspeed-rescue-ryan-titanium-ranger.js
-6c58bc49ccb9c1f648d079848fe9c153c3ccfd98 269222 art/packs/lost-galaxy-damon-green-ranger.js
-d7f29cde9af5a1911a3fc20dc4b9fc973b88604b 277224 art/packs/lost-galaxy-kai-blue-ranger.js
-488c69236d00973f3e8895521e885d1a74ec45ea 307926 art/packs/lost-galaxy-karone-pink-ranger.js
-fcc485961ab84412b58d4f5d8569311ac7fa5217 307927 art/packs/lost-galaxy-kendrix-pink-ranger.js
-a2abfd4a9c46455506733de74f705c62a315942b 426021 art/packs/lost-galaxy-leo-red-ranger.js
-3e20770dc60f2e4fd8c0e01a6b1ba080529db5ff 266457 art/packs/lost-galaxy-maya-yellow-ranger.js
-018076e8da1163a0873c1c0c402f38fa7fa32212 291632 art/packs/lost-galaxy-mike-magna-defender.js
+e8afef6ce48873472530b51eeebc7fe30a91a382 267982 art/packs/lost-galaxy-damon-green-ranger.js
+c501f9b9718fff94b236c076144fd36ecf241de1 274112 art/packs/lost-galaxy-kai-blue-ranger.js
+2345b525fa3b5dd5b8c01af6fef8cba4333d20b8 306455 art/packs/lost-galaxy-karone-pink-ranger.js
+c8818f7da15b9be34e61858264b00fbdd1ebd1c6 306456 art/packs/lost-galaxy-kendrix-pink-ranger.js
+15e1bf9ee990f18e9272d0adbc22a5ba2514a583 417781 art/packs/lost-galaxy-leo-red-ranger.js
+ae0f9164feade93bb3f6bd0f6c297879a1598cde 263675 art/packs/lost-galaxy-maya-yellow-ranger.js
+c95516216abcf845678162fbf299ec7fb1a4c023 301419 art/packs/lost-galaxy-mike-magna-defender.js
 ce5e9b6d2e527958ad1bc2976c6fa34ccfc29e22 331714 art/packs/megaforce-emma-pink-ranger.js
 44d2ae1d89f4fa59edd1646d00326d53579be8bf 278987 art/packs/megaforce-gia-yellow-ranger.js
 b34e2e3e98a68745f57f2484956702a214d0398f 302831 art/packs/megaforce-jake-black-ranger.js
