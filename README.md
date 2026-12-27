@@ -82,10 +82,10 @@ Cada save guarda o nível, os pontos, a arma e o traje de cada ranger. Abra na s
 
 - **Nível:** lutar dá experiência (6% da pontuação; os bots ganham 60% disso). O máximo é 20, e cada nível dá 2 pontos.
 - **Atributos** (até 10 pontos em cada um, e dá para tirar e redistribuir quando quiser): FORÇA (+4% de dano), VIDA (+8), ESPECIAL (+5% no especial e na energia), DEFESA (-2,5% de dano recebido) e VELOCIDADE (+1,5%).
-- **Armas:** três por ranger (níveis 1, 5 e 10), no formato do corpo dele: espada, lança, adagas, arco, machado ou adaga do dragão, nas cores do ranger. A arma aparece no inventário e na faixa do especial; nos golpes continua a arma pintada no sprite. Os convidados ainda não têm armas.
+- **Armas:** três por ranger (níveis 1, 5 e 10), no formato do corpo dele: espada, lança, adagas, arco, machado ou adaga do dragão, nas cores do ranger. São modelos 3D de verdade, desenhados em pixel art: na aba ARMAS giram sozinhos, viram ao arrastar (mouse ou dedo) e VER DE PERTO abre a arma na tela inteira (a roda do mouse aproxima). Na faixa do especial a arma entra girando; nos golpes continua a arma pintada no sprite. Os convidados ainda não têm armas.
 - **Trajes:** as skins da pasta `skins/` e três feitos por código para qualquer ranger: SOMBRA (nível 3), DOURADO (7) e ENERGIA PURA (12).
 - **Onde não vale:** Versus, Sandbox, batalha de zords e partidas em rede usam os rangers sem melhorias.
-- **Mexer nos números:** começo do `js/inventory.js`. **Desenhar uma arma nova:** `SHAPES`, em `js/forge.js` (a forja vem do [dotta-experiments](https://github.com/rainzrz/dotta-experiments), licença MIT).
+- **Mexer nos números:** começo do `js/inventory.js`. **Desenhar uma arma nova:** `SHAPES`, em `js/forge3d.js` (o modelo 3D) e em `js/forge.js` (nomes e o desenho 2D, usado só onde não há WebGL) (a forja vem do [dotta-experiments](https://github.com/rainzrz/dotta-experiments), licença MIT).
 - **Testes:** `?scene=inventory&save=1&lv=12&tab=1&row=2` (`save=1` usa um save que não é gravado; `lv` é o nível dos rangers).
 
 ## O que tem no jogo
@@ -218,6 +218,7 @@ js/sprites.js   desenhos pequenos feitos de texto (itens, caixas, barris)
 js/data.js      textos da história e do chefe
 js/enemies.js   inimigos e chefe: sprites, animações, golpes e atributos
 js/audio.js     trilha sonora (tabela TRACKS → art/Soundtracks), SFX (WebAudio) e chiptune de reserva
+js/forge3d.js   armas em 3D com acabamento de pixel art (modelos, metal, luzes, contorno)
 js/sfx.js       efeitos gravados (variações, volume de cada um, estéreo) e o ambiente de cada fase (`amb.snd` em js/story.js)
 js/input.js     2 teclados + 4 gamepads (+ mouse do Teclado 1 na partida)
 js/touch.js     controles de toque do celular (apertam as teclas do Teclado 1)

@@ -151,7 +151,7 @@
     open(list) {
       const seen = new Set();
       this.list = list.map(root).filter((d) => !d.giant && !seen.has(d.key) && seen.add(d.key));
-      this.who = 0; this.tab = 0; this.row = 2; this.t = 0; this.top = 0; this.no = 0; this.hits = []; this.changed = new Set(); // changed: whose suit was changed
+      this.who = 0; this.tab = 0; this.row = 2; this.t = 0; this.top = 0; this.no = 0; this.hits = []; this.changed = new Set(); this.big = false; this.spin = null; // changed: whose suit was changed
     },
     get def() { return this.list[this.who]; },
     skins() { // the drawn ones, then the recoloured ones (only for the sheets they were made for)
@@ -185,6 +185,16 @@
     update() {
       this.t++; if (this.no) this.no--;
       const inp = I(), M = inp.mouse, n = 2 + this.rows(), was = this.row;
+      if (this.tab === 1) this.turn(M);
+      if (this.big) { // the weapon alone on the screen
+        const m = this.weapons().length, go = (d) => { this.row = 2 + (this.shown() + d + m) % m; G.Audio.sfx('select'); };
+        if (inp.any('cancel') || M.right) { this.big = false; G.Audio.sfx('back'); return false; }
+        if (inp.any('left') || inp.any('up')) go(-1);
+        if (inp.any('right') || inp.any('down')) go(1);
+        if (inp.any('confirm')) this.pick(this.shown());
+        for (const h of this.hits) if (M.over(h.x, h.y, h.w, h.h)) { if (M.click) h.go(); break; }
+        return false;
+      }
       if (inp.any('cancel') || M.right) { SV.store(); G.Audio.sfx('back'); return true; }
       if (inp.any('up')) this.row = (this.row + n - 1) % n;
       if (inp.any('down')) this.row = (this.row + 1) % n;
@@ -204,12 +214,48 @@
       if (this.tab === 2 && this.row > 1) this.top = G.clamp(this.top, this.row - 2 - SHOW + 1, this.row - 2);
       return false;
     },
+    shown() { return this.row > 1 ? Math.min(this.row - 2, this.weapons().length - 1) : HR.data(this.def).weapon; }, // the weapon looked at
+    // the 3D weapon: turns by itself; the mouse or a finger takes hold of it, it keeps the swing and then finds its way back
+    turn(M) {
+      const F = G.Forge3D, T = window.THREE, a = this.area;
+      if (!T || !F.ok()) return;
+      const s = this.spin || (this.spin = { t: 0, zoom: 1, q: new T.Quaternion(), vx: 0, vy: 0, rest: 0, held: false, x: 0, y: 0 });
+      const inside = a && M.over(a.x, a.y, a.w, a.h);
+      if (M.wheel && inside) s.zoom = G.clamp(s.zoom - M.wheel * 0.25, 1, 3);
+      if (!M.down) s.held = s.press = false;
+      else if (!s.press) { s.press = true; s.held = inside; s.x = M.x; s.y = M.y; }
+      if (s.held) { s.vx = (M.x - s.x) * 0.02; s.vy = (M.y - s.y) * 0.02; s.x = M.x; s.y = M.y; s.rest = 150; } else { s.vx *= 0.95; s.vy *= 0.95; if (s.rest) s.rest--; }
+      s.q.premultiply(new T.Quaternion().setFromEuler(new T.Euler(s.vy, s.vx, 0)));
+      if (!s.rest) { s.t++; s.q.slerp(new T.Quaternion(), 0.03); }
+    },
+    weapon3d(ctx, D, i, x, y, w, h, o) {
+      const F = G.Forge3D, s = this.spin;
+      this.area = { x, y, w, h };
+      return !!s && F.ok() && F.draw(ctx, D, i, x, y, w, h, this.t, s.q.clone().multiply(F.idle(s.t)), Object.assign({ zoom: s.zoom }, o));
+    },
+    drawBig(ctx, D, d, hit) {
+      const Ls = this.weapons(), i = this.shown(), it = Ls[i], ok = d.lv >= it.lv, hx = 24, hy = 20;
+      ctx.drawImage(burst(D.color, W, H), 0, 0);
+      px(ctx, 'rgba(6,3,14,0.45)', 0, 0, W, H);
+      this.weapon3d(ctx, D, i, 0, 12, W, H - 44, { alpha: ok ? 0 : 0.5 });
+      px(ctx, 'rgba(10,6,24,0.8)', 0, H - 34, W, 34); px(ctx, D.color, 0, H - 35, W, 1);
+      G.text(ctx, it.name, 12, 10, { c: '#ffffff', s: 2, ol: '#0e081c' });
+      G.text(ctx, D.name, 13, 30, { c: D.glowColor, ol: '#0e081c' });
+      G.text(ctx, it.tell, 12, H - 27, { c: '#a8e0ff' });
+      G.text(ctx, d.weapon === i ? 'EQUIPADO' : ok ? 'TOQUE PARA EQUIPAR' : 'LIBERA NO NIVEL ' + it.lv, 12, H - 14, { c: ok ? '#70ff90' : this.no ? '#ffffff' : '#ff9080' });
+      hit(0, H - 34, 190, 34, () => this.pick(i));
+      for (const s of [-1, 1]) { const x = s < 0 ? 12 : W - 13; this.arrow(ctx, x, H / 2, s, false); hit(s < 0 ? 0 : W - hx, H / 2 - hy, hx, hy * 2, () => { this.row = 2 + (i + s + Ls.length) % Ls.length; G.Audio.sfx('select'); }); }
+      Ls.forEach((_, k) => px(ctx, k === i ? '#fff27a' : '#5a4e80', W / 2 - 12 + k * 10, H - 26, 5, 5));
+      const b = U.hint(ctx, W - 14, H - 24, 'ESC', 'VOLTAR', true);
+      hit(b.x, b.y, b.w, b.h, () => { this.big = false; G.Audio.sfx('back'); });
+    },
     close(yes) { if (yes) { SV.store(); G.Audio.sfx('back'); } return yes; },
 
     arrow(ctx, x, y, dir, hot) { for (let k = 0; k < 5; k++) px(ctx, hot ? '#fff27a' : '#b8a8d8', dir < 0 ? x + k : x - k, y - k, 1, 2 * k + 1); },
     draw(ctx) {
       const D = this.def, d = HR.data(D), free = HR.free(d), hits = (this.hits = []), on = (r) => this.row === r;
       const hit = (x, y, w, h, go, row) => hits.push({ x, y, w, h, go, row });
+      if (this.big) return this.drawBig(ctx, D, d, hit);
       U.box(ctx, BOX.x, BOX.y, BOX.w, BOX.h);
       // ---- left: whose inventory, in the suit under the cursor
       const mid = L.x + L.w / 2;
@@ -285,12 +331,18 @@
       const Ls = this.weapons(), cw = 158, x = RX + cw + 6, w = RW - cw - 9, h = 188;
       if (!Ls.length) { G.text(ctx, 'ESTE HEROI AINDA NAO TEM ARMAS', RX + RW / 2, 110, { c: DIM, a: 'c' }); return; }
       Ls.forEach((it, i) => this.card(ctx, i, CY + i * 48, cw, 43, it, d, d.weapon === i, hit));
-      const i = this.row > 1 ? Math.min(this.row - 2, Ls.length - 1) : d.weapon, wp = G.Forge.weapon(D, i), locked = d.lv < Ls[i].lv;
+      const i = this.shown(), wp = G.Forge.weapon(D, i), locked = d.lv < Ls[i].lv;
       ctx.drawImage(burst(D.color, w, h), x, CY);
       ctx.save(); ctx.beginPath(); ctx.rect(x, CY, w, h); ctx.clip();
-      if (locked) ctx.globalAlpha = 0.45;
-      wp.draw(ctx, x + w / 2, CY + h / 2, this.t, 1.5);
+      const solid = this.weapon3d(ctx, D, i, x, CY, w, h, { alpha: locked ? 0.45 : 0 });
+      if (!solid) { if (locked) ctx.globalAlpha = 0.45; wp.draw(ctx, x + w / 2, CY + h / 2, this.t, 1.5); } // no WebGL: the flat drawing
       ctx.restore();
+      if (solid) { // look at it from close by
+        const by = CY + h - 20;
+        px(ctx, 'rgba(14,8,28,0.8)', x, by, w, 20); G.text(ctx, 'VER DE PERTO', x + w / 2, by + 7, { c: '#fff27a', a: 'c' });
+        hit(x, by, w, 20, () => { this.big = true; G.Audio.sfx('confirm'); });
+        G.text(ctx, 'ARRASTE PARA GIRAR', RX, CY + 150, { c: DIM });
+      }
       ctx.strokeStyle = D.color; ctx.lineWidth = 1; ctx.strokeRect(x - 0.5, CY - 0.5, w + 1, h + 1);
     },
     drawSkins(ctx, d, list, hit) {

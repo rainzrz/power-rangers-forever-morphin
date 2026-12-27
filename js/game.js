@@ -121,6 +121,7 @@
     },
     addPlayer(slot, dev, hero) {
       hero = this.versus || this.sandbox || this.zordBack ? hero.worn || hero : G.Hero.loadout(hero);
+      if (hero.weapon) G.Forge3D.warm(hero.worn || hero, hero.weapon.tier); // ready for the special
       const n = this.players.length;
       const p = new G.Player(slot, dev, hero, this.camX + 50 + (slot % 3) * 26, 200 + (slot % 3) * 18 + Math.floor(slot / 3) * 8);
       if (this.t > 0) { p.respawn(); p.lives = 3; }

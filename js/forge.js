@@ -244,7 +244,8 @@
   };
 
   const made = new Map();
-  const F = (G.Forge = { has: (def) => !!SHAPES[def.body], names: (def) => (SHAPES[def.body] || { names: [] }).names });
+  const F = (G.Forge = { has: (def) => !!SHAPES[def.body], names: (def) => (SHAPES[def.body] || { names: [] }).names,
+    ramps: (def) => { const [a, l] = ramps(def); return ['steel', 'gold', 'silver', 'basalt', 'leather', a, l].map((k) => RAMP[k]); } }); // (js/forge3d.js)
   F.weapon = (def, n) => {
     const S = SHAPES[def.body];
     if (!S) return null;

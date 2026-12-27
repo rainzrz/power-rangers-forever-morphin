@@ -64,6 +64,9 @@
   window.addEventListener('mouseup', (e) => { if (e.button === 0) M.down = false; else if (e.button === 2) M.rdown = false; });
   window.addEventListener('blur', () => { M.down = M.rdown = false; });
   window.addEventListener('wheel', (e) => { pend.wheel = Math.sign(e.deltaY); }, { passive: true });
+  // a finger that drags (the browser only makes mouse events out of taps)
+  for (const ev of ['touchstart', 'touchmove']) window.addEventListener(ev, (e) => { place(e.touches[0]); M.down = true; }, { passive: true });
+  for (const ev of ['touchend', 'touchcancel']) window.addEventListener(ev, (e) => { if (!e.touches.length) M.down = false; }, { passive: true });
   window.addEventListener('contextmenu', (e) => e.preventDefault()); // right click = back
   M.over = (x, y, w, h) => {
     const on = M.x >= x && M.x < x + w && M.y >= y && M.y < y + h;

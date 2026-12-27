@@ -145,8 +145,11 @@
         ctx.save(); ctx.beginPath(); ctx.arc(bx, y, 30, 0, 7); ctx.clip(); G.drawIcon(ctx, D, 'schwing_badge', bx - 90 + t * 5, y, 90, 0.55); ctx.restore();
       }
       if (!ci.sup && D.weapon) { // the ranger's weapon comes in lying down, from the other side
-        const w = D.weapon.icon();
-        ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(Math.round(G.lerp(G.W + 90, G.W - 74, Math.min(1, t / 12))), y); ctx.rotate(-Math.PI / 2); ctx.drawImage(w, -Math.round(w.width / 2), -Math.round(w.height / 2)); ctx.restore();
+        const cx = Math.round(G.lerp(G.W + 110, G.W - 92, Math.min(1, t / 12))), F = G.Forge3D;
+        // in 3D it spins fast and slows down; without WebGL, the flat drawing
+        const solid = F.ok() && F.draw(ctx, D.worn || D, D.weapon.tier, cx - 88, y - 44, 176, 88, 46 + t, F.idle(0, -Math.PI / 2 + 0.1).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 12 * Math.pow(1 - Math.min(1, t / dur), 2))), { air: false, wide: true });
+        const w = solid ? null : D.weapon.icon();
+        if (w) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(Math.round(G.lerp(G.W + 90, G.W - 74, Math.min(1, t / 12))), y); ctx.rotate(-Math.PI / 2); ctx.drawImage(w, -Math.round(w.width / 2), -Math.round(w.height / 2)); ctx.restore(); }
       }
       G.drawArt(ctx, D.portraitBig, px, y - 24, 48, 48);
       G.text(ctx, ci.sup ? D.superName : D.spName, px + 60, y - 8, { grad: ['#ffffff', ci.p.def.glowColor], s: 2, ol: '#120a1a' });
