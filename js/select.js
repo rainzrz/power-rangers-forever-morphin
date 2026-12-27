@@ -128,7 +128,7 @@
     ctx.drawImage(b, Math.round(x + L.w / 2 - def.portrait.headX * z), y + WIN.h - L.rows * z, f.w * z, f.h * z);
   }
   // the banner out of focus, behind a chosen ranger (shrunk and stretched back: canvas filters are missing on some phones)
-  const blurs = new WeakMap(), fits = new WeakMap();
+  const blurs = new WeakMap(), fits = new WeakMap(), exts = new WeakMap();
   function blurred(def) {
     if (blurs.has(def)) return blurs.get(def);
     let c = G.makeCanvas(L.w, WIN.h), w = L.w, h = WIN.h;
@@ -143,25 +143,54 @@
     blurs.set(def, c);
     return c;
   }
-  // size and centre of the idle animation inside the window, from the pixels of its frames
+  // the drawn part of a frame, from its feet point: [left, right, top]
+  function extent(f) {
+    if (exts.has(f)) return exts.get(f);
+    const W = f.c.width, H = f.c.height, D = f.c.getContext('2d').getImageData(0, 0, W, H).data, kx = f.w / W, ky = f.h / H, o = [0, 0, 0];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (D[(y * W + x) * 4 + 3] > 40) {
+      o[0] = Math.min(o[0], x * kx - f.ox); o[1] = Math.max(o[1], (x + 1) * kx - f.ox); o[2] = Math.min(o[2], y * ky - f.oy);
+    }
+    exts.set(f, o);
+    return o;
+  }
+  // size and centre of the idle animation: whole inside the window, with a gap to the frame
   function fit(def) {
     if (fits.has(def)) return fits.get(def);
-    let x0 = 1e4, x1 = -1e4, y0 = 0;
-    for (const n of new Set(def.anims.idle.f.map((f) => f[0]))) {
-      const f = def.frames[n], W = f.c.width, H = f.c.height, D = f.c.getContext('2d').getImageData(0, 0, W, H).data, kx = f.w / W, ky = f.h / H;
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (D[(y * W + x) * 4 + 3] > 40) {
-        x0 = Math.min(x0, x * kx - f.ox); x1 = Math.max(x1, (x + 1) * kx - f.ox); y0 = Math.min(y0, y * ky - f.oy);
-      }
-    }
-    const o = { s: Math.min(2, (L.w + 4) / (x1 - x0), (WIN.h - 44) / -y0), cx: (x0 + x1) / 2 };
+    const E = [...new Set(def.anims.idle.f.map((f) => f[0]))].map((n) => extent(def.frames[n]));
+    const x0 = Math.min(...E.map((e) => e[0])), x1 = Math.max(...E.map((e) => e[1])), y0 = Math.min(...E.map((e) => e[2]));
+    const o = { s: Math.min(1.1, (L.w - 14) / (x1 - x0), (WIN.h - 56) / -y0), cx: (x0 + x1) / 2 };
     fits.set(def, o);
     return o;
   }
+  let pad4 = null; // pixels enlarged 4x, then filtered down: any size without uneven pixels
   function chosen(ctx, def, anim, t, x, y) {
-    const q = fit(def), mid = x + L.w / 2, feet = y + WIN.h - 34, s = def.frames.idle_01 && def.frames.idle_01.art ? q.s : Math.max(1, Math.floor(q.s * G.UIK + 0.01)) / G.UIK;
+    const { s, cx } = fit(def), mid = x + L.w / 2, feet = y + WIN.h - 34, f = def.frames[G.animPose(def, anim, t)];
     ctx.drawImage(blurred(def), x, y, L.w, WIN.h);
-    ctx.fillStyle = 'rgba(8,4,20,0.5)'; ctx.beginPath(); ctx.ellipse(mid, feet, 26, 4, 0, 0, Math.PI * 2); ctx.fill();
-    G.drawFigure(ctx, def, G.animPose(def, anim, t), mid - q.cx * s, feet, q.s);
+    ctx.fillStyle = 'rgba(8,4,20,0.5)'; ctx.beginPath(); ctx.ellipse(mid, feet, 24, 4, 0, 0, Math.PI * 2); ctx.fill();
+    if (!f) return;
+    // wide poses of the transformation step aside instead of crossing the frame
+    const e = extent(f), l = x + 3 - e[0] * s, r = x + L.w - 3 - e[1] * s;
+    const fx = l > r ? (l + r) / 2 : Math.min(r, Math.max(l, mid - cx * s));
+    const W = f.c.width * 4, H = f.c.height * 4;
+    if (!pad4) pad4 = G.makeCanvas(W, H);
+    if (pad4.width < W || pad4.height < H) { pad4.width = Math.max(pad4.width, W); pad4.height = Math.max(pad4.height, H); }
+    const g = pad4.getContext('2d');
+    g.clearRect(0, 0, pad4.width, pad4.height); g.imageSmoothingEnabled = false; g.drawImage(f.c, 0, 0, W, H);
+    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(pad4, 0, 0, W, H, fx - f.ox * s, feet - f.oy * s, f.w * s, f.h * s);
+    ctx.restore();
+  }
+  // a chosen column: white flash, transformation (who has one), then the idle animation. Returns true once it is READY
+  function chosenWindow(ctx, def, t, x, y) {
+    if (t < 5) { px(ctx, '#ffffff', x, y, L.w, WIN.h); return !def.teen; }
+    const morph = def.teen && t < G.animLen(def, 'morph');
+    chosen(ctx, def, morph ? 'morph' : 'idle', t, x, y);
+    return !morph;
+  }
+  function readyBar(ctx, x, str = 'PRONTO!', c = '#28a848') {
+    const bot = WIN.y + WIN.h;
+    px(ctx, INK, x, bot - 28, L.w, 15); px(ctx, c, x, bot - 27, L.w, 13);
+    uText(ctx, str, Math.round(x + L.w / 2), bot - 20.5, L.w - 6, { c: '#ffffff' }, 1);
   }
   function gem(ctx, x, y, ok, hot) {
     const r = GEM.r, oct = (c, k) => { for (let j = -k; j <= k; j++) { const w = Math.min(k, Math.round(k * 1.45) - Math.abs(j)); px(ctx, c, x - w, y + j, 2 * w + 1, 1); } };
@@ -349,6 +378,7 @@
       G.transition(() => G.setScene('inventory', { list, back: () => G.setScene('select', { back: true, auto, changed: G.Inventory.changed }) }));
     },
     exitMenu() { G.Audio.sfx('back'); G.transition(() => G.setScene(this.versus ? 'bonus' : 'title')); },
+    allLocked() { const hs = this.humans(); return hs.length > 0 && hs.every((s) => s.locked); },
     ready() {
       const hs = this.humans();
       const teams = !this.versus || [0, 1].every((sd) => this.cols.some((c, i) => c.kind !== 'empty' && this.sideOf(i) === sd));
@@ -464,6 +494,8 @@
         if (c.kind === 'empty') continue;
         if (c.slide && ++c.slide.t >= SLIDE) c.slide = null;
         if (c.noSkin) c.noSkin--;
+        // the computer's rangers get ready together with the people (not while one of them is being changed)
+        if (c.kind === 'bot') c.lockT = this.allLocked() && c.want < 0 && !c.slide && !this.humans().some((h) => h.edit === c.slot) ? (c.lockT || 0) + 1 : 0;
       }
       if (G.fade.dir === 1) return;
       this.updateMouse();
@@ -573,11 +605,10 @@
       const h = heroOf(c), T = G.RANGERTEAMS[c.want >= 0 ? c.want : c.team], group = defsOf(c);
       this.drawSeasonBar(ctx, x, mid, w, T, !c.locked, z.startsWith('season') && !c.locked);
       // window
-      const y = WIN.y, morph = c.locked && h.teen && c.lockT < G.animLen(h, 'morph');
+      const y = WIN.y; let done = false;
       ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, WIN.h); ctx.clip();
       const scene = (def, ox, oy) => { ctx.drawImage(burst(def.color, w, WIN.h), x + ox, y + oy); hero(ctx, def, x + ox, y + oy); };
-      if (c.locked && c.lockT < 5) px(ctx, '#ffffff', x, y, w, WIN.h);
-      else if (c.locked) chosen(ctx, h, morph ? 'morph' : 'idle', c.lockT, x, y);
+      if (c.locked) done = chosenWindow(ctx, h, c.lockT, x, y);
       else if (c.slide) {
         const q = c.slide, k = Math.pow(1 - q.t / SLIDE, 2), ox = Math.round(q.dx * k * w), oy = Math.round(q.dy * k * WIN.h);
         scene(q.from, ox - q.dx * w, oy - q.dy * WIN.h); scene(h, ox, oy);
@@ -597,10 +628,7 @@
           sideArrow(ctx, x + 12 - bob, y + 84, -1, z === 'left'); sideArrow(ctx, x + w - 4 + bob, y + 84, 1, z === 'right');
         }
         if (c.noSkin) { px(ctx, INK, x, y + 66, w, 13); uText(ctx, 'SEM SKINS', mid, y + 72.5, w - 6, { c: GOLD }, 1); }
-      } else if (!morph) {
-        px(ctx, INK, x, bot - 28, w, 15); px(ctx, '#28a848', x, bot - 27, w, 13);
-        uText(ctx, 'PRONTO!', mid, bot - 20.5, w - 6, { c: '#ffffff' }, 1);
-      }
+      } else if (done) readyBar(ctx, x);
       // plate: device + player tag, uniform ranger name, subtitle, stats
       const P = PLATE.y, num = c.dev.name.slice(-1), pad = c.dev.type === 'gp';
       G.text(ctx, (pad ? 'C' : 'T') + num, x + 5, P + 4, { c: BROWN });
@@ -633,12 +661,15 @@
       // window
       ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, WIN.h); ctx.clip();
       const scene = (def, ox, oy) => { ctx.drawImage(burst(def.color, w, WIN.h), x + ox, y + oy); hero(ctx, def, x + ox, y + oy); };
-      if (isBot && c.slide) {
+      const set = isBot && c.lockT > 0;
+      let done = false;
+      if (set) done = chosenWindow(ctx, h, c.lockT, x, y);
+      else if (isBot && c.slide) {
         const q = c.slide, k = Math.pow(1 - q.t / SLIDE, 2), ox = Math.round(q.dx * k * w), oy = Math.round(q.dy * k * WIN.h);
         scene(q.from, ox - q.dx * w, oy - q.dy * WIN.h); scene(h, ox, oy);
       } else if (h) scene(h, 0, 0);
       else px(ctx, '#261e44', x, y, w, WIN.h);
-      px(ctx, ed ? 'rgba(14,10,30,0.22)' : hot ? 'rgba(14,10,30,0.4)' : 'rgba(14,10,30,0.62)', x, y, w, WIN.h);
+      if (!set) px(ctx, ed ? 'rgba(14,10,30,0.22)' : hot ? 'rgba(14,10,30,0.4)' : 'rgba(14,10,30,0.62)', x, y, w, WIN.h);
       if (!isBot) G.text(ctx, '?', mid, y + 54, { c: ed ? '#a098d0' : '#5e548a', s: 3, a: 'c' });
       if (isBot && c.want >= 0) { px(ctx, 'rgba(21,17,42,0.7)', x, y, w, WIN.h); uText(ctx, 'CARREGANDO', mid, y + 73, w - 6, { c: CREAM }, 1); }
       ctx.restore();
@@ -655,6 +686,8 @@
           px(ctx, 'rgba(14,10,30,0.78)', x, y + 90, w, 18);
           uText(ctx, '+ BOT', mid, y + 99, w - 8, { c: GOLD, ol: INK }, 1);
         }
+      } else if (set) { // the invitation to join takes turns with READY, off the ranger
+        if (done) { if (i === firstFree && (this.t >> 6) % 2) readyBar(ctx, x, 'APERTE START', '#4a3468'); else readyBar(ctx, x); }
       } else if (i === firstFree && ((this.t >> 5) % 3 || (z && !kbJoined))) {
         px(ctx, 'rgba(14,10,30,0.78)', x, y + 58, w, 28);
         uText(ctx, 'APERTE', mid, y + 66, w - 8, { c: CREAM, ol: INK }, 1);
