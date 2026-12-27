@@ -60,11 +60,12 @@ def study(a, o, h, C, thighs=()):
     """one frame -> part, tone and coordinates of every pixel"""
     H, W = o.shape; yy, xx = np.mgrid[:H, :W].astype(float); c = classes(a, C); vis = c > 0
     t = np.zeros((H, W), int); grey = (c >= 1) & (c <= 5); t[grey] = np.clip(c[grey] - 2, 0, 3); col = (c >= 6) & (c <= 9); t[col] = c[col] - 6; t[c >= 10] = 2
-    part = np.zeros((H, W), np.uint8); tone = t.copy(); hu = np.zeros((H, W), int); hv = hu.copy(); tr = np.full((H, W), -1); tc = hu.copy(); view = h[0] if h else ''
+    part = np.zeros((H, W), np.uint8); tone = t.copy(); hu = np.zeros((H, W), int); hv = hu.copy(); tr = np.full((H, W), -1); tc = hu.copy(); view = h[0] if h else ''; wide = None
     part[o == 6] = P['belt']; part[(o == 6) & (c == 10)] = P['buckle']; part[(o == 7)] = P['holster']
     if h:
         X, Y = xx - h[3], yy - h[4]; g = np.radians(h[2]); u, v = (X * np.cos(g) + Y * np.sin(g)) * h[1], -X * np.sin(g) * 1 + Y * np.cos(g)
-        hel = o == 1; part[hel] = P['helmet']; un = u * 1.6 if view == 'N' else u
+        hel = o == 1; part[hel] = P['helmet']; un = u * 1.6 if view == 'N' else u; wide = np.rint(un + 1e-6).astype(int) + 7, np.rint(v + 1e-6).astype(int) + 7
+        if view in 'BK' and len(h) > 5: a_ = np.radians(h[5]); wide = [np.rint(z + 1e-6).astype(int) + 7 for z in ((X * np.cos(a_) + Y * np.sin(a_)) * h[1], Y * np.cos(a_) - X * np.sin(a_))]  # seen from the back the head turns with the body
         hu, hv = np.clip(np.rint(un + 1e-6), -7, 7).astype(int), np.clip(np.rint(v + 1e-6), -7, 7).astype(int); f = np.hypot(u, v)
         z = np.full((H, W), 2); z[(v > 4.4) | (u < -5.2) | (u > 5.4)] = 1; z[f > 6.4] = np.where(v[f > 6.4] > -2, 1, 2)
         z[(v > -5.6) & (v < -2.6) & (u > -3.6) & (u < -.6) & ((u + v) < -4.4)] = 3
@@ -118,7 +119,7 @@ def study(a, o, h, C, thighs=()):
             if (sv & ring).sum() > 5: part[m & (nd.distance_transform_edt(~sv) < 4.5)] = P['gauntlet']
     hi = limb & (raw == 3); core = nd.binary_erosion(hi, nd.generate_binary_structure(2, 1)); lt = np.where(raw == 3, 2, np.where(raw >= 1, 1, 0)); lt[core] = 3
     part[~vis] = 0; cu = np.isin(part, (P['gcuff'], P['bcuff'])); mid = cu & ~nd.binary_dilation(vis & ~cu, nd.generate_binary_structure(2, 1))
-    return dict(part=part, tone=tone, raw=raw, mid=mid, limb=lt, hu=hu, hv=hv, tr=tr, tc=tc, view=view, flip=h[1] if h else 1, xy=(xx + yy).astype(int), h=h)
+    return dict(part=part, tone=tone, raw=raw, mid=mid, limb=lt, hu=hu, hv=hv, tr=tr, tc=tc, view=view, flip=h[1] if h else 1, xy=(xx + yy).astype(int), h=h, wide=wide)
 
 
 class Body:
@@ -211,7 +212,7 @@ def paint(a, s, f):
     hel = part == P['helmet']
     if hel.any():
         G = {'S': f['S_'], 'B': f['B_']}.get(s['view'], f['F_']) if s['view'] != 'K' else f['B_']
-        g = G[s['hv'] + 7, s['hu'] + 7].copy(); t = tone.copy(); dk, lt = g == 'd', g == 'l'; g[dk | lt | (g == '.')] = f['helmet']; t[dk & (t > 0)] = 1; t[dk & (tone == 1)] = 0; t[lt & (t > 0)] = 3
+        g = (G[np.clip(s['wide'][1], 0, 14), np.clip(s['wide'][0], 0, 14)] if f.get('out') else G[s['hv'] + 7, s['hu'] + 7]).copy(); t = tone.copy(); dk, lt = g == 'd', g == 'l'; g[dk | lt | (g == '.')] = f['helmet']; t[dk & (t > 0)] = 1; t[dk & (tone == 1)] = 0; t[lt & (t > 0)] = 3
         fine = ~np.isin(g, [f['helmet']]) & (t == 3) & ~lt; t[fine] = 2
         put(hel, g, t)
         if s['view'] == 'K': put(hel & (a[..., :3].max(-1) < 26), 'k')
@@ -235,6 +236,20 @@ def paint(a, s, f):
     return q
 
 
+def crest(q, s, f):
+    """horns, fins and ears (f['out']) that leave the outline of the head: only over empty pixels, so arms and weapons stay in front"""
+    out = f.get('out', {}).get({'S': 'S', 'B': 'B', 'K': 'B'}.get(s['view'], 'F')); hel = s['part'] == P['helmet']
+    if not out or not hel.any(): return q
+    if s['view'] != 'S': out = out + [(r, 15 - c - len(t), t[::-1]) for r, c, t in out]  # front and back: the left half, mirrored
+    q = q.copy(); free = q[..., 3] == 0; rim = hel & (s['tone'] == 0); col, row = s['wide']; ch = np.full(free.shape, '', dtype='<U1')
+    for r, c, t in out:
+        for i, k in enumerate(t): ch[(free | rim) & (row == r) & (col == c + i)] = k
+    lab, n = nd.label((ch != '') | hel, K8); ch[~np.isin(lab, np.unique(lab[hel]))] = ''  # nothing floats when the head is covered
+    on = ch != ''; edge = free & ~on & nd.binary_dilation(on, nd.generate_binary_structure(2, 1)); ch[edge] = f['helmet']; on |= edge
+    q[..., :3][on] = colour(f, ch[on], np.where(edge, 0, 2)[on], s['xy'][on]); q[..., 3][on] = 255
+    return q
+
+
 def paint_sheet(target, C, f):
     """target: sheet of the ranger's colour (keeps effects, civilian and weapon); C: body it was drawn on"""
     B = Body(C); f = suit_rules(f); A = target.copy(); done = {}
@@ -244,5 +259,6 @@ def paint_sheet(target, C, f):
         key = B.sheet[sl].tobytes() + s['part'].tobytes()
         src = np.where((s['part'] > 0)[..., None], B.sheet[sl], target[sl]); new = paint(src, s, f)
         A[sl] = np.where((s['part'] == P[f['only']])[..., None], new, target[sl]) if f.get('only') else new
-    assert (A[..., 3] == target[..., 3]).all()
+        if f.get('out'): A[sl] = crest(A[sl], s, f)
+    assert ((A[..., 3] == target[..., 3]) | (target[..., 3] == 0)).all() if f.get('out') else (A[..., 3] == target[..., 3]).all()
     return A
