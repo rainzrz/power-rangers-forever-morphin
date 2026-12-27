@@ -127,6 +127,42 @@
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(b, Math.round(x + L.w / 2 - def.portrait.headX * z), y + WIN.h - L.rows * z, f.w * z, f.h * z);
   }
+  // the banner out of focus, behind a chosen ranger (shrunk and stretched back: canvas filters are missing on some phones)
+  const blurs = new WeakMap(), fits = new WeakMap();
+  function blurred(def) {
+    if (blurs.has(def)) return blurs.get(def);
+    let c = G.makeCanvas(L.w, WIN.h), w = L.w, h = WIN.h;
+    const g = c.getContext('2d');
+    g.drawImage(burst(def.color, w, h), 0, 0); hero(g, def, 0, 0);
+    for (const k of [2, 4, 8, 4, 2, 1]) {
+      const n = G.makeCanvas(Math.ceil(w / k), Math.ceil(h / k)), q = n.getContext('2d');
+      q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high';
+      q.drawImage(c, 0, 0, n.width, n.height); c = n;
+    }
+    px(c.getContext('2d'), 'rgba(14,10,30,0.35)', 0, 0, w, h);
+    blurs.set(def, c);
+    return c;
+  }
+  // size and centre of the idle animation inside the window, from the pixels of its frames
+  function fit(def) {
+    if (fits.has(def)) return fits.get(def);
+    let x0 = 1e4, x1 = -1e4, y0 = 0;
+    for (const n of new Set(def.anims.idle.f.map((f) => f[0]))) {
+      const f = def.frames[n], W = f.c.width, H = f.c.height, D = f.c.getContext('2d').getImageData(0, 0, W, H).data, kx = f.w / W, ky = f.h / H;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (D[(y * W + x) * 4 + 3] > 40) {
+        x0 = Math.min(x0, x * kx - f.ox); x1 = Math.max(x1, (x + 1) * kx - f.ox); y0 = Math.min(y0, y * ky - f.oy);
+      }
+    }
+    const o = { s: Math.min(2, (L.w + 4) / (x1 - x0), (WIN.h - 44) / -y0), cx: (x0 + x1) / 2 };
+    fits.set(def, o);
+    return o;
+  }
+  function chosen(ctx, def, anim, t, x, y) {
+    const q = fit(def), mid = x + L.w / 2, feet = y + WIN.h - 34, s = def.frames.idle_01 && def.frames.idle_01.art ? q.s : Math.max(1, Math.floor(q.s * G.UIK + 0.01)) / G.UIK;
+    ctx.drawImage(blurred(def), x, y, L.w, WIN.h);
+    ctx.fillStyle = 'rgba(8,4,20,0.5)'; ctx.beginPath(); ctx.ellipse(mid, feet, 26, 4, 0, 0, Math.PI * 2); ctx.fill();
+    G.drawFigure(ctx, def, G.animPose(def, anim, t), mid - q.cx * s, feet, q.s);
+  }
   function gem(ctx, x, y, ok, hot) {
     const r = GEM.r, oct = (c, k) => { for (let j = -k; j <= k; j++) { const w = Math.min(k, Math.round(k * 1.45) - Math.abs(j)); px(ctx, c, x - w, y + j, 2 * w + 1, 1); } };
     const C = ok ? ['#0c5a28', '#28b84c', '#90f8a0'] : ['#7a0c18', '#d8242c', '#ff8878'];
@@ -541,10 +577,8 @@
       ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, WIN.h); ctx.clip();
       const scene = (def, ox, oy) => { ctx.drawImage(burst(def.color, w, WIN.h), x + ox, y + oy); hero(ctx, def, x + ox, y + oy); };
       if (c.locked && c.lockT < 5) px(ctx, '#ffffff', x, y, w, WIN.h);
-      else if (morph) {
-        ctx.drawImage(burst(h.color, w, WIN.h), x, y);
-        G.drawFigure(ctx, h, G.animPose(h, 'morph', c.lockT), mid, bot - 18, 1);
-      } else if (c.slide) {
+      else if (c.locked) chosen(ctx, h, morph ? 'morph' : 'idle', c.lockT, x, y);
+      else if (c.slide) {
         const q = c.slide, k = Math.pow(1 - q.t / SLIDE, 2), ox = Math.round(q.dx * k * w), oy = Math.round(q.dy * k * WIN.h);
         scene(q.from, ox - q.dx * w, oy - q.dy * WIN.h); scene(h, ox, oy);
       } else scene(h, 0, 0);
