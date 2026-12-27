@@ -1,4 +1,4 @@
-v 1798407921 5295
+v 1798408158 5295
 a8790f7073b26b0712ffd8bff0f57097c168a5b3 14313 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/DayMainGround.png
 838715d2e15fc0fcd40f7dcae45c6e512d62f41d 4967 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daybuildings.png
 124f4b118aa5ed7349de96399818744841b69e4d 3340 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daysky.png
@@ -5228,8 +5228,8 @@ e37bfdab57520c0ef05401203e0729a6263f418f 267575 art/packs/turbo-carlos-green-ran
 9c00644bb72d4e74c0df39f0245c2b132568f4bd 430415 art/packs/turbo-tommy-red-ranger.js
 6452d6c4e60d178828179c82554c7cf8cd7a13e0 407777 art/packs/wild-force-alyssa-white-ranger.js
 214fcb23160af1f809b574b2a326776f6e7ab929 430759 art/packs/wild-force-cole-red-ranger.js
-7dfc461a0dfc35593ddb8b59232dbcfd2156d1ba 304948 art/packs/wild-force-danny-black-ranger.js
-b9a4db5d62b2f337ac38965511ac707f34ba4fae 290832 art/packs/wild-force-max-blue-ranger.js
+796ea578671b7e15c54a7413200a7cc41dce44fc 304668 art/packs/wild-force-danny-black-ranger.js
+755dcdad894776f87f00f3ee3c498a86cdaf26e0 290420 art/packs/wild-force-max-blue-ranger.js
 9121e727bb8ba1e53df4772935c75138c784c570 415804 art/packs/wild-force-merrick-lunar-wolf-ranger.js
 ae82ed82a1f9e8f49148cbf804f355c04f5cb363 265571 art/packs/wild-force-taylor-yellow-ranger.js
 32b8a3a88c3bd70894daca4e14d07cd9dab7eee4 277877 art/packs/zeo-adam-green-ranger.js

@@ -246,7 +246,7 @@ def crest(q, s, f):
         for i, k in enumerate(t): ch[(free | rim) & (row == r) & (col == c + i)] = k
     lab, n = nd.label((ch != '') | hel, K8); ch[~np.isin(lab, np.unique(lab[hel]))] = ''  # nothing floats when the head is covered
     on = ch != ''; edge = free & ~on & nd.binary_dilation(on, nd.generate_binary_structure(2, 1)); ch[edge] = f['helmet']; on |= edge
-    q[..., :3][on] = colour(f, ch[on], np.where(edge, 0, 2)[on], s['xy'][on]); q[..., 3][on] = 255
+    q[..., :3][on] = colour(f, ch[on], np.where(edge, f.get('rim', 0), 2)[on], s['xy'][on]); q[..., 3][on] = 255
     return q
 
 
