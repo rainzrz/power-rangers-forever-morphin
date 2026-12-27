@@ -20,7 +20,7 @@
   let renderer, scene, camera, composer, bloom, finalPass, cv;
   let sun, hemi, rim;
   const LIGHTS = [];
-  const NL = 10;
+  const NL = +DBG.nl || 10;
   let stageGroup, entGroup;
   const stat = { lights: [], signs: [], screen: null, fountains: [], beacons: [], sea: null, motes: null, puddles: [], facades: [], palms: [], lamps: [] };
   let lib = null;
@@ -103,7 +103,8 @@
     cv = document.getElementById('gl');
     renderer = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance', alpha: false, preserveDrawingBuffer: true }); // preserve: the CRT filter (crt.js) copies the frame
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.shadowMap.type = T.PCFShadowMap; // (the soft kind is gone from three.js: it changed to this one at the first shadow, and every program was compiled again)
+    renderer.shadowMap.autoUpdate = false; // (R.frame)
     renderer.toneMapping = T.NeutralToneMapping || T.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     renderer.setPixelRatio(1);
@@ -128,7 +129,8 @@
     for (let i = 0; i < NL; i++) { const l = new T.PointLight(0xffffff, 0, 260, 1.1); l.position.set(0, -999, 0); scene.add(l); LIGHTS.push(l); }
 
     stageGroup = new T.Group(); scene.add(stageGroup);
-    R.scene = scene; R.camera = camera;
+    R.scene = scene; R.camera = camera; R.renderer = renderer;
+    if (!DBG.debug) renderer.debug.checkShaderErrors = false; // asking for the log of a program makes the game wait for it
     entGroup = new T.Group(); scene.add(entGroup);
     buildStage();
     buildBackdrop();
@@ -143,6 +145,8 @@
       try { m.build(lib); } catch (e) { console.error(m.name, e); m.off = true; }
     }
 
+    joinStage();
+
     composer = new T.EffectComposer(renderer, new T.WebGLRenderTarget(G.W * 2, G.H * 2, { type: T.HalfFloatType }));
     composer.addPass(new T.RenderPass(scene, camera));
     bloom = new T.UnrealBloomPass(new T.Vector2(G.W, G.H), DBG.bs !== undefined ? +DBG.bs : 0.42, 0.35, +DBG.bt || 2.4);
@@ -153,6 +157,44 @@
     composer.addPass(new T.OutputPass());
     R.ok = true;
   };
+
+  // Called while the menus are on: the programs and the pictures of the 3D stage are made ready little by little. Left for the
+  // first moments of the fight, that work stopped the game (for seconds, on phones).
+  R.warm = () => {
+    if (!R.ok || R.warmed) return;
+    R.warmed = true;
+    try {
+      const v = new FighterView(); v.mesh.visible = v.fmesh.visible = v.blob.visible = false; // stays: it keeps the programs alive
+      pxSprite({ c: canvas(2, 2, () => {}), w: 2, h: 2, ox: 0, oy: 0 }, 0, -999, 0, 1, 0, 0, 0); PX.pool[0].visible = false; PX.n = 0;
+      const old = renderer.getRenderTarget();
+      renderer.setRenderTarget(composer.readBuffer); // the programs depend on where they draw to
+      const ready = renderer.compileAsync(scene, camera);
+      renderer.setRenderTarget(old);
+      const T0 = new Set();
+      scene.traverse((o) => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'emissiveMap', 'alphaMap']) if (m[k] && m[k] !== EMPTY) T0.add(m[k]); });
+      const list = [...T0];
+      const next = () => {
+        if (!R.ok) return;
+        const t = list.shift();
+        if (t) { renderer.initTexture(t); setTimeout(next, 50); return; }
+        if (R.busy) return; // the 3D picture is already on the screen
+        const was = [stageGroup.visible, entGroup.visible]; // one whole frame behind the menu: shadows, glow, buffers
+        stageGroup.visible = entGroup.visible = true;
+        renderer.shadowMap.needsUpdate = true; composer.render(); if (R.mirror) R.mirror();
+        [stageGroup.visible, entGroup.visible] = was;
+      };
+      ready.then(next, next);
+    } catch (e) { console.error('warm', e); }
+  };
+  // 0: everything. 1 and up: smaller shadows, and the mirror of the floor drawn less often (main.js, slow devices)
+  R.quality = (q) => {
+    if (!R.ok || q === level) return;
+    level = q;
+    const s = q ? 1024 : 2048;
+    if (sun.shadow.mapSize.x !== s) { sun.shadow.mapSize.set(s, s); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+    turn = 0;
+  };
+  let level = 0;
 
   // w, h: backing size in pixels (main.js makes it match the screen's own pixels); cssW, cssH: size on the page
   R.resize = (w, h, cssW, cssH) => {
@@ -681,7 +723,7 @@
   }
   function flushPoints(Pc) {
     const g = Pc.geo;
-    for (const k of ['position', 'col', 'size', 'shape']) g.attributes[k].needsUpdate = true;
+    if (Pc.n) for (const k of ['position', 'col', 'size', 'shape']) { const a = g.attributes[k]; a.clearUpdateRanges(); a.addUpdateRange(0, Pc.n * a.itemSize); a.needsUpdate = true; } // only the ones in use go to the graphics card
     g.setDrawRange(0, Pc.n);
   }
 
@@ -830,7 +872,7 @@
       this.mat = new T.MeshLambertMaterial({ map: EMPTY, emissiveMap: EMPTY, emissive: C('#9a9a9a'), alphaTest: 0.5, side: T.DoubleSide });
       this.grid = gridSprite(this.mat);
       this.mesh = new T.Mesh(PLANE, this.mat); this.mesh.castShadow = true;
-      this.fmat = new T.MeshBasicMaterial({ map: EMPTY, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, color: C('#ffffff').clone().multiplyScalar(1.4) });
+      this.fmat = new T.MeshBasicMaterial({ map: EMPTY, transparent: true, forceSinglePass: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, color: C('#ffffff').clone().multiplyScalar(1.4) });
       this.fgrid = gridSprite(this.fmat);
       this.fmesh = new T.Mesh(PLANE, this.fmat); this.mesh.frustumCulled = this.fmesh.frustumCulled = false; this.fmesh.renderOrder = 5;
       this.blob = blob();
@@ -933,7 +975,7 @@
   function buildFx() {
     if (!ART('fx_spark')) return;
     for (let i = 0; i < 48; i++) {
-      const m = new T.Mesh(PLANE, new T.MeshBasicMaterial({ map: EMPTY, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide }));
+      const m = new T.Mesh(PLANE, new T.MeshBasicMaterial({ map: EMPTY, transparent: true, forceSinglePass: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide }));
       m.renderOrder = 6; m.visible = false; m.frustumCulled = false; scene.add(m); FX.pool.push(m);
     }
   }
@@ -1015,7 +1057,55 @@
     };
   }
 
+  // The stage is made of hundreds of small boxes, and every one costs a draw in the picture, in the shadows and in the
+  // mirror. The plain ones (one colour, no picture, never moving) are joined in a few pieces, by kind of surface and by
+  // stretch of the street (what is out of sight is still skipped); the colour goes into the vertices.
+  function joinStage() {
+    if (DBG.nojoin) return;
+    const moving = new Set(stat.beacons.map((b) => b.m)), bins = new Map(), gone = [], STRETCH = 480;
+    const plain = (m) => /^Mesh(Standard|Lambert|Basic)Material$/.test(m.type) && !m.transparent && !m.alphaTest && !m.map && !m.emissiveMap && !m.alphaMap && !m.normalMap && !m.roughnessMap
+      && !m.vertexColors && m.depthWrite && m.depthTest && !m.polygonOffset && !(m.emissive && m.emissive.getHex()) && !Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') && !Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey');
+    stageGroup.updateMatrixWorld(true);
+    stageGroup.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh || o.isReflector || moving.has(o) || !o.visible || o.renderOrder || o.layers.mask !== 1 || o.children.length || !o.geometry.attributes.normal || Object.prototype.hasOwnProperty.call(o, 'onBeforeRender')) return;
+      const many = Array.isArray(o.material), M = [].concat(o.material), g = o.geometry, idx = g.index, all = idx ? idx.count : g.attributes.position.count;
+      if (!M.some(plain)) return;
+      const groups = many ? g.groups : [{ start: 0, count: all, materialIndex: 0 }], c = new T.Vector3().setFromMatrixPosition(o.matrixWorld), left = [];
+      const nm = new T.Matrix3().getNormalMatrix(o.matrixWorld), v = new T.Vector3(), flip = o.matrixWorld.determinant() < 0;
+      for (const G0 of groups) {
+        const m = M[G0.materialIndex];
+        if (!plain(m) || flip) { left.push(G0); continue; }
+        const key = [m.type, m.roughness, m.metalness, m.side, m.fog, m.flatShading, m.toneMapped, o.castShadow, o.receiveShadow, Math.floor(c.x / STRETCH)].join('|');
+        let b = bins.get(key);
+        if (!b) bins.set(key, b = { m, cast: o.castShadow, recv: o.receiveShadow, pos: [], nor: [], col: [] });
+        for (let i = G0.start; i < Math.min(all, G0.start + G0.count); i++) {
+          const k = idx ? idx.getX(i) : i;
+          v.fromBufferAttribute(g.attributes.position, k).applyMatrix4(o.matrixWorld); b.pos.push(v.x, v.y, v.z);
+          v.fromBufferAttribute(g.attributes.normal, k).applyMatrix3(nm).normalize(); b.nor.push(v.x, v.y, v.z);
+          b.col.push(m.color.r, m.color.g, m.color.b);
+        }
+      }
+      if (!left.length) gone.push(o);
+      else if (many) { // the sides with a picture stay: one mesh with only those
+        const keep = [], used = [];
+        for (const G0 of left) { const s = keep.length; for (let i = G0.start; i < Math.min(all, G0.start + G0.count); i++) keep.push(idx ? idx.getX(i) : i); used.push([s, keep.length - s, M[G0.materialIndex]]); }
+        const ng = g.clone(); ng.clearGroups(); ng.setIndex(keep);
+        if (used.every((u) => u[2] === used[0][2])) o.material = used[0][2]; else { o.material = used.map((u) => u[2]); used.forEach((u, i) => ng.addGroup(u[0], u[1], i)); }
+        o.geometry = ng;
+      }
+    });
+    for (const o of gone) o.parent.remove(o);
+    for (const b of bins.values()) {
+      const g = new T.BufferGeometry(), m = b.m.clone();
+      for (const [n, a] of [['position', b.pos], ['normal', b.nor], ['color', b.col]]) g.setAttribute(n, new T.Float32BufferAttribute(a, 3));
+      m.color.set('#ffffff'); m.vertexColors = true;
+      const o = new T.Mesh(g, m); o.castShadow = b.cast; o.receiveShadow = b.recv; stageGroup.add(o);
+    }
+    stageGroup.traverse((o) => { o.updateMatrix(); o.matrixAutoUpdate = false; for (const m of [].concat(o.material || [])) m.forceSinglePass = true; }); // nothing of the stage changes its place
+  }
+
   // ---------------- per-frame ----------------
+  let turn = 0;
   function updateStage(t, camX, dyn) {
     SEA_MAT.uniforms.uT.value = t / 60;
     SEA_MAT.uniforms.uSun.value = camX + 380;
@@ -1071,6 +1161,7 @@
 
   R.frame = (req) => {
     if (!R.ok) return;
+    R.busy = !!req;
     if (!req) { if (cv.style.visibility !== 'hidden') cv.style.visibility = 'hidden'; return; }
     if (cv.style.visibility !== 'visible') cv.style.visibility = 'visible';
     const t = req.t || 0, camX = req.camX || 0, gs = req.game;
@@ -1104,6 +1195,10 @@
     flushPoints(PA); flushPoints(PN);
     assignLights(camX, dyn);
     finalPass.uniforms.uT.value = t;
+    // the shadows and the mirror of the wet floor take turns: each one is drawn in every second frame
+    turn++;
+    if (R.mirror && sun.shadow.map && (turn < 4 || turn % (level ? 4 : 2) === 1)) R.mirror(); // (not before there is a first shadow map)
+    renderer.shadowMap.needsUpdate = !(turn & 1) || turn < 4;
     if (DBG.nopost) renderer.render(scene, camera); else composer.render();
     if (DBG.info) {
       const out = [];

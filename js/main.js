@@ -33,20 +33,27 @@
   G.showCrt(G.Settings.crt);
 
   // Phones: the 3D picture and the CRT filter are made at the same, smaller size (some Android drivers cut one WebGL canvas
-  // at the size of the other), 3 pixels per game pixel. If a match runs slowly it goes down to 2, then the CRT shader gives
-  // place to the still overlay.
-  const phone = /Android|iPhone|iPad/i.test(navigator.userAgent);
+  // at the size of the other), 3 pixels per game pixel. Everywhere: if a match runs slowly the 3D picture goes down to 2
+  // pixels per game pixel, then the CRT shader gives place to the still overlay, then 1 pixel. The step found is kept for
+  // some days, so the next match starts with it. ?level=N: a fixed step.
+  const phone = /Android|iPhone|iPad/i.test(navigator.userAgent), LOW = 3, LKEY = 'novasquad.graficos', fixed = new URLSearchParams(location.search).get('level');
   let level = 0, slowT = 0, slowN = 0;
+  try { const o = JSON.parse(localStorage.getItem(LKEY)); if (o && Date.now() - o.at < 3 * 864e5) level = G.clamp(o.level | 0, 0, LOW); } catch (_) { /* nothing kept */ }
+  if (fixed !== null) level = G.clamp(+fixed || 0, 0, LOW);
+  if (level > 1) { G.CRT.ok = false; G.showCrt(G.Settings.crt); }
   function watchSpeed(ms) {
-    if (!phone || level > 1 || ms > 500 || G.sceneName !== 'game' || G.scene.paused) { slowT = slowN = 0; return; }
+    if (fixed !== null || level >= LOW || G.sceneName !== 'game' || G.scene.paused || G.scene.t < 90 || document.hidden) { slowT = slowN = 0; return; }
+    if (ms > 200) return; // a single stop (something loading) says nothing about the speed
     slowT += ms; slowN++;
-    if (slowT < 3000) return;
+    if (slowT < 2000) return;
     const fps = slowN * 1000 / slowT;
     slowT = slowN = 0;
-    if (fps >= 40) return;
+    if (fps >= (level ? 42 : 48)) return;
     if (++level === 2) { G.CRT.ok = false; G.showCrt(G.Settings.crt); }
+    try { localStorage.setItem(LKEY, JSON.stringify({ level, at: Date.now() })); } catch (_) { /* storage blocked */ }
     resize();
   }
+  G.graphicsLevel = () => level;
 
   function resize() {
     // Everything is measured in the screen's own pixels (not CSS pixels): if the canvas is even a fraction of a pixel off,
@@ -67,8 +74,8 @@
     const wrap = document.getElementById('wrap');
     wrap.style.width = w + 'px'; wrap.style.height = h + 'px';
     wrap.style.left = Math.floor((ww - bw * div) / 2) / dpr + 'px'; wrap.style.top = Math.floor((wh - bh * div) / 2) / dpr + 'px';
-    const rw = phone ? Math.min(bw, G.W * (level ? 2 : 3)) : bw, rh = phone ? Math.round(rw * bh / bw) : bh;
-    if (G.R3.ok) G.R3.resize(rw, rh, w, h);
+    const most = level > 2 ? 1 : level ? 2 : phone ? 3 : 9, rw = Math.min(bw, G.W * most), rh = rw === bw ? bh : Math.round(rw * bh / bw);
+    if (G.R3.ok) { G.R3.quality(level); G.R3.resize(rw, rh, w, h); }
     drawCrt(bw * div, bh * div);
     if (phone) G.CRT.resize(rw, rh); else G.CRT.resize(bw * div, bh * div);
   }
@@ -240,6 +247,7 @@
     report();
   });
   function report() {
+    setTimeout(() => { G.R3.warm && G.R3.warm(); }, 600); // while the opening is on
     if (q.get('seen') && window.SEEN) { // ?bot=1&seen=1: list every animation:move the bots went through
       const el = document.createElement('pre');
       el.style.cssText = 'position:fixed;left:0;top:0;margin:0;color:#fff;background:#000;font:13px monospace;white-space:pre-wrap;width:940px;z-index:9';

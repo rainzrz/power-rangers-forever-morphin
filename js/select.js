@@ -211,6 +211,7 @@
       for (let i = 0; i < MAX; i++) this.cols[i] = this.makeEmpty(i, 0);
       if (arg && arg.back && this.kept) { this.cols = this.kept; this.cols.forEach((c) => { if (c.kind === 'human') c.locked = false; }); this.cpuAuto = !!arg.auto; if (arg.changed) for (const c of this.cols) if (c.kind !== 'empty' && defsOf(c) && arg.changed.has(defsOf(c)[c.cursor].key)) c.skin = savedSkin(c.team, c.cursor); } // back from the phase choice or the inventory
       this.syncAutoBots();
+      if (G.Hero.on()) setTimeout(() => G.Forge3D.warm(G.HEROES[0], 0), 700); // its programs are made here and not in the fight
       G.Audio.play('select', { fade: 0.6 });
       G.Audio.preload('stage1');
       const tq = +new URLSearchParams(location.search).get('team'); // test hook: the bots are of team N (?scene=select&team=N)

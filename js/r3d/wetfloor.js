@@ -104,6 +104,11 @@
       rc.layers.disable(L.LAYER_BG);
       L.stageGroup.add(refl);
       this.refl = refl;
+      // Drawn by R.frame before the picture and not in the middle of it: a render inside another one has its own set of
+      // lights, and three.js would check the program of every material again, twice in each frame.
+      const mirror = refl.onBeforeRender;
+      refl.onBeforeRender = () => {};
+      R.mirror = () => { if (L.stageGroup.visible) mirror.call(refl, L.renderer, L.scene, L.camera); };
     },
     update(L, t) {
       this.refl.material.uniforms.uT.value = t / 60;

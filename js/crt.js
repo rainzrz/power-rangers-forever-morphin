@@ -56,7 +56,7 @@
     sx.fillStyle = '#000'; sx.fillRect(0, 0, W, H);
     sx.imageSmoothingEnabled = false;
     const glc = document.getElementById('gl'), intro = document.getElementById('intro'), game = document.getElementById('game'), logo = document.getElementById('logo');
-    if (G.R3.ok && shown(glc)) sx.drawImage(glc, 0, 0, W, H);
+    if (G.R3.ok && shown(glc)) { sx.imageSmoothingEnabled = W % glc.width > 0; sx.drawImage(glc, 0, 0, W, H); sx.imageSmoothingEnabled = false; } // (smaller 3D picture: main.js)
     if (shown(intro) && intro.complete && intro.naturalWidth) { sx.imageSmoothingEnabled = true; sx.drawImage(intro, 0, 0, W, H); sx.imageSmoothingEnabled = false; }
     sx.drawImage(game, 0, 0, W, H);
     if (shown(logo) && logo.complete && logo.naturalWidth) {

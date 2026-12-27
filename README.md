@@ -12,6 +12,7 @@ Beat 'em up 2.5D cooperativo, para até 6 jogadores locais. Foi feito em JavaScr
 
 Os gráficos usam **three.js** no estilo "HD-2D":
 - **Cenário 3D de verdade:** prédios com fachadas em pixel art, toldos, postes, containers, armazém e fontes.
+- **Desempenho automático:** se a luta ficar lenta, o jogo diminui sozinho a resolução do cenário 3D e troca o filtro CRT animado pelo parado (guarda o nível por 3 dias; `?level=0` a `?level=3` fixa um nível). Os shaders e as texturas da fase 1 são preparados durante os menus.
 - **Personagens:** continuam em pixel art, como sprites que recebem luz e projetam sombra.
 - **Iluminação:** luzes dinâmicas dos letreiros neon, dos postes, dos golpes e explosões.
 - **Poças** que refletem as luzes.
