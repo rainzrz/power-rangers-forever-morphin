@@ -7,7 +7,7 @@
 
 <Ranger>.png             47x15: helmet in 3/4 (x 0-14), front (16-30), back (32-46)
 <Ranger> - uniforme.png  47x15: chest from the front (x 0-16), back (18-34) and, from x 36, one row of colours for each part (PARTS)
-Only the pixels that differ from the copy in _base/ are carried over. Transparent pixels are never used.
+Only the pixels that differ from the last drawing applied (tools/gabaritos_base/, kept by this script) are carried over. Transparent pixels are never used.
 """
 import json, os, sys
 import numpy as np
@@ -83,25 +83,27 @@ def pose(im, B):
 
 
 def season(what, team, write=False):
-    base = os.path.join(ROOT, 'art', 'Rangers', team); name = team.lower().replace(' ', '_'); d = os.path.join(ROOT, 'previas', 'gabaritos', name); b = os.path.join(d, '_base'); grid = []; made = kept = 0
+    base = os.path.join(ROOT, 'art', 'Rangers', team); name = team.lower().replace(' ', '_'); d = os.path.join(ROOT, 'previas', 'gabaritos', name); b = os.path.join(ROOT, 'tools', 'gabaritos_base', name + '.npz'); last = dict(np.load(b)) if os.path.exists(b) else {}; dirty = False; grid = []; made = kept = 0
     for who in sorted(os.listdir(base)):
         f = os.path.join(base, who, '_folha.png')
         if not os.path.exists(f): print('  %s/%s: sem _folha.png' % (team, who)); continue
         sheet = np.array(Image.open(f).convert('RGBA')); B = load(os.path.join(base, who)); names = [who + '.png', who + ' - uniforme.png']
         if sheet.shape != B.sheet.shape: print('  %s/%s: folha de outro formato, fica de fora' % (team, who)); continue
         if what == 'export':
-            os.makedirs(b, exist_ok=True)
+            os.makedirs(d, exist_ok=True)
             for n, t in zip(names, export(sheet, B)):
                 if os.path.exists(os.path.join(d, n)): kept += 1; continue
-                for z in (d, b): Image.fromarray(t).save(os.path.join(z, n))
-                made += 1
+                Image.fromarray(t).save(os.path.join(d, n)); last[n[:-4]] = t; dirty = True; made += 1
             continue
-        if not all(os.path.exists(os.path.join(z, n)) for z in (d, b) for n in names): print('  %s: falta gabarito' % who); continue
-        new, old = [[np.array(Image.open(os.path.join(z, n)).convert('RGBA')) for n in names] for z in (d, b)]
+        if not all(os.path.exists(os.path.join(d, n)) and n[:-4] in last for n in names): print('  %s: falta gabarito' % who); continue
+        new, old = [np.array(Image.open(os.path.join(d, n)).convert('RGBA')) for n in names], [last[n[:-4]] for n in names]
         if any(x.shape != (H, W, 4) for x in new): print('  %s: tamanho errado, precisa ser %dx%d' % (who, W, H)); continue
         out = apply(sheet, B, old, new); k = int((out != sheet).any(-1).sum()); print('  %s: %d pixels mudados' % (who, k))
         if k: grid.append((who, pose(sheet, B), pose(out, B)))
-        if k and write: Image.fromarray(out).save(f)
+        if k and write:
+            Image.fromarray(out).save(f); dirty = True
+            for n, x, y in zip(names, new, old): last[n[:-4]] = np.where(x[..., 3:] > 0, x, y)
+    if dirty: os.makedirs(os.path.dirname(b), exist_ok=True); np.savez_compressed(b, **last)
     if what == 'export': print('%s: %d gabaritos criados, %d ja existiam' % (team, made, kept), flush=True)
     if grid:
         w, h = max(a.width for _, a, _ in grid), max(a.height for _, a, _ in grid) + 16; o = Image.new('RGB', (2 * w + 4, h * len(grid)), (20, 20, 26)); dr = ImageDraw.Draw(o)

@@ -22,7 +22,7 @@ Cada Ranger tem 2 arquivos de 47x15 pixels, já com o visual atual do jogo.
 
 REGRAS
 - Lápis de 1 pixel, sem suavização. Salve em PNG, no mesmo tamanho.
-- Não mexa na pasta _base: é com ela que o script descobre o que mudou.
+- É só pintar por cima e salvar no mesmo arquivo, quantas vezes quiser.
 - Pixel transparente é ignorado.
 
 APLICAR (na pasta do projeto)
