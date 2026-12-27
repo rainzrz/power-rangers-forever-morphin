@@ -1,4 +1,4 @@
-v 1798337740 5109
+v 1798339418 5107
 a8790f7073b26b0712ffd8bff0f57097c168a5b3 14313 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/DayMainGround.png
 838715d2e15fc0fcd40f7dcae45c6e512d62f41d 4967 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daybuildings.png
 124f4b118aa5ed7349de96399818744841b69e4d 3340 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daysky.png
@@ -4954,8 +4954,7 @@ be5fb15f396f372f81ea26183969931f5b776985 601067 art/packs/body-pink.js
 6bcedffe91c28ed7894da5bf10a03e5487838f38 766407 art/packs/body-red.js
 faf40222458776eb40045d6e7d9bf0d813ecb41b 554869 art/packs/body-yellow.js
 22f89bf63eb24ea7a256228eefe402c758a2b3e1 538480 art/packs/mighty-morphin-jason-red-ranger--dragon-armor.js
-9ab573f88393cf43184e7d1e30890ba903486ce0 324388 art/packs/mighty-morphin-tommy-white-ranger--tigre-branco.js
-b6a588b4ef66729c73ca0728fad141ad34fa6c78 607800 art/packs/mighty-morphin-tommy-white-ranger.js
+6a7afbd8e68feefe75aaf743270ba919b699ab1a 615857 art/packs/mighty-morphin-tommy-white-ranger.js
 d26938d5c9fc4e15ac9fb95fe9f8bc0c2e4e2a70 42127 art/packs/painel-alien-rangers-aurico-red-ranger.js
 58b19fb97b2b068b0e1f9103f0a7e4a278de431b 123216 art/packs/painel-alien-rangers-cestro-blue-ranger.js
 82e14657e4a01cd73336ecb0a0aac8a6088884fb 281669 art/packs/painel-alien-rangers-corcus-black-ranger.js
@@ -4995,7 +4994,6 @@ bc91bf6258d5de19a1bcdf79afe44eaf5a91c848 41625 art/packs/painel-mighty-morphin-j
 0d1ab03dbd7199e3fb587ea03e8de51195609b89 36531 art/packs/painel-mighty-morphin-jason-red-ranger.js
 ee1f964cb0912ef22b4c23ca15a9d26dec594dd5 39991 art/packs/painel-mighty-morphin-kimberly-pink-ranger.js
 7406c5645af497529f78343d0025257c3da1f619 125689 art/packs/painel-mighty-morphin-tommy-green-ranger.js
-f1df3acd6de6ea77e840b2010b5a60e6c6ca4fd5 132678 art/packs/painel-mighty-morphin-tommy-white-ranger--tigre-branco.js
 3ba873ffb7871d233a801af02021739b4412a42b 130849 art/packs/painel-mighty-morphin-tommy-white-ranger.js
 c89e5a1a8ab054f15aefc8d2389ebfeba85cd19f 39378 art/packs/painel-mighty-morphin-trini-yellow-ranger.js
 64d306003a879e825186a0e9687643a9ebe2b23d 40244 art/packs/painel-mighty-morphin-zack-black-ranger.js
@@ -5064,7 +5062,7 @@ e74b3fde41c0d2ad21e4d7c8e1cd1a5f21b4352d 650452 art/packs/template-navy.js
 ab9f478f3ba65d15945508de26750dacf18626e4 660410 art/packs/template-purple.js
 b93eefcafa77d8559aed9a365c8b37744fc9f4cc 643042 art/packs/template-silver.js
 92f1af5aeaec73d8985c390a7303c8415f134ece 623133 art/packs/template-white.js
-44466b19049465c431dc4185ac055a2638b54574 49660 art/rangers.js
+e1d22dd162bd76f7301faf5d51b07e95d37b2423 49357 art/rangers.js
 71cddfa5961881e039ca70546dcdc7b5e5a741c3 2659667 art/title.gif
 b70ae304e20138782a433bc8821d6e9c702b10f2 4528 index.html
 d61f2d40edaa7ac270e0ad61d8783759ed2aabb2 8587 js/achievements.js
