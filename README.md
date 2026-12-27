@@ -139,6 +139,7 @@ Cada save guarda o nível, os pontos, a arma e o traje de cada ranger. Abra na s
 - **Templates:** `art/Rangers/templates/<Cor>/` tem a folha de cada cor e a `_guia.png` (nomes e caixas, para pôr atrás da folha). Pasta de ranger vazia recebe a folha da sua cor; enquanto ninguém editar essa folha, ela acompanha o template.
 - **Editar um ranger:** pinte a `_folha.png` dele, sem mudar o tamanho nem a posição dos quadros.
 - **Skin:** crie uma pasta com o nome dela dentro de `skins/`. Ela recebe uma cópia da folha do ranger para pintar. Também vale pôr ali a `_folha.png` pintada em cima do template de outra cor: a skin usa as poses e os golpes desse template.
+- **Skin TIGRE BRANCO (Tommy branco):** feita por `python tools/repaint_white.py`, que repinta só o traje sobre os pixels da folha dele (poses e silhueta iguais). Se a folha mudar, rode de novo e depois o `pack_rangers.py`.
 - **Painel da seleção:** salve a imagem quadrada como `_painel.png` na pasta do ranger (ex.: `art/Rangers/Zeo/Tommy _ Red Ranger/_painel.png`) ou na pasta da skin. Aparece só o centro: cerca de 38% da largura e 75% da altura, a partir do topo. Sem painel, aparece o sprite. Na Mighty Morphin, quem não tem painel usa o do ranger da mesma cor.
 - **Atualizar:** pelo `start.bat` é automático ao apertar F5. Abrindo o `index.html` direto, dê dois cliques em `ATUALIZAR_SKINS.bat` antes (ou rode `python tools/pack_rangers.py`). O resultado fica em `art/rangers.js` (lista) e `art/packs/` (sprites, carregados por time).
 - **Cores, títulos e times novos:** `tools/ranger_table.py`.

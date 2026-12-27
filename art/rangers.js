@@ -147,7 +147,18 @@ G.RANGERTEAMS = [
      "mighty-morphin-tommy-white-ranger"
     ],
     "panel": "painel-mighty-morphin-tommy-white-ranger",
-    "skins": []
+    "skins": [
+     {
+      "name": "TIGRE BRANCO",
+      "body": "green",
+      "packs": [
+       "body-green",
+       "mighty-morphin-tommy-white-ranger",
+       "mighty-morphin-tommy-white-ranger--tigre-branco"
+      ],
+      "panel": "painel-mighty-morphin-tommy-white-ranger--tigre-branco"
+     }
+    ]
    }
   ]
  },
