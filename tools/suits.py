@@ -113,6 +113,11 @@ w('Max _ Blue Ranger', main='b', T=wt('K'), F=hd('w......./ww....../w......./..k
 w('Danny _ Black Ranger', main='K', T=wt('g'), F=hd('......g./.....gg./g...gg../ggggg.../.eeg....', 'ggwwwww./kkkkkkw./kkkkkkw./kkkkkkw./kkkkkw../wwwwww..'))
 w('Alyssa _ White Ranger', main='w', T=wt('p'), F=hd('K.K...../..KK.K../K...KK../KK.b..K./..bb.K..', 'ppppppp./kkwkkkp./kkkkkkp./kkkkkkp./kkwkkp../pppppp..'), belt='g')
 w('Merrick _ Lunar Wolf Ranger', main='s', F='...bb.s./b.bNb.s./bb.bb.../b......./.ee...../..eee.../wwwwwww./wkwkkkw./kkkkkkw./kwkkkw../wwwwww../NNN...../NN......', T=layers((0, 8, '\n'.join(['NNNNNNNNN'] * 15).replace('\n', '/')), (0, 5, 'ggggggg'), *sash('ggg', 1, 3, 10), (3, 11, ' g /gyg/ g ')), sleeve='s', sleeve2='N', legs='N', hand='s', gauntlet='N', foot='s', boot='s', gcuff='g', bcuff='g', belt='g', holster='s')
+# Cole: helmet drawn by the user (gold wings, slit eyes, fangs), fitted to the 15x15 of the sprite; numbers are its own colours
+S['Wild Force/Cole _ Red Ranger'].update(fit=False, ramps={'1': '#b06a10 #dc9a20 #f8d048 #f8d048', '2': '#8a4a08 #b86c08 #e89c10 #e89c10', '3': '#5a2008 #8c3408 #b04410 #b04410', '4': '#a86000 #e09000 #ffbc00 #ffbc00', '5': '#5c6474 #98a4b4 #c4d0dc #c4d0dc', '6': '#3c4250 #5c6474 #8890a4 #8890a4', '7': '#98a4b4 #d8e0e8 #f4f8fc #f4f8fc', '8': '#000000 #04040a #04040a #04040a', '9': '#4b002e #4b002e #640028 #640028'},
+    S='..22.1..l.2..../..2211..l.32.../..3221l..d22.../....88441.d4.../.....ll..ld..../....d...dddd.../.....5555599555/.....588788878./.....588888888./.....558788878./......5555555../.......dddd..../.......566665../.......65566.../........577....',
+    F='....12...21..../...212...212.../...2211.1122.../...8844.4488.../..l..dl..d..l../.....dd9dd...../...555595555.../...587888785.../...588888885.../...557888755.../....5555555..../.....ddddd...../....5666665..../.....65556...../.....57775.....',
+    B='.....1...1...../....2.....2..../...3.......3...')
 # ---------------------------------------------------------------- Alien Rangers: gold brow band, thin visor, white neck
 AF = '......../..d...../..d...../..d...../ggggggg./gGGgggg./ggGgggg./kkkkkkw./kkkkkkw./wkkkkw../.wwww.../..d...../..d...../......../........'
 AT = layers((0, 4, 'wwKKKKKww/ wwKKKww / wwwKwww /  wwwww  /  ggggg  /   ggg   /    g'), (4, 11, '   K/  KK/ KKK/  K /K  '))
