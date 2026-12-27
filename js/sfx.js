@@ -18,6 +18,7 @@
     select: { v: 0.4, p: 0, gap: 0.03 }, confirm: { v: 0.55, p: 0 }, back: { v: 0.5, p: 0 }, pause: { v: 0.55, p: 0 }, coin: { v: 0.5, p: 0 }, pickup: { v: 0.55, p: 0 }, power: { v: 0.6, p: 0 }, go: { v: 0.65, p: 0 },
     thunder: { v: 0.8, p: 0.1, gap: 1 }, roar: { v: 0.9, p: 0.05, gap: 0.3 }, bossko: { v: 1, p: 0, gap: 1 },
   };
+  for (const k in MIX) MIX[k] = Object.assign({}, DEF, MIX[k]); // what a line leaves out comes from DEF
   // new effects: what plays until (or if) their sample is not there
   const LIKE = { step: 'guard', super: 'special', bigstep: 'land', thunder: 'boom', bossko: 'ko', arrow: 'swing', tornado: 'slash', quake: 'boom', shout: 'special' };
   // these push the music down for a moment
@@ -47,6 +48,7 @@
     }
   }
 
+  const num = (v) => (Number.isFinite(v) ? v : 1); // the browser throws on anything else
   // o: { vol, rate, pan }
   A.sfx = (name, o) => {
     if (!A.ctx || A.muted) return;
@@ -61,8 +63,8 @@
     last[name] = i;
     const s = A.ctx.createBufferSource(), g = A.ctx.createGain();
     s.buffer = L[i];
-    s.playbackRate.value = ((o && o.rate) || 1) * (1 + (Math.random() * 2 - 1) * M.p);
-    g.gain.value = M.v * ((o && o.vol) || 1);
+    s.playbackRate.value = num(((o && o.rate) || 1) * (1 + (Math.random() * 2 - 1) * M.p));
+    g.gain.value = num(M.v * ((o && o.vol) || 1));
     s.connect(g);
     let end = g;
     if (o && o.pan && A.ctx.createStereoPanner) { end = A.ctx.createStereoPanner(); end.pan.value = G.clamp(o.pan, -0.7, 0.7); g.connect(end); }

@@ -216,7 +216,15 @@
     logoEl.style.opacity = String(1 - G.fade.a);
     if (!logoOn) { logoEl.style.display = 'block'; logoOn = true; }
   }
+  // The next frame is asked for first and an error ends only its own frame: one mistake must not freeze the game.
   function loop(now) {
+    requestAnimationFrame(loop);
+    try { step(now); } catch (e) {
+      const m = String(e.stack || e).slice(0, 300);
+      if (!G.errors.includes(m)) { G.errors.push(m); console.error(e); }
+    }
+  }
+  function step(now) {
     watchSpeed(now - last);
     const lan = G.Net.on, most = lan ? 15 : 5; // LAN: a slow device draws less instead of holding everybody back
     acc += Math.min(lan ? 250 : 100, now - last);
@@ -229,7 +237,6 @@
     }
     if (n === most) acc = 0;
     render();
-    requestAnimationFrame(loop);
   }
   // test hooks for automated screenshots
   const every = +q.get('every') || 0; // also render every N simulated ticks (exercises the renderer in tests)
