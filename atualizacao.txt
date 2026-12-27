@@ -1,4 +1,4 @@
-v 1798412985 5295
+v 1798414890 5295
 a8790f7073b26b0712ffd8bff0f57097c168a5b3 14313 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/DayMainGround.png
 838715d2e15fc0fcd40f7dcae45c6e512d62f41d 4967 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daybuildings.png
 124f4b118aa5ed7349de96399818744841b69e4d 3340 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daysky.png
@@ -4995,11 +4995,11 @@ cf9f0edfabbf4ea4f2c7bdd65eb803baa6585c5a 303970 art/packs/dino-super-charge-rile
 df3a5d6784de977cfa2d137b2f98ad87df185d1e 342616 art/packs/dino-super-charge-shelby-pink-ranger.js
 3545a8f1359631da08a0844c725887102f755e89 460447 art/packs/dino-super-charge-tyler-red-ranger.js
 a1b17a439998f405eeffaf506deb4bc5cca3116f 453157 art/packs/dino-super-charge-zenowing-silver-ranger.js
-069b7f074b74a3c75c9edf9453009ef977da87f7 436431 art/packs/dino-thunder-conner-red-ranger.js
-1f7634f68dd19a97447fa8008ab0ac7b77d3dcd9 293219 art/packs/dino-thunder-ethan-blue-ranger.js
-ef8b0384de6790c14afad3aac9ee8ba1204cfff8 277502 art/packs/dino-thunder-kira-yellow-ranger.js
-cdae142dc1765ef43879cfb396e66c00807e7b4e 283052 art/packs/dino-thunder-tommy-black-ranger.js
-4edca3c9c3c7e555f0ea7d9bf8b7e9ddec070576 431982 art/packs/dino-thunder-trent-white-ranger.js
+bf25349f7d2cdde11731531021601f76e5bc0f21 425231 art/packs/dino-thunder-conner-red-ranger.js
+61a14e55f4c8ae2a611213d15909e3d8af1e15b7 287439 art/packs/dino-thunder-ethan-blue-ranger.js
+ade592d511463f3a96580886228ac36fb554f23e 274073 art/packs/dino-thunder-kira-yellow-ranger.js
+82c64576372c06d899fdb31a9ab8c989e2a03906 284345 art/packs/dino-thunder-tommy-black-ranger.js
+4fb52fc614fae46bf3fa8579282b9dc05c043050 427508 art/packs/dino-thunder-trent-white-ranger.js
 6359785de6586d1e5f7c5e17606ad7577eeb3d30 421863 art/packs/in-space-andros-red-ranger.js
 189137d58e469401452675f69feaf3f1236359d9 251289 art/packs/in-space-ashley-yellow-ranger.js
 02b51c7d1f35811c91313ea00fc83edd369cc486 288392 art/packs/in-space-carlos-black-ranger.js
@@ -5049,12 +5049,12 @@ f17ceb269f8a55f44aaa894ab70d63b9bb437481 435348 art/packs/ninja-steel-brody-red-
 b82f7fdb6b9f48ea0f4748784ab2cb5426db2e2e 418464 art/packs/ninja-steel-levi-gold-ranger.js
 3f35c6d3552ddc2fb8823936e5d2f6fb0ea13b2d 290720 art/packs/ninja-steel-preston-blue-ranger.js
 358bbd49e0b39c4ccf410a5c2f03b487cdc4d3d4 316249 art/packs/ninja-steel-sarah-pink-ranger.js
-b4e2fb84f298428ac0705f1a0f615eab558d38cd 407581 art/packs/ninja-storm-blake-navy-ranger.js
-c625d6334ec42eed2c5e72d5ad621da41579edf0 272992 art/packs/ninja-storm-cam-green-samurai-ranger.js
-ed4e0b0698d5fa3486f863e0387f64bb84e8ea65 250015 art/packs/ninja-storm-dustin-yellow-ranger.js
-72d87d6e0f999035a539de07e0dd1bd3dd516f2a 420469 art/packs/ninja-storm-hunter-crimson-ranger.js
-9972bc77b8f560b5006630dbccaf73e9bb600c28 412064 art/packs/ninja-storm-shane-red-ranger.js
-a52a94e6d5fcd8fdf946014e806ee078daf984a7 299525 art/packs/ninja-storm-tori-blue-ranger.js
+9cae76d8bc081c90c163caf06475e8372ede319e 403990 art/packs/ninja-storm-blake-navy-ranger.js
+162048785aa9d903c0295a3667a292f484f90c7b 282951 art/packs/ninja-storm-cam-green-samurai-ranger.js
+33e296e919e198d9208ed622a51cf02bf505db89 245616 art/packs/ninja-storm-dustin-yellow-ranger.js
+4e8ba5adc742e02afc3215d37c1d7c54f7578f79 412863 art/packs/ninja-storm-hunter-crimson-ranger.js
+63629d78da5a47112b6bd31ea0541e3a27ef7ad2 404644 art/packs/ninja-storm-shane-red-ranger.js
+7c407ef5113ce641018d19ecf10949026729bb52 299441 art/packs/ninja-storm-tori-blue-ranger.js
 0d101d5fa6db43d4860c5b580a01d69f611cf1c4 279896 art/packs/operation-overdrive-dax-blue-ranger.js
 44c08d0029d0551042217a58d2a4b53db92d8e9a 426324 art/packs/operation-overdrive-mack-red-ranger.js
 eea61c53d043bd553c9cc7e05361b19d3411f04c 232675 art/packs/operation-overdrive-ronny-yellow-ranger.js
@@ -5232,11 +5232,11 @@ e37bfdab57520c0ef05401203e0729a6263f418f 267575 art/packs/turbo-carlos-green-ran
 755dcdad894776f87f00f3ee3c498a86cdaf26e0 290420 art/packs/wild-force-max-blue-ranger.js
 9121e727bb8ba1e53df4772935c75138c784c570 415804 art/packs/wild-force-merrick-lunar-wolf-ranger.js
 ae82ed82a1f9e8f49148cbf804f355c04f5cb363 265571 art/packs/wild-force-taylor-yellow-ranger.js
-ef707678149f9330448e9773c3d2e8f9c06e9993 278505 art/packs/zeo-adam-green-ranger.js
+13f7066348d7f2b067a020453768d6cb69c47512 281450 art/packs/zeo-adam-green-ranger.js
 82f775dc928edebb34bf563d8d3f562f256a99f8 368449 art/packs/zeo-jason-gold-ranger.js
 cf06842293514c277474eaba9b8ee88aa0c503cf 317893 art/packs/zeo-katherine-pink-ranger.js
-c9e73386a1ebde3afbb58e4a34fb59820d1a7a42 287498 art/packs/zeo-rocky-blue-ranger.js
-a3c86e2e167c0baf392b4f24d68589b96518228b 270342 art/packs/zeo-tanya-yellow-ranger.js
+4217243f96e72bb42c9fb784e513b38fc8377759 282386 art/packs/zeo-rocky-blue-ranger.js
+5e9df827aeeb3a183eefe8905ed1b7e3a5f4af8f 268663 art/packs/zeo-tanya-yellow-ranger.js
 9954b64fd85f7aec235a5b5a96d9020c68f6d229 417126 art/packs/zeo-tommy-red-ranger.js
 bd534e400b18a2f41530edd005c840523db991e0 368448 art/packs/zeo-trey-gold-ranger.js
 4ece8bc240cb84a08d3568991971540ea6214fb5 56315 art/rangers.js

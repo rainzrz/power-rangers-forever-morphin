@@ -250,6 +250,23 @@ def crest(q, s, f):
     return q
 
 
+DOME = {'S': ((5, 9), (4, 11), (3, 12), (2, 13), (1, 13)), 'F': ((5, 9), (3, 11), (2, 12), (1, 13), (1, 13))}  # columns of the round head, rows 0 to 4
+
+
+def rounded(s):
+    """f['round']: s without the ears and the crest of the yellow and green bodies above the round head, and what was cut"""
+    hel = s['part'] == P['helmet']; cut = np.zeros(hel.shape, bool)
+    if not hel.any() or s['view'] == 'N': return s, cut
+    col, row = s['wide']; cut |= hel & (row < 0)
+    for r, (a, b) in enumerate(DOME['S' if s['view'] == 'S' else 'F']): cut |= hel & (row == r) & ((col < a) | (col > b))
+    lab, n = nd.label(cut | (s['part'] == 0), K8); cut &= np.isin(lab, np.unique(lab[s['part'] == 0]))  # only from the outside in
+    lab, n = nd.label(hel & ~cut)
+    for i in range(1, n + 1):  # crumbs left by the cut
+        m = lab == i
+        if m.sum() < 6 and (nd.binary_dilation(m, K8) & cut).any(): cut |= m
+    return dict(s, part=np.where(cut, 0, s['part'])), cut
+
+
 def paint_sheet(target, C, f):
     """target: sheet of the ranger's colour (keeps effects, civilian and weapon); C: body it was drawn on"""
     B = Body(C); f = suit_rules(f); A = target.copy(); done = {}
@@ -257,8 +274,11 @@ def paint_sheet(target, C, f):
         sl, s = B.frame(n)
         if s is None: continue
         key = B.sheet[sl].tobytes() + s['part'].tobytes()
+        if f.get('round'): s, cut = rounded(s)
         src = np.where((s['part'] > 0)[..., None], B.sheet[sl], target[sl]); new = paint(src, s, f)
         A[sl] = np.where((s['part'] == P[f['only']])[..., None], new, target[sl]) if f.get('only') else new
+        if f.get('round'): A[sl][cut] = 0
         if f.get('out'): A[sl] = crest(A[sl], s, f)
+    if f.get('round'): return A
     assert ((A[..., 3] == target[..., 3]) | (target[..., 3] == 0)).all() if f.get('out') else (A[..., 3] == target[..., 3]).all()
     return A
