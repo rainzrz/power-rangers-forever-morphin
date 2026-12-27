@@ -1,0 +1,266 @@
+"""The uniform of every ranger, one entry per ranger. How to read one (letters of colour: RAMP in suit_engine.py):
+
+main     colour of the suit        F  helmet from the front, 15 rows from the top of the head to the chin, each row from the
+helmet   its base colour              middle to the right (8 columns) or whole (15). '.' base, d darker, l lighter, k visor
+S, B     helmet in 3/4 / back, when the front turned by the engine is not enough
+T, TB    chest, from the neck (row 0) to the belt (row 14), middle to right (9 columns) or whole (17); TB for the back
+emblem   letters of T that do not show on the back
+sleeve sleeve2 legs gauntlet hand boot foot gcuff bcuff belt buckle holster hem   (sleeve2: the arm on the right of the picture)
+"""
+S = {}
+
+
+def team(name, **base):
+    def add(who, **k): S[name + '/' + who] = {**base, **k}
+    return add
+
+
+# ---------------------------------------------------------------- Zeo: a shape on each visor, white yoke with a gold V
+ZT = 'wwwwwwwww/wwwwwwwww/wwwwwwwww/wwwwwwwGG/wwwwwwGGG/wwwwGGG../wwGGG..../GGG....../G........'
+z = team('Zeo', T=ZT, gcuff='Gu*', bcuff='Gu*', belt='h', buckle='G', holster='h')
+z('Adam _ Green Ranger', main='n', F='......../......../......../g......./ggwwwww./kkkkkkw./kkkkkkw./kkkkkkw./kkkkkw../kkkkkw../wwwwww../......../......../......../........')
+z('Katherine _ Pink Ranger', main='p', F='......../......../g......./wwww..../kkkkww../kkkkkkw./kkkkkkw./kkkkkkw./kkkkkkw./kkkkkw../kkkkww../wwww..../......../......../........')
+z('Rocky _ Blue Ranger', main='b', F='......../......../k......./kk....../wwwwwww./kkkkkkw./kkkkkkw./kkkkkw../kkkkw.../kkkw..../kkw...../kw....../w......./......../........')
+z('Tanya _ Yellow Ranger', main='y', F='......../......../......../......../wwwwww../kkkkkkw./kkkkkkw./wwwwww../......../wwwwww../kkkkkkw./kkkkkw../wwwww.../......../........')
+GZ = dict(main='K', helmet='K', F='......../g......./gg....../gg....../ggggggg./kkkkkkg./gggggkg./kkkkkkg./ggggkkg./kkkkkg../gggggg../..g...../..g...../......../........',
+          T='KKKKKgggg/ggKKggggg/ggggggggg/ggggggggg/ggggggggg/ggggggggg/gKggggggg/KKKgggg../KKKKgg.../KKKKK....', hand='K', gauntlet='K', foot='K', boot='K', gcuff='g', bcuff='g', belt='g', holster='K')
+z('Jason _ Gold Ranger', **GZ); z('Trey _ Gold Ranger', **GZ)
+# ---------------------------------------------------------------- Turbo: cars, headlamps on the brow
+TF = 'KKK...../KKKK..../KKKK..../KKK...../kk.www../wwwwwww./kkkkkkw./kkkkkkw./kkkkkkw./kkkkkw../wwwwww../sss...../sKs...../ss....../........'
+t = team('Turbo', B='.....KKKKK...../....KKKKKKK..../....KKKKKKK..../.....KKKKK...../......KKK......', F=TF, gcuff='K', belt='w', bcuff='K')
+for who in ('Tommy _ Red Ranger', 'TJ _ Red Ranger'): t(who, main='r', T='KKKKg..../KKKKg..../KKKKg..../gggggg.../KKKKKg.../KKKKKg.../KKKKKg.../ggggg..../.g......./.g......./.g......./.g......./.g......./.g')
+for who in ('Ashley _ Yellow Ranger', 'Tanya _ Yellow Ranger'): t(who, main='y', T='KKK....../KKK....../K......../w...www../www.wKww./KKwwKKKKK/KKKKKKKKK/KKKKwKKKw/wKwwwwww./www', F=TF.replace('kk.www', 'kwwww.'))
+for who in ('Cassie _ Pink Ranger', 'Katherine _ Pink Ranger'): t(who, main='p', T='www....../ww......./........./wwwwwwwww/KKKKKKKKK/KKKKKKKKK/wwwwwwwww', F=TF.replace('kk.www', 'k.wwww'))
+t('Justin _ Blue Ranger', main='b', T='ww......./w......../w......ww/ww...wwgg/gww.wgKKK/KgwwgKKKK/KKggKKKKK/KKKKKKKw./wwKKKww../..www', F='KK....../KKK...../KKK...../KK...../k..www../wwwwwww./kkkkkkw./kkkkkkw./kkkkkkw./kkkkkw../wwwwww../sss...../sKs...../ss....../........')
+for who in ('Adam _ Green Ranger', 'Carlos _ Green Ranger'): t(who, main='n', T='ww......./wwwww..../..wwwwwww/ggggggggg/KKKKKKKKK/KKKKKKKKK/KKKKKKKg./ggggggg..', F=TF.replace('KKKK..../KKK.', 'KKKKK.../KKKK'))
+t('Blue Senturion _ Blue Ranger', main='b', helmet='b', F='rrr...../rrrw..../sssss.../bbbbs.../gg.bbs../sssssss./kkkkkks./kkkkkks./kkkkkks./sssssss./ssssss../sKsKs.../sKsKs.../ssss..../........',
+  T='sss..wwww/ss..wwwww/....wwwww/KKKK.wwww/KrKK..www/KKKK...../KyKK...../KKKK...../KnKK...../KKKK...../........./sssssss', emblem='Kryn', hand='s', gauntlet='w', foot='w', boot='w', gcuff='s', belt='s', buckle='g')
+t('Phantom _ Black Ranger', main='K', F='......../......../s......./rs....../ssss..../kksssss./kkkkkks./kkkkkks./kkkkkk../kkkkk.../ss....../ss....../s......./......../........',
+  T='...Kss.../..ssssss./ssssssKss/sssssssKs/srsssssK./rrrssss../srssss.../ssss...../ss......./s', emblem='r', hand='K', foot='K', gcuff='s', bcuff='s', belt='s', buckle='r', holster='K')
+# ---------------------------------------------------------------- In Space: a black dome, five coloured squares on the chest
+IT = 'yyy....../yyyy.wwww/yyyyywwww/.yyyyywww/..yyyy.../...yyy.../..........'
+x5 = lambda: 'wwwwwwwwwwwwwwwww/wKKwyywrrwppwbbbw/wKKwyywrrwppwbbbw/wwwwwwwwwwwwwwwww'
+IT = ('wwwwwwyyyyywwwwww/wwwwwyyy.yyywwwww/wwwwyyy...yyywwww/www..yyy.yyy..www/.......yyy......./........y......../' + x5())
+IF = 'KKKKK.../KKKKKK../KKKKKK../KKKKKK../Kg...K../wwwwwww./kkkkkkw./kkkkkkw./kkkkkkw./wwwwwww./......../.sss..../.sss..../......../........'
+BK = '..KKKKKKKKK../.KKKKKKKKKKK./KKKKKKKKKKKKK/KKKKKKKKKKKKK/KKKKKKKKKKKKK'
+BK = '/'.join('.' + x + '.' for x in BK.split('/'))  # black dome from the back
+i = team('In Space', B=BK, F=IF, T=IT, emblem='rpbKy', gcuff='w', belt='w')
+for who, c in (('Andros _ Red Ranger', 'r'), ('Ashley _ Yellow Ranger', 'y'), ('Carlos _ Black Ranger', 'K'), ('Cassie _ Pink Ranger', 'p'), ('TJ _ Blue Ranger', 'b')): i(who, main=c)
+i('Zhane _ Silver Ranger', main='s', F='KKK...../KKKK..../KKKK..../KKK...../gg....../ggggggg./kkkkkkg./kkkkkkg./kkkkkkg./ggggggg./......../.KKK..../.KKK..../......../........', T='KKKK...../KKKKKKKKK/gKKKKKKKK/ggKKKKKKK/.gggKKKKg/...ggggg./wwwwwwwww/KwywrwpwK/wwwwwwwww', hand='K', foot='K', gcuff='g', bcuff='g', belt='K')
+
+# ---------------------------------------------------------------- pieces used by many helmets and chests
+V = 'wwwwwww./kkkkkkw./kkkkkkw./kkkkkkw./kkkkkw../wwwwww..'          # visor with a white edge
+M = 'sss...../sss...../ss....../........'                              # silver mouthpiece
+
+
+def hd(top, visor=V, mouth=M): return top + '/' + visor + '/' + mouth
+
+
+def layers(*pieces):
+    """17-column chest from pieces (row, column, 'rows/of/text'); a space leaves what is under it"""
+    g = [['.'] * 17 for _ in range(15)]
+    for r, c, t in pieces:
+        for i, x in enumerate(t.split('/')):
+            for j, k in enumerate(x):
+                if k != ' ' and 0 <= r + i < 15 and 0 <= c + j < 17: g[r + i][c + j] = k
+    return '/'.join(''.join(x) for x in g)
+
+
+def sash(k, r0, c0, n, step=1): return [(r0 + i, c0 + i * step, k) for i in range(n)]
+
+
+def both(r, c, t): return [(r, c, t), (r, 17 - c - max(map(len, t.split('/'))), '/'.join(x[::-1] for x in t.split('/')))]
+
+
+# ---------------------------------------------------------------- Lost Galaxy: white chest with a black zigzag, one beast per helmet
+LT = '........./...wwwwww/wwwwwwwww/wwwwwwwww/wwwwwwwww/wwwwwwwww/KwwwKwwwK/wKwKwKwKw/.wKwKwKwK/..K...K..'
+l = team('Lost Galaxy', T=LT, gcuff='wK*', bcuff='wK*', belt='w')
+l('Leo _ Red Ranger', main='r', F=hd('g..g..../g..gg.../g...g.../gg...g../.ggggg..'))
+l('Damon _ Green Ranger', main='n', F=hd('g......./gg....../ggg.gg../gggggg../ggg.....', 'ggwwwww./gkkkkkw./kkkkkkw./kkkkkkw./kkkkkw../wwwwww..'))
+l('Kai _ Blue Ranger', main='b', F=hd('ddd...../sss...../ssss..../sKsss.../ssssss..'))
+l('Maya _ Yellow Ranger', main='y', F=hd('...dd.../..dKd.../..dd..../sss...../ssss....', V, 'ssss..../sKss..../sss...../........'))
+for who in ('Kendrix _ Pink Ranger', 'Karone _ Pink Ranger'): l(who, main='p', F=hd('g..d..../g..dd.../g.gg..../.yygg.../ggggg...'))
+l('Mike _ Magna Defender', main='K', F='gg.....g/gg....gg/ggg.ggg./gggggg../ggggg.../.geeeg../KgeeeeK./KKgggKK./sKKKKKK./ssss..../sKss..../ssss..../sss...../........', T='rrrrrr.../rrrrrrggg/ggrrrgKKg/KKgggKKKg/KKKKKKKgg/ggKKKKgg./gsgKKg.../gsggg..../ggg....../KgK....../KgK....../KgK....../ggg', TB='rrrrrrrrr/rrrrrrrrr/rrrrrrrrr/rrrrrrrrr/rrrrrrrr./rrrrrrr../rrrrrr.../rrrrrr.../rrrrr..../rrrrr..../rrrr', emblem='s', hand='K', gauntlet='g', foot='K', boot='g', gcuff='g', belt='g', holster='K')
+# ---------------------------------------------------------------- Lightspeed Rescue: shield visor, white X on the chest
+LV = 'w......./w......./w......./wwwwww../kkkkkww./kkkkkkw./kkkkkkw./kkkkkkw./kkkkkkw./kkkkkw../kkkkw.../kkkw..../www...../......../........'
+LX = '........./....wwwww/...wwwwww/..wwwwww./.wwwwww../wwwww..../wwww...../www....../www....../wwww...../wwwww..../.wwwwww../..wwwwww./...wwwww.'
+r = team('Lightspeed Rescue', F=LV, T=LX, gcuff='g', belt='g', buckle='s')
+r('Carter _ Red Ranger', main='r'); r('Chad _ Blue Ranger', main='b', F=LV.replace('w......./w......./w......./', 'w......./ww....../ww....../')); r('Joel _ Green Ranger', main='n', F=LV.replace('w......./w......./w......./', 'ww....../ww....../w......./'))
+r('Kelsey _ Yellow Ranger', main='y', F=LV.replace('/wwwwww../', '/wwwww.../')); r('Dana _ Pink Ranger', main='p', F=LV.replace('w......./w......./w......./', 'w......./w......./ww....../'))
+r('Ryan _ Titanium Ranger', main='s', F='g......./g......./g......./gg....../gggg..gg/kgggggkg/kkkgkkkg/kkkkkkkg/kkkkkkg./gkkkkg../.gkkg.../..gg..../........', T='.....gggg/....ggggg/gg..ggggg/ggg...ggg/.ggg...../..ggg..../gggg...../ggg....../gg......./g......../g......../g......../g......../g', hand='K', gauntlet='s', foot='K', boot='s', gcuff='g', buckle='b', holster='K')
+# ---------------------------------------------------------------- Time Force: arrow visor of the colour, white shoulder plates
+def tf(x): return 'sKKK..../sKsKK.../sKsKKK../sKKsKKK./KKKKsssK/KsssXXsK/sXXXXXsK/XXXXXXsK/XXXXXsKK/XXXssKKK/sssKKKK./sssKKK../sss...../sss...../ss'.replace('X', x)
+
+
+TT = '........./....wwwww/...wwwwww/...wwKwww/..wKKwwww/..KK.wwww/.KK...www/KK......./K'
+f = team('Time Force', helmet='K', T=TT, belt='K', buckle='s', gcuff='s', bcuff='s', holster='s')
+f('Wes _ Red Ranger', main='r', F=tf('r'), hand='r', gauntlet='w'); f('Eric _ Quantum Ranger', main='r', F=tf('r').replace('sKsK', 'ssKK'), T=TT.replace('K', 's').replace('w', 'K'), hand='r', gauntlet='K', boot='K', foot='K')
+f('Lucas _ Blue Ranger', main='b', helmet='b', F=tf('k').replace('K', '.'), hand='b', gauntlet='s'); f('Katie _ Yellow Ranger', main='y', F=tf('y'), hand='y', gauntlet='s')
+f('Trip _ Green Ranger', main='n', F=tf('n'), hand='n', gauntlet='s'); f('Jen _ Pink Ranger', main='p', F=tf('p'), hand='w', gauntlet='w')
+# ---------------------------------------------------------------- Wild Force: gold sash and a beast on the visor
+def wt(c, k='w'): return layers((0, 5, 'ggggggg'), *sash('gKgKg', 1, 1, 12), (2, 11, ' %s%s%s /%s%s%s%s%s/ %s%s%s ' % (k, k, k, k, c, c, c, k, k, k, k)))
+
+
+WV = 'wwwwwww./kkwkkkw./kkkkkkw./kkkkkkw./kkwkkw../wwwwww..'
+w = team('Wild Force', emblem='', gcuff='g', bcuff='g', belt='g', buckle='g')
+w('Cole _ Red Ranger', main='r', T=wt('g'), F=hd('d..d..../.d..d.../d..d..d./.yyk.d../..yy....', WV))
+w('Taylor _ Yellow Ranger', main='y', T=wt('K'), F=hd('......../.d....../wwd...../.wwww.../..kwww..', 'oowwwww./okkkkkw./kkkkkkw./kkkkkkw./kkkkkw../wwwwww..'))
+w('Max _ Blue Ranger', main='b', T=wt('K'), F=hd('w......./ww....../w......./..kk..../.wkk....', 'w.w.w.w./wkwkwkw./kkkkkkw./kkkkkkw./kwkwkw../w.w.w...'))
+w('Danny _ Black Ranger', main='K', T=wt('g'), F=hd('......g./.....gg./g...gg../ggggg.../.eeg....', 'ggwwwww./kkkkkkw./kkkkkkw./kkkkkkw./kkkkkw../wwwwww..'))
+w('Alyssa _ White Ranger', main='w', T=wt('p'), F=hd('K.K...../..KK.K../K...KK../KK.b..K./..bb.K..', 'ppppppp./kkwkkkp./kkkkkkp./kkkkkkp./kkwkkp../pppppp..'), belt='g')
+w('Merrick _ Lunar Wolf Ranger', main='s', F='...bb.s./b.bNb.s./bb.bb.../b......./.ee...../..eee.../wwwwwww./wkwkkkw./kkkkkkw./kwkkkw../wwwwww../NNN...../NN......', T=layers((0, 8, '\n'.join(['NNNNNNNNN'] * 15).replace('\n', '/')), (0, 5, 'ggggggg'), *sash('ggg', 1, 3, 10), (3, 11, ' g /gyg/ g ')), sleeve='s', sleeve2='N', legs='N', hand='s', gauntlet='N', foot='s', boot='s', gcuff='g', bcuff='g', belt='g', holster='s')
+# ---------------------------------------------------------------- Alien Rangers: gold brow band, thin visor, white neck
+AF = '......../..d...../..d...../..d...../ggggggg./gGGgggg./ggGgggg./kkkkkkw./kkkkkkw./wkkkkw../.wwww.../..d...../..d...../......../........'
+AT = layers((0, 4, 'wwKKKKKww/ wwKKKww / wwwKwww /  wwwww  /  ggggg  /   ggg   /    g'), (4, 11, '   K/  KK/ KKK/  K /K  '))
+a = team('Alien Rangers', F=AF, T=AT, emblem='gK', gcuff='g', bcuff='g', belt='g', buckle='g', holster='g')
+a('Aurico _ Red Ranger', main='r', gauntlet='r', boot='r'); a('Cestro _ Blue Ranger', main='b', hand='b', gauntlet='K', foot='b', boot='K', F=AF.replace('gGGg', 'GGGG')); a('Corcus _ Black Ranger', main='K', hand='K', foot='K', T=AT.replace('....K', '....g').replace('KKK...', 'ggg...'), F=AF.replace('gGGg', 'GgGg'))
+a('Delphine _ White Ranger', main='w', hand='w', foot='w', T=AT.replace('w', 's')); a('Tideus _ Yellow Ranger', main='y', hand='y', gauntlet='K', foot='y', boot='K', F=AF.replace('g', 'G').replace('GGG', 'gGg', 1))
+# ---------------------------------------------------------------- Dino Thunder: dinosaur print in a gold ring, white diamonds
+DE = [(3, 5, '  ggg  / gKKKg /gKgKgKg/gKgggKg/ gKgKg /  ggg  ')]
+DT = layers(*both(0, 0, '   www/  wwww/ wwww/wwww/ww'), *DE)
+ZV = 'w.w.w.w./kwkwkww./kkkkkkw./kkkkkkw./wkwkwkw./.w.w.w..'
+d = team('Dino Thunder', T=DT, emblem='gK', gcuff='g', bcuff='g', belt='g', buckle='s', holster='s')
+d('Conner _ Red Ranger', main='r', F=hd('......../..d...../...d..../..kkd.../...k....', ZV, '......../..d...../..d...../........'), hand='r', gauntlet='rw', foot='w', boot='rw')
+d('Ethan _ Blue Ranger', main='b', F=hd('s......./s...ss../s..sss../s.kk..../sskk....', 'ssw.w.w./skwkwkw./kkkkkkw./kkkkkkw./kwkwkw../w.w.w...', 'ssss..../ssss..../sss...../........'), hand='b', gauntlet='bw', foot='w', boot='bw')
+d('Kira _ Yellow Ranger', main='y', F=hd('d......./dd....../.dd...../..kk..../w..kk...', 'kwwwwww./kkkkkkkw/kkkkkkkw/kkkkkkw./kkkkkw../wwwww...', '......../..d...../..d...../........'), hand='y', gauntlet='yw', foot='w', boot='yw')
+d('Tommy _ Black Ranger', main='K', F='s......./r......./r......./s.ee..../s..ee.../..g.g.g./gkgkgkg./kkkkkkg./kkkkkkg./gkgkgkg./.g.g.g../......../......../......../........', T=layers(*both(0, 0, 'ggggggg/ggggggg/gKKKgg/ggggg'), *DE), hand='K', gauntlet='Kg', foot='K', boot='Kg')
+d('Trent _ White Ranger', main='w', F='K......./K......./K......./K......./e..KKKK./.KKeeeeK/eeeeeeK./KeeeeK../..KKK.../.K...K../.K..K.../..K...../......../......../........', T=layers(*both(0, 0, 'ggwKwKww/gwKwKwww/gwwKwwww/ggwwwwww/  ggwwwww/K   ggwww/KK    ggg/KK     gg/ KK/  K/K/KK/ KK')), hand='w', gauntlet='wK', boot='wK')
+# ---------------------------------------------------------------- SPD: half colour, half black with a white number, police badge
+def sp(num): return layers((0, 9, '/'.join(['KKKKKKKK'] * 15)), (0, 8, '/'.join(['w'] * 15)), (1, 5, 'wwwwwww'), (4, 1, 'sss/sKs'), (4, 9, num))
+
+
+SF = 'ss....../sK....../sK....../.s....../wwwww.../kkkwkkw./..wwkkkw/wwwkkkkr/kkkkkkkr/kkkkkkw./wwwwww../wwww..../wwww..../www...../........'
+q = team('SPD', F=SF, gcuff='wK', bcuff='wK', belt='s', buckle='s', sleeve2='K', emblem='s', holster='s')
+q('Jack _ Red Ranger', main='r', T=sp('  w/ ww/  w/  w/  w/  w/ www'), F=SF.replace('.s......', '.sk.....')); q('Sky _ Blue Ranger', main='b', T=sp('www/  w/  w/www/w  /w  /www')); q('Bridge _ Green Ranger', main='n', T=sp('www/  w/ ww/  w/  w/  w/www'), F=SF.replace('..wwkkkw', 'k.wwkkkw'))
+q('Z _ Yellow Ranger', main='y', T=sp('w w/w w/www/  w/  w/  w/  w'), F=SF.replace('.s....../', '.sk.k.../')); q('Syd _ Pink Ranger', main='p', T=sp('www/w  /www/  w/  w/  w/www'), F=SF.replace('.s....../', '.skk.k../'))
+q('Sam _ Omega Ranger', main='w', T=layers((0, 10, '/'.join(['KKKKKKK'] * 15)), (0, 3, 'gg       gg/ gg     gg /  gg   gg/   gg gg /   ggggg/    ggg/     gg/     gg/     gg/     gg/     gg/     gg'), (4, 1, 'sss')), F='ss....../sK....../ss....../......../g..K..gg/gg...gkg/.ggggkkg/kkgkkkkg/kkkkkkg./kkkkkg../ggggg.../wwww..../wwww..../www', gcuff='g', bcuff='g', belt='g', buckle='g')
+q('Nova _ Nova Ranger', main='w', T=layers((0, 10, '/'.join(['bbbbbbb'] * 15)), (0, 3, 'ss       ss/ ss     ss /  ss   ss/   ss ss /   sssss/    sss/     ss/     ss/     ss/     ss/     ss'), (4, 1, 'sss')), sleeve2='b', F='ss....../sb....../ss....../......../b..b..bb/bb...bkb/.bbbbkkb/kkbkkkkb/kkkkkkb./kkkkkb../bbbbb.../ssss..../ssss..../sss', gcuff='b', bcuff='b')
+q('Kat _ Kat Ranger', main='w', T=layers((0, 9, '/'.join(['oooooooo'] * 15)), (0, 8, '/'.join(['K'] * 15)), (4, 1, 'sss/sKs'), (5, 11, ' K K/KKKK/ KK')), sleeve2='o', F='ss...oo./sK..oKo./ss..oo../......../wwwww.../oookook./..ookkko/oookkkkr/kkkkkkkr/kkkkkko./oooooo../wwww..../wKww..../www', gcuff='oK', bcuff='oK')
+q('Doggie _ Shadow Ranger', main='K', helmet='a', F='g...N.../s..NNN../g..NN.../....e.../.NeeeN../gNNNNNgg/kgkgkkkg/kkkkkkkg/gkkkkkg./.gggggg./ssss..../sgsg..../ssg...../ss', T=layers((0, 5, 'sKKKKKs/ggggggg'), *both(0, 0, 'ssss/sggs/ssss'), (4, 4, ' r ss ss /rr sssss / r s ss s/ r ss ss '), (8, 6, 's     s/s     s')), emblem='r', sleeve2='K', hand='K', gauntlet='K', foot='K', boot='K', gcuff='g', bcuff='g', belt='g', buckle='g', holster='s')
+S['Wild Force/Alyssa _ White Ranger']['B'] = 'K.K...../..KK.K../K...KK../KK..K.../...K..../KKK...../....KK../..KK..../KK......'
+S['SPD/Doggie _ Shadow Ranger'].update(F='s......./sg....../g....K../K...KK../..ee..../KK....../KKKgKggg/gkkkkkkg/kgkkgkkg/kkkkkkg./gkkggg../ssss..../sgsg..../ssg...../ss')
+# ---------------------------------------------------------------- Mystic Force: collar with a gold edge, black sash and black braces
+MT = layers((0, 0, '   ggggggggggg   /g..............KK/gg..gg.....ggKKKg/KKg...ggggg.KKKgg/gKKKg.....gKKKg  / ggKKKgggKKKgg   /   ggKKKKKgg     /     ggggg/'), *[(r, 3, 'KKg') for r in range(7, 15)], *[(r, 11, 'gKK') for r in range(7, 15)])
+m = team('Mystic Force', T=MT, gcuff='gK', bcuff='gK', belt='g', buckle='g', holster='g')
+MV = 'gg.ggg../kggkkkg./kkkkkkkg/kkkkkkkg/kkkkkkg./kkkkkg../k.kgg.../kg....../k......./k'
+m('Nick _ Red Ranger', main='r', F='......../......../g......./g...g.../Kg..gg../ggg.ggg./kkggkkkg/kkkkkkkg/kkkkgkg./kkkgkg../kkkkkg../k.kkg.../k.gg..../k......./k', hand='r', foot='r', gcuff='g', bcuff='g')
+m('Madison _ Blue Ranger', main='b', ramps={'b': '#0a2c6e #1650ac #3486dc #8cc4f8'}, F='......../......../g......./gg..g.../g.gg.g../' + MV, hand='b', foot='b')
+m('Vida _ Pink Ranger', main='p', F='......../......../g......./gg.gg.../ggggg.../gg...gg./kkgkkkg./kkkkkkkg/kkkkkkkg/kkkkkkg./.kkkkg../kk.gg.../k.gg..../kg....../k', hand='p', foot='p')
+m('Xander _ Green Ranger', main='n', F='......../....g.../....gg../g...gg../ggggg.../' + MV, hand='n', foot='n')
+m('Chip _ Yellow Ranger', main='y', F='......../......../..d...../g..gg.../gggg..../gggGggG./kkGkkkG./kkkkkGG./kkkkkkG./kkkkGG../kkkkkG../k.ww..../k.w...../k.w...../k', hand='y', foot='y')
+m('Udonna _ White Ranger', main='w', F='s..s..../ss.s..../s.ss..../ssss..g./s.s...g./gg...gg./kgggggg./kkkkkkg./kkkkkkg./kkkkkg../ggkgg.../sgg...../sg....../s......./........', T=MT.replace('K', 's'), hand='w', foot='w', gcuff='g', bcuff='g')
+m('Daggeron _ Solaris Knight', main='g', helmet='N', F='g......./g...g.../g..gg.../gggg..../rgggggg./gggkkkg./kkkkkkkg/kgkkkkkg/kggkkkg./gggkkg../ggggkg../ggggg.../ggggg.../ggg...../gg', T=layers((0, 0, 'ggggggggggggggggg/gggNNgggggggNNggg/ggggNNgggggNNgggg/ggggggNNNNNgggggg/  gggggggggggg   /   NNgggggggNN   /   ggNNgNgNNgg   /    ggNNNNNgg    /    gggNNNggg    /    ggNgggNgg    /    ggNgggNgg    /    ggNgggNgg    ')), sleeve='N', legs='N', hand='g', gauntlet='g', foot='g', boot='g', gcuff='N', bcuff='N')
+m('Leanbow _ Wolf Warrior', main='r', helmet='r', F='r.K.r.../rKK.r.../rKKKr.../grgg..../ggrrgg../grrggkg./ggkkkkkg/kkkkkekg/kkkkkgg./gkkggr../ssgr..../ssss..../ssss..../sss...../........', T=layers((0, 0, 'gggggKKKKKKKggggg/ggggggKKKKKgggggg/rggrrggKKKggrrggr/ rgrrrgggggrrrgr /   rrggggggrr    /   gggggggggg    /    ggrrrrrgg    /    grrrgrrrg    /    KrrrrrrrK    /    KKrrrrrKK    /    KKrrrrrKK    ')), sleeve='K', legs='K', hand='K', gauntlet='r', foot='K', boot='r', gcuff='g', bcuff='g')
+# ---------------------------------------------------------------- Ninja Storm: mesh sleeves, gold brow, element on the chest
+NF = '......../......../......../......../.g....../ggggggg./ggGgggg./kgggkkgg/kkkkkkkg/kkkkkkgg/wwwwwggg/....wgg./....wgg./wwwww.../........'
+
+
+def nt(em, k='w'): return layers((0, 5, 'ggggggg'), *[(r, 1, 'g             g') for r in range(1, 5)], (3, 5, em.replace('#', k)))
+
+
+n = team('Ninja Storm', sleeve='m', emblem='wgbs', gcuff='g', bcuff='g', belt='K', buckle='g', holster='K')
+n('Shane _ Red Ranger', main='r', F=NF, T=nt('  ###  / # .## /#.##.##/##.#.##/#.#.#.#/ # # # /  ###  '), hand='r', foot='r')
+n('Tori _ Blue Ranger', main='c', F=NF.replace('.g....../', 'ggg...../').replace('ggGgggg', 'gGGgggg'), T=nt('  ###  / #   # /#  .  #/### ###/# ### #/ # # # /  ###  ').replace('g', 'w'), hand='w', gauntlet='c', foot='w', boot='c')
+n('Dustin _ Yellow Ranger', main='y', F=NF.replace('g', 'G').replace('.G....../', 'GG....../'), T=nt('  ###  / #  .# /# ### #/######.#/#### ##/ #  # # /  ###  '), hand='y', foot='y')
+n('Hunter _ Crimson Ranger', main='R', F='s..s..../s.ss..../sss...../ss....../sg....../ggggggg./ggGkkkg./kkkkkkgg/kkkkkkkg/kkkkkkgg/wwwwwggg/....wgg./....wgg./wwwww.../........', T=layers((0, 0, 'ggs     ggg     sgg/gsg           gsg/ggg           ggg'), (3, 5, '  ggg  / g.g.g /g..g..g/ggg.ggg/g..g..g/ g.g.g /  ggg  ')), hand='R', foot='R', belt='g', legs='R')
+n('Blake _ Navy Ranger', main='N', F='.....g../....gg../....gg../g...gg../ggg.gg../gGgggg../gGgkkkg./kkkkkkgg/kkkkkkkg/kkkkkkgg/.wwwgggg/....wgg./....wgg./.wwww.../........', T=layers((0, 0, 'ggg     ggg     ggg/ggg           ggg/ggg           ggg'), (3, 5, '  ggg  / ggg.g /ggg...g/gggg. g/ggg ggg/ g g g /  ggg  ')), hand='N', foot='N', belt='g')
+n('Cam _ Green Samurai Ranger', main='n', F='g......./g......./g......./kg....../kg....../kkgggggg/gkkkkkkg/ggkkkkgg/.gkkkg../..gkg.../w.gkg.../.wgg..../.g....../g......./........', T=layers((0, 0, 'gggggg.....gggggg/gGgGgg.....ggGgGg/GgGggg..g..gggGgG/ggGgg...g...ggGgg/ ggGg..ggg..gGgg /  ggg.gg.gg.ggg  /   ggGGGGGGGgg   /   gGggggggGg    /   ggG.ggg.Ggg   /   gGg..g..gGg   /   ggG.....Ggg   /   gGg.....gGg   ')), hand='n', foot='n', belt='g', buckle='g', holster='g')
+# ---------------------------------------------------------------- Operation Overdrive: headlamps, white centre with a compass, silver epaulettes
+OT = layers(*[(r, 5, 'wwwwwww') for r in range(0, 15)], (0, 0, '     .......     /ss            ss/sss          sss/sss          sss'.replace('            ', '             ').replace('sss          sss', 'sss           sss')), (4, 5, ' ssss/s     s/s   r s/s  r   /s K    / ssss'))
+OF = '......../..d...../..d...../..d...../......../sssswws./ssssssss/kkkkkkks/kkkkkkks/kkkkkks./sssssss./......../sss...../KKs...../sss'
+o = team('Operation Overdrive', F=OF, T=OT, emblem='sKr', gcuff='s', bcuff='s', belt='s', buckle='s', holster='s')
+o('Mack _ Red Ranger', main='r', F=OF.replace('sssswws.', 'wwssowo.'), gauntlet='r', boot='r'); o('Dax _ Blue Ranger', main='b', F=OF.replace('sssswws.', 'sKs.www.').replace('ssssssss', 'sKsKssss'), gauntlet='b', boot='b')
+o('Ronny _ Yellow Ranger', main='y', F=OF.replace('..d...../......../sssswws.', '..d...../K......./.sswwws.').replace('ssssssss', 'ss.sssss'), hand='y', foot='y'); o('Rose _ Pink Ranger', main='p', F=OF.replace('sssswws.', 'KsKsww..'))
+o('Will _ Black Ranger', main='K', F=OF.replace('sssswws.', 'sKsKyys.'))
+o('Tyzonn _ Mercury Ranger', main='s', F='l......./l.d...../l.d...../l.d...oo/s..d.ooo/KsKooooo/ssoookko/ookkkkko/kkkkkkko/kkkkkoo./ooooo.../l.d...../KKd...../l.d...../........', T=layers(*[(r, 5, 'KKKKKKK') for r in range(0, 15)], *[(r, 4, 'o       o') for r in range(0, 15)], (0, 0, 'ssss         ssss/soso         osos/soso         osos/ssss         ssss'), (4, 5, ' ssss/swwwwws/swwrwws/sww wws/ sssss')), hand='s', gauntlet='w', foot='s', boot='w', gcuff='so', bcuff='so')
+# ---------------------------------------------------------------- Jungle Fury: beasts, claw marks on the chest
+JT = layers((0, 0, 'KKK  KKKKKKK  KKK/KKKs         sKKK/KKs           sKK/Ks             sK'), (3, 5, '  K  K / K  K  /KKKK K / K  KK /K KK  / KK    '), *both(8, 1, '  K/  KK/  KKs/  KKs/ sKKK/  KKs/  KK'))
+JV = 'sss.sss./kssskkks/kkkkkkks/kkkkkkks/kkkkkks./sssssss.'
+JM = 'd..d..../d..d..../ddd...../........'
+j = team('Jungle Fury', T=JT, gcuff='Ks', bcuff='Ks', belt='K', buckle='s', holster='K')
+j('Casey _ Red Ranger', main='r', F=hd('KK..lK../..K.lK../KK..l.../..K..l../KK...l..', JV, JM), hand='r', gauntlet='r', foot='r', boot='K'); j('Lily _ Yellow Ranger', main='y', F=hd('K...KK../K.KK.K../K.K...../K..KK.../K..K....', JV.replace('s', 'w'), JM), T=layers((0, 0, JT.replace('s', '.')), (2, 2, 'K  K/ K/K  K'), (2, 12, 'K  K/  K/K  K')) if False else JT.replace('s', '.'), hand='y', foot='y', boot='K', gcuff='K', bcuff='K')
+j('Theo _ Blue Ranger', main='b', F=hd('.KK.sK../K..K.s../.KK.s.../K..K.s../.KK..s..', JV, JM), hand='b', foot='b', boot='K'); j('RJ _ Wolf Ranger', main='v', F=hd('...sKs../s..sKs../s..KKs../ss..K.../.ss..sss', JV, 'd..d..s./d..d.s../ddd...../........'), T=layers((0, 0, 'KKK KKKKKKKKK KKK/ssKssKKKKKKKssKss/K sssssssssssss K/KKs           sKK/KK             KK'), (4, 5, '  K  K / K  K  /KKKK K / K  KK /K KK  / KK    ')), hand='v', gauntlet='s', foot='v', boot='s', gcuff='s', bcuff='s', legs='K', belt='s')
+j('Dominic _ Rhino Ranger', main='w', F=hd('o......./oo...K../oo..K.../ol..o.../oo.o.o..', 'oo..ooo./.ookkko./kkkkkkko/kkkkkkko/kkkkkko./oooooo..', 'd...K.../dd.K..../ddK...../........'), T=layers((0, 0, 'KKKK KKKKKKK KKKK/KKKKo KKKKK oKKKK/KKKo   oKo   oKKK/KKo           oKK'), (5, 10, ' K o/K o/o K'), *[(r, 4, 'o       o') for r in range(8, 15)]), hand='w', foot='K', boot='K', gcuff='Ko', bcuff='Ko', belt='K', buckle='o', sleeve='w')
+j('Finn _ Shark Ranger', main='t', F=hd('l......./sl....../s.l...../..kk..../.skk....', 'w.w.w.ws/wkwkwkws/kkkkkkks/kkkkkkks/wkwkwks./w.w.w.s.', JM), hand='t', gauntlet='s', foot='t', boot='s'); j('Phant _ Elephant Ranger', main='n', F=hd('s...ddd./s..d..dd/ss.d...d/ss..d.dd/ss..d...', 'ss.ssss./sskkkks./sskkkkks/sskkkkks/sskkkks./ssssss..', 'ss.w..../ss.w..../ss....../s.......'), hand='n', gauntlet='s', foot='n', boot='s'); j('Swoop _ Bat Ranger', main='K', F=hd('....s.../...ss.../s..sss../ss.ee.../.ssse...', 'sssss.../kksssss./kkkkkkss/kkkkkkks/ksksks../sssss...', JM), T=JT.replace('K', 's'), hand='K', gauntlet='s', foot='K', boot='s', gcuff='s', bcuff='s', belt='s')
+# ---------------------------------------------------------------- RPM: tyre track over the helmet, headlamps, number and seat belt on the chest
+
+
+def rp(num, k='K'): return layers((0, 5, 'KKKKKKK'), *sash('wKKw', 1, 0, 14), (2, 9, num.replace('#', 'w')), *[(r, 0, ' ') for r in range(1)])
+
+
+RF = 'K......./w......./K......./w..www../K.wyyw../wwwwwww./kkkkkkws/kkkkkkss/kkkkkkss/kkkkkws./wwwwww../.sss..../.sKs..../sss...../........'
+u = team('RPM', F=RF, emblem='', gcuff='wK', bcuff='wK', belt='K', buckle='s', holster='s')
+u('Scott _ Red Ranger', main='r', T=rp(' # / ##/  #/  #/  #')); u('Flynn _ Blue Ranger', main='b', T=rp('###/  #/###/#  /###'), F=RF.replace('w..www../K.wyyw..', 'w....ww./K..wyyw.'))
+u('Summer _ Yellow Ranger', main='y', T=rp('###/  #/ ##/  #/###'), F=RF.replace('w..www../K.wyyw..', 'wo...oo./oo.wwww.')); u('Ziggy _ Green Ranger', main='n', T=rp('# #/# #/###/  #/  #'), F=RF.replace('w..www../K.wyyw..', 'ww.ww.../KwwyywW.'.replace('W', 'w')).replace('wwwwww../.sss....', 'w.w.w.../.sss....'))
+u('Dillon _ Black Ranger', main='K', T=rp('###/#  /###/  #/###').replace('K', 's'), F=RF.replace('K', 's').replace('w..www../s.wyyw..', 'w.r.rr../s.rrr...'), gcuff='ws', bcuff='ws')
+RW = 'l......./l..#..../l..##.../l.##..../.##...##/#######./kkkkkkk#/kkkkkkk#/kkkkkk##/#kkkk##./.####.../.sss..../.sKs..../sss...../........'
+RT = layers((0, 0, 'KKKK#########KKKK/KK###.......###KK/K##...........##K/##....KKKKK....##/#....KK###KK....#/ ...KK#.#.#KK... / ...K##.#.##K... / ...KK#.#.#KK... / ....KK###KK.... / .....KKKKK..... '), *[(r, 6, 'K...K') for r in range(10, 15)])
+u('Gem _ Gold Ranger', main='g', F=RW.replace('#', 'K'), T=RT.replace('#', 'w'), hand='K', gauntlet='g', foot='K', boot='g', belt='K', buckle='g', gcuff='K', bcuff='K'); u('Gemma _ Silver Ranger', main='s', F=RW.replace('#', 'K'), T=RT.replace('#', 'w'), hand='K', gauntlet='s', foot='K', boot='s', belt='K', gcuff='K', bcuff='K')
+# ---------------------------------------------------------------- Samurai: the visor is the character of each element, black sash, black trousers
+SK = {'Jayden _ Red Ranger': ('r', '......../......../k......./k...kk../k..kk.../k..k..../kk....../kkk...../kkkk..../.kkkk.../..kkkk../s..kkkk./ss..kk../sss...../........'),
+      'Kevin _ Blue Ranger': ('b', '......../......../k......./k...kk../kkkkk.../k.kk..../k.k...../k.kk..../k..kk.../k...kk../kk...kk./k......./sss...../sss...../........'),
+      'Mia _ Pink Ranger': ('p', '......../......../......../kkkkkk../k......./k......./kkkkkkk./k......./kk....../kkk...../.kkk..../s.kkkk../ss.kkkk./sss.kk../........'),
+      'Mike _ Green Ranger': ('n', '......../......../k......./k......./kkkkkkk./kk....../kkk...../k.kk..../k..kk.../k...kk../k....kk./k......./sss...../sss...../........'),
+      'Emily _ Yellow Ranger': ('y', '......../......../k......./k......./k......./kkkkkk../k......./k......./k......./kkkkkkk./kkkkkkk./......../sss...../sss...../........'),
+      'Antonio _ Gold Ranger': ('g', '......../......../k...kk../k..kk.../k..k..../k......./kkkkkkk./kkkkkkk./.kk...../.kk...k./..kk..k./s..kkkk./ss..kk../sss...../........')}
+SK['Lauren _ Red Ranger'] = SK['Jayden _ Red Ranger']
+SA = layers((0, 5, 'wwKKKww/ wwKww '), *[(r + 1, 9 - r + (r > 6), t) for r, t in enumerate(['gKKKKKg'] * 9)], (10, 1, 'gKKKKg'), (3, 11, 'ggg/gKg/ggg'))
+for who, (c, F) in SK.items():
+    base = dict(main=c, F=F, legs='K', gauntlet=c, hand='K', foot='K', boot='K', gcuff='gK', bcuff='g', belt='K', buckle='g', holster='K', hem=c)
+    if 'Lauren' not in who: S['Samurai/' + who] = dict(base, T=SA)
+    S['Super Samurai/' + who] = dict(base, T=layers((0, 0, SA), *both(0, 0, 'gwwwwgg/gwwwwg/gwwwwg/ gwwwg/ gwwwg/ gwwwg/ gwwg/ gwwg/ gwg/ gg')), gcuff='gw', bcuff='gw', belt='w')
+# ---------------------------------------------------------------- Megaforce: beast crest, black breast with a gold emblem
+MG = layers((0, 0, 'KKKKKgggggggKKKKK/KKKKKKKKKKKKKKKKK/wKKKKKKKKKKKKKKKw/wwKKKKKKKKKKKKKww/  wKKKKKKKKKKKw  /   wwKKKKKKKww   /     wwKKKww     /       www       '), (1, 5, 'g  g  g/gg g gg/ ggggg /  ggg  /   g   '))
+G = team('Megaforce', T=MG, emblem='g', gcuff='gK', bcuff='gK', belt='g', buckle='g', holster='K')
+G('Troy _ Red Ranger', main='r', F=hd('s......./ss....../sss..s../.ksss.../ssss....', 'sswwwww./kswkkkw./kkkkkkw./kkkkkkw./kkkkkw../wwwwww..')); G('Emma _ Pink Ranger', main='p', F=hd('s......./s..s..../ss.ss.../sssk..../oss.....', 'oowwwww./okkkkkw./kkkkkkw./kkkkkkw./kkkkkw../wwwwww..'))
+G('Noah _ Blue Ranger', main='b', F=hd('ss....../ss....../.ss...../s.kk..../ss......', 'w.w.w.w./wkwkwkw./kkkkkkw./kkkkkkw./wkwkww../.w.w....')); G('Gia _ Yellow Ranger', main='y', F=hd('K..K..../..KK.K../s..K..K./ss.k..../sss..K..', 'sswwwww./kwkwkkw./kkkkkkw./kkkkkkw./kkwkkw../wwwwww..'))
+G('Jake _ Black Ranger', main='K', F=hd('s......./s.s...../ss.ss.../.see..../ss......', 'sswwwww./kwkkwkw./kkkkkkw./kkkkkkw./kkkkkw../wwwwww..'), T=MG.replace('K', 's').replace('g', 'y').replace('s', 'K'))
+G('Robo Knight _ Silver Ranger', main='s', helmet='K', F='g......./gg....../rg..s.../ggg.ss../KKg..ss./ssssssss/#kkkkkks/kkkkkkks/kkkkkk#s/ssssssss/sKKKKKs./ssKKKs../KsssK.../KKsK..../KKK', T=layers((0, 0, 'aaaaaKKKKKKKaaaaa/aaaaKKgggggKKaaaa/aaaKKgg.g.ggKKaaa/aaaKgggrgrgggKaaa/ aaKggKgggKggKaa /  aKKggKKKggKKa  /   sKKgggggKKs   /   ssKKKKKKKss   /    sssKKKsss    /    KKsssssKK    /    KKKsssKKK    /    KKKsssKKK    ')), sleeve='K', legs='K', hand='a', gauntlet='s', foot='a', boot='s', gcuff='g', bcuff='g', belt='g', buckle='r')
+# ---------------------------------------------------------------- Super Megaforce: pirates; open coat over black, gold edge, white collar
+PT = layers((0, 4, 'wwwKKKwww/gwwwKwwwg/ gwwwwwg'), *[(r, 5 if r < 9 else 6, 'gKKKKKg' if r < 9 else 'gKKKg') for r in range(3, 15)], *both(0, 0, 'ggg/  gg'), (5, 6, 'ggggg'), (8, 6, 'ggggg'))
+PF = 'l......./gg....../g.gg..../.g..gg../g.g...gg/ggggggg./kkkkkkg./kkkkkkg./kkkkkkg./kkkkkg../gggggg../sss...../sss...../ss....../........'
+pz = team('Super Megaforce', F=PF, T=PT, gcuff='gK', bcuff='gK', belt='K', buckle='g', holster='K', boot='K', foot='K')
+pz('Troy _ Red Ranger', main='r'); pz('Noah _ Blue Ranger', main='b', F=PF.replace('g.g...gg', 'gg..ggg.')); pz('Gia _ Yellow Ranger', main='y', F=PF.replace('g', 'K').replace('l.......', 'K.......')); pz('Jake _ Green Ranger', main='n', F=PF.replace('.g..gg..', 'ggg.gg..')); pz('Emma _ Pink Ranger', main='p', F=PF.replace('g.gg....', 'ggg.....'))
+pz('Orion _ Silver Ranger', main='s', F='g......./g......./ggg...../g......./g.g..ggg/gggggggg/kkkkkkgg/kkkkkkkg/kkkkkkg./gkkkkg../gggggg../sKs...../sKs...../ss....../........', T=layers(*[(r, 6, 'KKKKK') for r in range(15)], *[(r, 5, 'g     g') for r in range(15)], *both(0, 0, 'ggggg/KKKKg/ggggg'), (4, 6, '  g  /ggggg/  g  /g g g/ggggg'), ), hand='K', gauntlet='s')
+# ---------------------------------------------------------------- Dino Charge: the helmet is an open jaw, teeth all round the visor; one silver shoulder
+def dc(eye='yy', crest='......../......../........', teeth='w', snout='d..d....'): return crest + '/' + ('..' + eye).ljust(8, '.') + '/' + snout + '/t.t.t.t./tktktkt./kkkkkkkt/kkkkkkk./kkkkkkkt/tktktkt./t.t.t.../......../..d...../........'.replace('t', teeth)
+
+
+CT = layers((0, 0, 'ssssKKwwwwwwKKKKK/sggsKKKKKKKKKKKKK/sgssgKKKKKKKKKK  /ssssg.gKgKgKg    /    g.g.g.g.g    /    .........    '), (4, 6, ' ggg /gKgKg/gKKKg/gKgKg/ ggg '), *both(6, 2, 'KKg/KKKg/KKg/KKKg/KKg/KKKg/KKg/KKKg/KKg'))
+CH = {'Tyler _ Red Ranger': dict(main='r', F=dc()), 'Chase _ Black Ranger': dict(main='K', F=dc('yy', 'd.d...../.d.d..../d.d.....'), T=CT.replace('K', 's')), 'Koda _ Blue Ranger': dict(main='b', F=dc('.yy', 's......./ss..s.../.s.s.s..')),
+      'Riley _ Green Ranger': dict(main='n', F=dc('yy', '......../.d.d..../..d.d...', snout='d.d.d...')), 'Shelby _ Pink Ranger': dict(main='p', F=dc('.yy', 's......./s...s.../ss..ss..', snout='ss......')), 'Ivan _ Gold Ranger': dict(main='g', F=dc('ee', 'K......./KK..KK../K..KK...', 'w', 'KK......'), belt='K', T=CT.replace('g', 'b').replace('KKb', 'KKg')),
+      'Phillip _ Graphite Ranger': dict(main='s', helmet='s', F=dc('ee', 'KKK...../KKKK..../KK......'), ramps={'s': '#16191c #30363a #565f65 #8b969d'}), 'Kendall _ Purple Ranger': dict(main='v', F=dc('yy', 'l......./l..l..../.l..l...')), 'James _ Aqua Ranger': dict(main='t', F=dc('yy', 's......./.s....../s.s.....')),
+      'Zenowing _ Silver Ranger': dict(main='s', F=dc('ee', 'v......./vv..v.../v..vv...'), T=CT.replace('g', 'v'), belt='v')}
+for who, k in CH.items():
+    base = dict(dict(T=CT, emblem='', hand='w', gauntlet='K', foot='w', boot='K', gcuff='g', bcuff='g', belt='K', buckle='g', holster='K'), **k)
+    if who[:5] not in ('James', 'Zenow'): S['Dino Charge/' + who] = base
+    S['Dino Super Charge/' + who] = base
+# ---------------------------------------------------------------- Dino Fury: knights; slit helm with a crest, ribs of armour across the chest
+FF = 's......./ss....../.ss...../s.yy.../ss.y..../sssssss./kksssks./kkkkkks./skkskks./kkkkks../ssssss../sKsK..../sKsK..../sss...../........'
+FT = layers((0, 0, 'KKKKKgggggggKKKKK/KKKKggKKKKKggKKKK/KKg ggKKKKKgg gKK/Kg   ggKKKgg   gK/      ggKgg      '), (5, 3, 'sssss sssss/ KKKKsKKKK / ssss ssss /  KKKsKKK  /  sss sss  /   KKsKK   /   ss ss   '))
+y = team('Dino Fury', F=FF, T=FT, hand='K', gauntlet='s', foot='K', boot='s', gcuff='g', bcuff='g', belt='K', buckle='g', holster='K')
+y('Zayto _ Red Ranger', main='r'); y('Ollie _ Blue Ranger', main='b', F=FF.replace('s......./ss....../.ss.....', 's...s.../ss..ss../.ss..s..')); y('Amelia _ Pink Ranger', main='p', F=FF.replace('s......./ss....../.ss.....', '......../sss...../.sss....')); y('Izzy _ Green Ranger', main='n', F=FF.replace('s......./ss....../.ss.....', '..ss..../s..s..../ss......')); y('Javi _ Black Ranger', main='K', F=FF.replace('s......./ss....../.ss.....', 's..s..../ss..s.../ss......'), T=FT.replace('K', 'a').replace('a', 'K'))
+y('Aiyon _ Gold Ranger', main='g', F=FF.replace('s', 'K').replace('yy', 'ee').replace('.y', '.e'), T=FT.replace('g', 'w').replace('sssss', 'KKKKK'), gauntlet='g', boot='g', gcuff='K', bcuff='K')
+# ---------------------------------------------------------------- Cosmic Fury: the same helms with gold, a night sky with stars across the chest
+QT = layers((0, 0, 'ggggggggggggggggg/.gNNNNNNNNNNNNNg./  gNNwNNNNNwNg   /   gNNNNwNNNg    /    gNNNNNNg     /    gNwNNNg      /     gNNNg       /     gNNg        /      gg         '), *both(6, 2, 'Ng/NNg/Nwg/NNg/wNg/NNg/NNg/NwNg/NNNg'))
+QF = FF.replace('s', 'g').replace('gKgK', 'sKsK').replace('ggg...../........', 'sss...../........')
+c = team('Cosmic Fury', F=QF, T=QT, hand='w', gauntlet=None, foot='w', gcuff='gN', bcuff='gN', belt='g', buckle='w', holster='N')
+c('Amelia _ Red Ranger', main='r', F=QF.replace('g......./gg....../.gg.....', '......../ggg...../.ggg....')); c('Ollie _ Blue Ranger', main='b', F=QF.replace('g......./gg....../.gg.....', 'g...g.../gg..gg../.gg..g..')); c('Izzy _ Green Ranger', main='n', F=QF.replace('g......./gg....../.gg.....', '..gg..../g..g..../gg......')); c('Javi _ Black Ranger', main='K', F=QF.replace('g......./gg....../.gg.....', 'g..g..../gg..g.../gg......'), T=QT.replace('N', 'v'), gcuff='gv', bcuff='gv')
+c('Aiyon _ Gold Ranger', main='g', F=QF.replace('g', 'K').replace('yy', 'ee').replace('.y', '.e'), T=QT.replace('g', 'K'), gcuff='KN', bcuff='KN', belt='K', buckle='g')
+c('Fern _ Orange Ranger', main='o', F=QF.replace('g......./gg....../.gg.....', 'gg....../.g..g.../gg.gg...')); c('Zayto _ Zenith Ranger', main='w', F=QF.replace('g......./gg....../.gg.....', 'g......./gg..r.../ggg.rr..'), T=QT.replace('N', 'r').replace('w', 'y'), gcuff='gr', bcuff='gr')
+c('Heckyl _ Dark Ranger', main='K', ramps={'K': '#06080e #10161f #222c3a #3e4c60'}, F=dc('ee', 'c......./cc....../.cc.....', 'c', 's.s.....'), T=layers((0, 0, 'ssssKKKKKKKKKssss/scsscKKKKKKKcsscs/sssscKKKKKKKcssss/   ccKKKKKKKcc   /    ccKKKKKcc    /     cccKccc     /    s  ccc  s    /   sss  c  sss   /    sss   sss    '), *both(9, 3, 'ss/ss/ss')), hand='K', gauntlet='s', foot='K', boot='s', gcuff='c', bcuff='c', belt='c', holster='K')
+# ---------------------------------------------------------------- Ninja Steel: star blade over the visor, crossed gi, scarf
+NS = 's......./s......./ss....../sKs...../ssss...s/ssssssss/kssssskk/kkkkkkks/kkkkkks./kkkkss../ssss..../.d.d..../.d.d..../......../........'
+NT = layers((0, 4, 'sKwwKwwKs/ gKwwwKg / .gKwKg. /  ..gKKg  /   ..gKKg /    ..gKKg/     ..gKK/       .gK'), *both(0, 0, 'KKKs/KKs/Ks'), (3, 3, ' s /sKs/ s '), *[(r, 6, 's') for r in range(9, 15)], *[(r, 7, 'K') for r in range(8, 15)])
+for tm in ('Ninja Steel', 'Super Ninja Steel'):
+    x = team(tm, F=NS, T=NT, emblem='s', hand='K', gauntlet='s', foot='K', boot='s', gcuff='K', bcuff='K', belt='K', buckle='s', holster='K')
+    x('Brody _ Red Ranger', main='r', F=NS.replace('s......./s......./ss......', 'g......./gg....../sg......')); x('Preston _ Blue Ranger', main='b', F=NS.replace('ssss...s', 'ss.s..ss')); x('Calvin _ Yellow Ranger', main='y', F=NS.replace('sKs.....', 'sKss....')); x('Sarah _ Pink Ranger', main='p', F=NS.replace('s......./s......./ss......', '......../s......./ss.s....')); x('Hayley _ White Ranger', main='w', F=NS.replace('.d.d', '.K.K'), T=NT.replace('w', 's'))
+    x('Levi _ Gold Ranger', main='g', F='wwww..../wwwww.../w.w.w.../gK....../KKK...KK/KKKKKKKK/sKKKKKkk/kkkkkkkK/kkkkkkK./kkkkKK../KKKK..../......../sss...../sss...../........', T=layers((0, 0, 'KKKKKwwwwwwwKKKKK/KgggKKwwwwwKKgggK/Kgg  gKwwwKg  ggK/K     gKwKg     K/       gKg       '), *[(r, 8, 'K') for r in range(5, 15)], (5, 3, ' w /wKw/ w '), *both(7, 2, 'KK/K/KK/K/KK/K')), hand='K', gauntlet='g', boot='g')
+# ---------------------------------------------------------------- Beast Morphers: goggles, leather jacket with a zip, black panels
+BF = '......../..d...../..d...../..dss.../.ssKKss./ssKKKKKs/#kkkkkks/kkkkkkks/skkkkks./.sssss../.d....../ssss..../sKsK..../sss...../........'
+BT = layers((0, 0, 'KKKKKsKKKKKsKKKKK/KKs  sKKsKKs  sKK/Ks    ssKss    sK'), *[(r, 8, 's') for r in range(3, 15)], (4, 2, 'sss /sKs /sss '), *both(5, 1, ' s/KKs/KKKs/KKKs/KKKs/KKs/KKs/KKs/KKKs/KKKs'))
+e = team('Beast Morphers', F=BF, T=BT, hand='K', foot='K', gcuff='sK', bcuff='sK', belt='K', buckle='s', holster='s')
+e('Devon _ Red Ranger', main='r', F=BF.replace('..d...../..d...../..dss...', 'K.dK..../.K.dK.../K.dss...')); e('Ravi _ Blue Ranger', main='b', F=BF.replace('..d...../..d...../..dss...', 'ddd...../..ddd.../d..ss...').replace('.ssKKss.', 'sssKKsss')); e('Zoey _ Yellow Ranger', main='y', F=BF.replace('......../..d...../..d.....', '..ww..../..wp..../..wp....'))
+BB = 'K......./KK..g.../K..gg.../.ggg..../KKg.KKK./KKKKooKK/Koooooo./ooooookK/Kooook../KKKKK.../.d....../ssss..../sKsK..../sss...../........'
+e('Nate _ Gold Ranger', main='g', F=BB, T=layers((0, 0, 'ggKKKKKKKKKKKKKgg/gKKKKKKKKKKKKKKKg/ KKoKKKgggKKKoKK / KKKKKggKggKKKKK /  KKKggKKKggKKK  /   KKKgggggKKK   /    KKKKKKKKK    /     KKKKKKK     '), *[(r, 6, 'KsKsK') for r in range(8, 15)]), gcuff='Ko', bcuff='Ko', buckle='g')
+e('Steel _ Silver Ranger', main='s', F=BB.replace('g', 'w').replace('K......./KK..w...', 'K..ww.../KK..ww..'), T=layers((0, 0, 'ssKKKKKKKKKKKKKss/sKKKKKKKKKKKKKKKs/ KKoKKKsssKKKoKK / KKKKKssKssKKKKK /  KKKssKKKssKKK  /   KKKsssssKKK   /    KKKKKKKKK    /     KKKKKKK     '), *[(r, 6, 'KoKoK') for r in range(8, 15)]), gcuff='Ko', bcuff='Ko', buckle='o', helmet='s')

@@ -162,7 +162,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "alien-rangers-aurico-red-ranger"
     ],
     "panel": "painel-alien-rangers-aurico-red-ranger",
     "skins": []
@@ -174,7 +175,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "alien-rangers-cestro-blue-ranger"
     ],
     "panel": "painel-alien-rangers-cestro-blue-ranger",
     "skins": []
@@ -186,7 +188,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "alien-rangers-tideus-yellow-ranger"
     ],
     "panel": "painel-alien-rangers-tideus-yellow-ranger",
     "skins": []
@@ -198,7 +201,8 @@ G.RANGERTEAMS = [
     "color": "black",
     "body": "black",
     "packs": [
-     "body-black"
+     "body-black",
+     "alien-rangers-corcus-black-ranger"
     ],
     "panel": "painel-alien-rangers-corcus-black-ranger",
     "skins": []
@@ -211,7 +215,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-white"
+     "template-white",
+     "alien-rangers-delphine-white-ranger"
     ],
     "panel": "painel-alien-rangers-delphine-white-ranger",
     "skins": []
@@ -229,7 +234,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "zeo-tommy-red-ranger"
     ],
     "panel": "painel-zeo-tommy-red-ranger",
     "skins": []
@@ -241,7 +247,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "zeo-rocky-blue-ranger"
     ],
     "panel": "painel-zeo-rocky-blue-ranger",
     "skins": []
@@ -253,7 +260,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "zeo-tanya-yellow-ranger"
     ],
     "panel": "painel-zeo-tanya-yellow-ranger",
     "skins": []
@@ -265,7 +273,8 @@ G.RANGERTEAMS = [
     "color": "pink",
     "body": "pink",
     "packs": [
-     "body-pink"
+     "body-pink",
+     "zeo-katherine-pink-ranger"
     ],
     "panel": "painel-zeo-katherine-pink-ranger",
     "skins": []
@@ -277,7 +286,8 @@ G.RANGERTEAMS = [
     "color": "green",
     "body": "green",
     "packs": [
-     "body-green"
+     "body-green",
+     "zeo-adam-green-ranger"
     ],
     "panel": "painel-zeo-adam-green-ranger",
     "skins": []
@@ -290,7 +300,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-gold"
+     "template-gold",
+     "zeo-jason-gold-ranger"
     ],
     "panel": "painel-zeo-jason-gold-ranger",
     "skins": []
@@ -303,7 +314,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-gold"
+     "template-gold",
+     "zeo-trey-gold-ranger"
     ],
     "panel": "painel-zeo-trey-gold-ranger",
     "skins": []
@@ -321,7 +333,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "turbo-tj-red-ranger"
     ],
     "panel": "painel-turbo-tj-red-ranger",
     "skins": []
@@ -333,7 +346,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "turbo-tommy-red-ranger"
     ],
     "panel": "painel-turbo-tommy-red-ranger",
     "skins": []
@@ -345,7 +359,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "turbo-blue-senturion-blue-ranger"
     ],
     "panel": "painel-turbo-blue-senturion-blue-ranger",
     "skins": []
@@ -357,7 +372,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "turbo-justin-blue-ranger"
     ],
     "panel": "painel-turbo-justin-blue-ranger",
     "skins": []
@@ -369,7 +385,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "turbo-ashley-yellow-ranger"
     ],
     "panel": "painel-turbo-ashley-yellow-ranger",
     "skins": []
@@ -381,7 +398,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "turbo-tanya-yellow-ranger"
     ],
     "panel": "painel-turbo-tanya-yellow-ranger",
     "skins": []
@@ -393,7 +411,8 @@ G.RANGERTEAMS = [
     "color": "pink",
     "body": "pink",
     "packs": [
-     "body-pink"
+     "body-pink",
+     "turbo-cassie-pink-ranger"
     ],
     "panel": "painel-turbo-cassie-pink-ranger",
     "skins": []
@@ -405,7 +424,8 @@ G.RANGERTEAMS = [
     "color": "pink",
     "body": "pink",
     "packs": [
-     "body-pink"
+     "body-pink",
+     "turbo-katherine-pink-ranger"
     ],
     "panel": "painel-turbo-katherine-pink-ranger",
     "skins": []
@@ -417,7 +437,8 @@ G.RANGERTEAMS = [
     "color": "black",
     "body": "black",
     "packs": [
-     "body-black"
+     "body-black",
+     "turbo-phantom-black-ranger"
     ],
     "panel": "painel-turbo-phantom-black-ranger",
     "skins": []
@@ -429,7 +450,8 @@ G.RANGERTEAMS = [
     "color": "green",
     "body": "green",
     "packs": [
-     "body-green"
+     "body-green",
+     "turbo-adam-green-ranger"
     ],
     "panel": "painel-turbo-adam-green-ranger",
     "skins": []
@@ -441,7 +463,8 @@ G.RANGERTEAMS = [
     "color": "green",
     "body": "green",
     "packs": [
-     "body-green"
+     "body-green",
+     "turbo-carlos-green-ranger"
     ],
     "panel": "painel-turbo-carlos-green-ranger",
     "skins": []
@@ -459,7 +482,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "in-space-andros-red-ranger"
     ],
     "panel": "painel-in-space-andros-red-ranger",
     "skins": []
@@ -471,7 +495,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "in-space-tj-blue-ranger"
     ],
     "panel": "painel-in-space-tj-blue-ranger",
     "skins": []
@@ -483,7 +508,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "in-space-ashley-yellow-ranger"
     ],
     "panel": "painel-in-space-ashley-yellow-ranger",
     "skins": []
@@ -495,7 +521,8 @@ G.RANGERTEAMS = [
     "color": "pink",
     "body": "pink",
     "packs": [
-     "body-pink"
+     "body-pink",
+     "in-space-cassie-pink-ranger"
     ],
     "panel": "painel-in-space-cassie-pink-ranger",
     "skins": []
@@ -507,7 +534,8 @@ G.RANGERTEAMS = [
     "color": "black",
     "body": "black",
     "packs": [
-     "body-black"
+     "body-black",
+     "in-space-carlos-black-ranger"
     ],
     "panel": "painel-in-space-carlos-black-ranger",
     "skins": []
@@ -520,7 +548,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-silver"
+     "template-silver",
+     "in-space-zhane-silver-ranger"
     ],
     "panel": "painel-in-space-zhane-silver-ranger",
     "skins": []
@@ -538,7 +567,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "lost-galaxy-leo-red-ranger"
     ],
     "panel": "painel-lost-galaxy-leo-red-ranger",
     "skins": []
@@ -550,7 +580,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "lost-galaxy-kai-blue-ranger"
     ],
     "panel": "painel-lost-galaxy-kai-blue-ranger",
     "skins": []
@@ -562,7 +593,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "lost-galaxy-maya-yellow-ranger"
     ],
     "panel": "painel-lost-galaxy-maya-yellow-ranger",
     "skins": []
@@ -574,7 +606,8 @@ G.RANGERTEAMS = [
     "color": "pink",
     "body": "pink",
     "packs": [
-     "body-pink"
+     "body-pink",
+     "lost-galaxy-karone-pink-ranger"
     ],
     "panel": "painel-lost-galaxy-karone-pink-ranger",
     "skins": []
@@ -586,7 +619,8 @@ G.RANGERTEAMS = [
     "color": "pink",
     "body": "pink",
     "packs": [
-     "body-pink"
+     "body-pink",
+     "lost-galaxy-kendrix-pink-ranger"
     ],
     "panel": "painel-lost-galaxy-kendrix-pink-ranger",
     "skins": []
@@ -598,7 +632,8 @@ G.RANGERTEAMS = [
     "color": "black",
     "body": "black",
     "packs": [
-     "body-black"
+     "body-black",
+     "lost-galaxy-mike-magna-defender"
     ],
     "panel": "painel-lost-galaxy-mike-magna-defender",
     "skins": []
@@ -610,7 +645,8 @@ G.RANGERTEAMS = [
     "color": "green",
     "body": "green",
     "packs": [
-     "body-green"
+     "body-green",
+     "lost-galaxy-damon-green-ranger"
     ],
     "panel": "painel-lost-galaxy-damon-green-ranger",
     "skins": []
@@ -628,7 +664,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "lightspeed-rescue-carter-red-ranger"
     ],
     "panel": "painel-lightspeed-rescue-carter-red-ranger",
     "skins": []
@@ -640,7 +677,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "lightspeed-rescue-chad-blue-ranger"
     ],
     "panel": "painel-lightspeed-rescue-chad-blue-ranger",
     "skins": []
@@ -652,7 +690,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "lightspeed-rescue-kelsey-yellow-ranger"
     ],
     "panel": "painel-lightspeed-rescue-kelsey-yellow-ranger",
     "skins": []
@@ -664,7 +703,8 @@ G.RANGERTEAMS = [
     "color": "pink",
     "body": "pink",
     "packs": [
-     "body-pink"
+     "body-pink",
+     "lightspeed-rescue-dana-pink-ranger"
     ],
     "panel": "painel-lightspeed-rescue-dana-pink-ranger",
     "skins": []
@@ -676,7 +716,8 @@ G.RANGERTEAMS = [
     "color": "green",
     "body": "green",
     "packs": [
-     "body-green"
+     "body-green",
+     "lightspeed-rescue-joel-green-ranger"
     ],
     "panel": "painel-lightspeed-rescue-joel-green-ranger",
     "skins": []
@@ -689,7 +730,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-silver"
+     "template-silver",
+     "lightspeed-rescue-ryan-titanium-ranger"
     ],
     "panel": "painel-lightspeed-rescue-ryan-titanium-ranger",
     "skins": []
@@ -707,7 +749,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "time-force-eric-quantum-ranger"
     ],
     "panel": "painel-time-force-eric-quantum-ranger",
     "skins": []
@@ -719,7 +762,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "time-force-wes-red-ranger"
     ],
     "panel": "painel-time-force-wes-red-ranger",
     "skins": []
@@ -731,7 +775,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "time-force-lucas-blue-ranger"
     ],
     "panel": "painel-time-force-lucas-blue-ranger",
     "skins": []
@@ -743,7 +788,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "time-force-katie-yellow-ranger"
     ],
     "panel": "painel-time-force-katie-yellow-ranger",
     "skins": []
@@ -755,7 +801,8 @@ G.RANGERTEAMS = [
     "color": "pink",
     "body": "pink",
     "packs": [
-     "body-pink"
+     "body-pink",
+     "time-force-jen-pink-ranger"
     ],
     "panel": "painel-time-force-jen-pink-ranger",
     "skins": []
@@ -767,7 +814,8 @@ G.RANGERTEAMS = [
     "color": "green",
     "body": "green",
     "packs": [
-     "body-green"
+     "body-green",
+     "time-force-trip-green-ranger"
     ],
     "panel": null,
     "skins": []
@@ -785,7 +833,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "wild-force-cole-red-ranger"
     ],
     "panel": "painel-wild-force-cole-red-ranger",
     "skins": []
@@ -797,7 +846,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "wild-force-max-blue-ranger"
     ],
     "panel": "painel-wild-force-max-blue-ranger",
     "skins": []
@@ -809,7 +859,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "wild-force-taylor-yellow-ranger"
     ],
     "panel": "painel-wild-force-taylor-yellow-ranger",
     "skins": []
@@ -821,7 +872,8 @@ G.RANGERTEAMS = [
     "color": "black",
     "body": "black",
     "packs": [
-     "body-black"
+     "body-black",
+     "wild-force-danny-black-ranger"
     ],
     "panel": "painel-wild-force-danny-black-ranger",
     "skins": []
@@ -834,7 +886,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-white"
+     "template-white",
+     "wild-force-alyssa-white-ranger"
     ],
     "panel": "painel-wild-force-alyssa-white-ranger",
     "skins": []
@@ -847,7 +900,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-silver"
+     "template-silver",
+     "wild-force-merrick-lunar-wolf-ranger"
     ],
     "panel": "painel-wild-force-merrick-lunar-wolf-ranger",
     "skins": []
@@ -865,7 +919,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "ninja-storm-shane-red-ranger"
     ],
     "panel": "painel-ninja-storm-shane-red-ranger",
     "skins": []
@@ -877,7 +932,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "ninja-storm-tori-blue-ranger"
     ],
     "panel": "painel-ninja-storm-tori-blue-ranger",
     "skins": []
@@ -889,7 +945,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "ninja-storm-dustin-yellow-ranger"
     ],
     "panel": "painel-ninja-storm-dustin-yellow-ranger",
     "skins": []
@@ -901,7 +958,8 @@ G.RANGERTEAMS = [
     "color": "green",
     "body": "green",
     "packs": [
-     "body-green"
+     "body-green",
+     "ninja-storm-cam-green-samurai-ranger"
     ],
     "panel": "painel-ninja-storm-cam-green-samurai-ranger",
     "skins": []
@@ -914,7 +972,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-navy"
+     "template-navy",
+     "ninja-storm-blake-navy-ranger"
     ],
     "panel": "painel-ninja-storm-blake-navy-ranger",
     "skins": []
@@ -927,7 +986,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-crimson"
+     "template-crimson",
+     "ninja-storm-hunter-crimson-ranger"
     ],
     "panel": "painel-ninja-storm-hunter-crimson-ranger",
     "skins": []
@@ -945,7 +1005,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "dino-thunder-conner-red-ranger"
     ],
     "panel": "painel-dino-thunder-conner-red-ranger",
     "skins": []
@@ -957,7 +1018,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "dino-thunder-ethan-blue-ranger"
     ],
     "panel": "painel-dino-thunder-ethan-blue-ranger",
     "skins": []
@@ -969,7 +1031,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "dino-thunder-kira-yellow-ranger"
     ],
     "panel": "painel-dino-thunder-kira-yellow-ranger",
     "skins": []
@@ -981,7 +1044,8 @@ G.RANGERTEAMS = [
     "color": "black",
     "body": "black",
     "packs": [
-     "body-black"
+     "body-black",
+     "dino-thunder-tommy-black-ranger"
     ],
     "panel": "painel-dino-thunder-tommy-black-ranger",
     "skins": []
@@ -994,7 +1058,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-white"
+     "template-white",
+     "dino-thunder-trent-white-ranger"
     ],
     "panel": "painel-dino-thunder-trent-white-ranger",
     "skins": []
@@ -1012,7 +1077,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "spd-jack-red-ranger"
     ],
     "panel": "painel-spd-jack-red-ranger",
     "skins": []
@@ -1024,7 +1090,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "spd-sky-blue-ranger"
     ],
     "panel": "painel-spd-sky-blue-ranger",
     "skins": []
@@ -1036,7 +1103,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "spd-z-yellow-ranger"
     ],
     "panel": "painel-spd-z-yellow-ranger",
     "skins": []
@@ -1048,7 +1116,8 @@ G.RANGERTEAMS = [
     "color": "pink",
     "body": "pink",
     "packs": [
-     "body-pink"
+     "body-pink",
+     "spd-syd-pink-ranger"
     ],
     "panel": "painel-spd-syd-pink-ranger",
     "skins": []
@@ -1060,7 +1129,8 @@ G.RANGERTEAMS = [
     "color": "black",
     "body": "black",
     "packs": [
-     "body-black"
+     "body-black",
+     "spd-doggie-shadow-ranger"
     ],
     "panel": "painel-spd-doggie-shadow-ranger",
     "skins": []
@@ -1072,7 +1142,8 @@ G.RANGERTEAMS = [
     "color": "green",
     "body": "green",
     "packs": [
-     "body-green"
+     "body-green",
+     "spd-bridge-green-ranger"
     ],
     "panel": "painel-spd-bridge-green-ranger",
     "skins": []
@@ -1085,7 +1156,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-white"
+     "template-white",
+     "spd-kat-kat-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1098,7 +1170,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-white"
+     "template-white",
+     "spd-nova-nova-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1111,7 +1184,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-white"
+     "template-white",
+     "spd-sam-omega-ranger"
     ],
     "panel": "painel-spd-sam-omega-ranger",
     "skins": []
@@ -1129,7 +1203,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "mystic-force-nick-red-ranger"
     ],
     "panel": "painel-mystic-force-nick-red-ranger",
     "skins": []
@@ -1141,7 +1216,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "mystic-force-madison-blue-ranger"
     ],
     "panel": "painel-mystic-force-madison-blue-ranger",
     "skins": []
@@ -1153,7 +1229,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "mystic-force-chip-yellow-ranger"
     ],
     "panel": "painel-mystic-force-chip-yellow-ranger",
     "skins": []
@@ -1165,7 +1242,8 @@ G.RANGERTEAMS = [
     "color": "pink",
     "body": "pink",
     "packs": [
-     "body-pink"
+     "body-pink",
+     "mystic-force-vida-pink-ranger"
     ],
     "panel": "painel-mystic-force-vida-pink-ranger",
     "skins": []
@@ -1177,7 +1255,8 @@ G.RANGERTEAMS = [
     "color": "green",
     "body": "green",
     "packs": [
-     "body-green"
+     "body-green",
+     "mystic-force-xander-green-ranger"
     ],
     "panel": "painel-mystic-force-xander-green-ranger",
     "skins": []
@@ -1190,7 +1269,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-white"
+     "template-white",
+     "mystic-force-udonna-white-ranger"
     ],
     "panel": "painel-mystic-force-udonna-white-ranger",
     "skins": []
@@ -1203,7 +1283,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-gold"
+     "template-gold",
+     "mystic-force-daggeron-solaris-knight"
     ],
     "panel": "painel-mystic-force-daggeron-solaris-knight",
     "skins": []
@@ -1216,7 +1297,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-purple"
+     "template-purple",
+     "mystic-force-leanbow-wolf-warrior"
     ],
     "panel": "painel-mystic-force-leanbow-wolf-warrior",
     "skins": []
@@ -1234,7 +1316,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "operation-overdrive-mack-red-ranger"
     ],
     "panel": "painel-operation-overdrive-mack-red-ranger",
     "skins": []
@@ -1246,7 +1329,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "operation-overdrive-dax-blue-ranger"
     ],
     "panel": "painel-operation-overdrive-dax-blue-ranger",
     "skins": []
@@ -1258,7 +1342,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "operation-overdrive-ronny-yellow-ranger"
     ],
     "panel": "painel-operation-overdrive-ronny-yellow-ranger",
     "skins": []
@@ -1270,7 +1355,8 @@ G.RANGERTEAMS = [
     "color": "pink",
     "body": "pink",
     "packs": [
-     "body-pink"
+     "body-pink",
+     "operation-overdrive-rose-pink-ranger"
     ],
     "panel": "painel-operation-overdrive-rose-pink-ranger",
     "skins": []
@@ -1282,7 +1368,8 @@ G.RANGERTEAMS = [
     "color": "black",
     "body": "black",
     "packs": [
-     "body-black"
+     "body-black",
+     "operation-overdrive-will-black-ranger"
     ],
     "panel": "painel-operation-overdrive-will-black-ranger",
     "skins": []
@@ -1295,7 +1382,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-silver"
+     "template-silver",
+     "operation-overdrive-tyzonn-mercury-ranger"
     ],
     "panel": "painel-operation-overdrive-tyzonn-mercury-ranger",
     "skins": []
@@ -1313,7 +1401,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "jungle-fury-casey-red-ranger"
     ],
     "panel": "painel-jungle-fury-casey-red-ranger",
     "skins": []
@@ -1325,7 +1414,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "jungle-fury-theo-blue-ranger"
     ],
     "panel": "painel-jungle-fury-theo-blue-ranger",
     "skins": []
@@ -1337,7 +1427,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "jungle-fury-lily-yellow-ranger"
     ],
     "panel": "painel-jungle-fury-lily-yellow-ranger",
     "skins": []
@@ -1349,7 +1440,8 @@ G.RANGERTEAMS = [
     "color": "black",
     "body": "black",
     "packs": [
-     "body-black"
+     "body-black",
+     "jungle-fury-swoop-bat-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1361,7 +1453,8 @@ G.RANGERTEAMS = [
     "color": "green",
     "body": "green",
     "packs": [
-     "body-green"
+     "body-green",
+     "jungle-fury-phant-elephant-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1374,7 +1467,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-white"
+     "template-white",
+     "jungle-fury-dominic-rhino-ranger"
     ],
     "panel": "painel-jungle-fury-dominic-rhino-ranger",
     "skins": []
@@ -1387,7 +1481,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-purple"
+     "template-purple",
+     "jungle-fury-rj-wolf-ranger"
     ],
     "panel": "painel-jungle-fury-rj-wolf-ranger",
     "skins": []
@@ -1400,7 +1495,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-aqua"
+     "template-aqua",
+     "jungle-fury-finn-shark-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1418,7 +1514,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "rpm-scott-red-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1430,7 +1527,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "rpm-flynn-blue-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1442,7 +1540,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "rpm-summer-yellow-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1454,7 +1553,8 @@ G.RANGERTEAMS = [
     "color": "black",
     "body": "black",
     "packs": [
-     "body-black"
+     "body-black",
+     "rpm-dillon-black-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1466,7 +1566,8 @@ G.RANGERTEAMS = [
     "color": "green",
     "body": "green",
     "packs": [
-     "body-green"
+     "body-green",
+     "rpm-ziggy-green-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1479,7 +1580,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-silver"
+     "template-silver",
+     "rpm-gemma-silver-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1492,7 +1594,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-gold"
+     "template-gold",
+     "rpm-gem-gold-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1510,7 +1613,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "samurai-jayden-red-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1522,7 +1626,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "samurai-kevin-blue-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1534,7 +1639,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "samurai-emily-yellow-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1546,7 +1652,8 @@ G.RANGERTEAMS = [
     "color": "pink",
     "body": "pink",
     "packs": [
-     "body-pink"
+     "body-pink",
+     "samurai-mia-pink-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1558,7 +1665,8 @@ G.RANGERTEAMS = [
     "color": "green",
     "body": "green",
     "packs": [
-     "body-green"
+     "body-green",
+     "samurai-mike-green-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1571,7 +1679,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-gold"
+     "template-gold",
+     "samurai-antonio-gold-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1589,7 +1698,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "super-samurai-jayden-red-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1601,7 +1711,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "super-samurai-lauren-red-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1613,7 +1724,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "super-samurai-kevin-blue-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1625,7 +1737,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "super-samurai-emily-yellow-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1637,7 +1750,8 @@ G.RANGERTEAMS = [
     "color": "pink",
     "body": "pink",
     "packs": [
-     "body-pink"
+     "body-pink",
+     "super-samurai-mia-pink-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1649,7 +1763,8 @@ G.RANGERTEAMS = [
     "color": "green",
     "body": "green",
     "packs": [
-     "body-green"
+     "body-green",
+     "super-samurai-mike-green-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1662,7 +1777,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-gold"
+     "template-gold",
+     "super-samurai-antonio-gold-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1680,7 +1796,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "megaforce-troy-red-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1692,7 +1809,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "megaforce-noah-blue-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1704,7 +1822,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "megaforce-gia-yellow-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1716,7 +1835,8 @@ G.RANGERTEAMS = [
     "color": "pink",
     "body": "pink",
     "packs": [
-     "body-pink"
+     "body-pink",
+     "megaforce-emma-pink-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1728,7 +1848,8 @@ G.RANGERTEAMS = [
     "color": "black",
     "body": "black",
     "packs": [
-     "body-black"
+     "body-black",
+     "megaforce-jake-black-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1741,7 +1862,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-silver"
+     "template-silver",
+     "megaforce-robo-knight-silver-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1759,7 +1881,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "super-megaforce-troy-red-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1771,7 +1894,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "super-megaforce-noah-blue-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1783,7 +1907,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "super-megaforce-gia-yellow-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1795,7 +1920,8 @@ G.RANGERTEAMS = [
     "color": "pink",
     "body": "pink",
     "packs": [
-     "body-pink"
+     "body-pink",
+     "super-megaforce-emma-pink-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1807,7 +1933,8 @@ G.RANGERTEAMS = [
     "color": "green",
     "body": "green",
     "packs": [
-     "body-green"
+     "body-green",
+     "super-megaforce-jake-green-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1820,7 +1947,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-silver"
+     "template-silver",
+     "super-megaforce-orion-silver-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1838,7 +1966,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "dino-charge-tyler-red-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1850,7 +1979,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "dino-charge-koda-blue-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1862,7 +1992,8 @@ G.RANGERTEAMS = [
     "color": "pink",
     "body": "pink",
     "packs": [
-     "body-pink"
+     "body-pink",
+     "dino-charge-shelby-pink-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1874,7 +2005,8 @@ G.RANGERTEAMS = [
     "color": "black",
     "body": "black",
     "packs": [
-     "body-black"
+     "body-black",
+     "dino-charge-chase-black-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1886,7 +2018,8 @@ G.RANGERTEAMS = [
     "color": "green",
     "body": "green",
     "packs": [
-     "body-green"
+     "body-green",
+     "dino-charge-riley-green-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1899,7 +2032,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-gold"
+     "template-gold",
+     "dino-charge-ivan-gold-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1912,7 +2046,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-purple"
+     "template-purple",
+     "dino-charge-kendall-purple-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1925,7 +2060,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-graphite"
+     "template-graphite",
+     "dino-charge-phillip-graphite-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1943,7 +2079,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "dino-super-charge-tyler-red-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1955,7 +2092,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "dino-super-charge-koda-blue-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1967,7 +2105,8 @@ G.RANGERTEAMS = [
     "color": "pink",
     "body": "pink",
     "packs": [
-     "body-pink"
+     "body-pink",
+     "dino-super-charge-shelby-pink-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1979,7 +2118,8 @@ G.RANGERTEAMS = [
     "color": "black",
     "body": "black",
     "packs": [
-     "body-black"
+     "body-black",
+     "dino-super-charge-chase-black-ranger"
     ],
     "panel": null,
     "skins": []
@@ -1991,7 +2131,8 @@ G.RANGERTEAMS = [
     "color": "green",
     "body": "green",
     "packs": [
-     "body-green"
+     "body-green",
+     "dino-super-charge-riley-green-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2004,7 +2145,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-silver"
+     "template-silver",
+     "dino-super-charge-zenowing-silver-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2017,7 +2159,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-gold"
+     "template-gold",
+     "dino-super-charge-ivan-gold-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2030,7 +2173,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-purple"
+     "template-purple",
+     "dino-super-charge-kendall-purple-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2043,7 +2187,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-graphite"
+     "template-graphite",
+     "dino-super-charge-phillip-graphite-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2056,7 +2201,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-aqua"
+     "template-aqua",
+     "dino-super-charge-james-aqua-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2074,7 +2220,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "ninja-steel-brody-red-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2086,7 +2233,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "ninja-steel-preston-blue-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2098,7 +2246,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "ninja-steel-calvin-yellow-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2110,7 +2259,8 @@ G.RANGERTEAMS = [
     "color": "pink",
     "body": "pink",
     "packs": [
-     "body-pink"
+     "body-pink",
+     "ninja-steel-sarah-pink-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2123,7 +2273,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-white"
+     "template-white",
+     "ninja-steel-hayley-white-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2136,7 +2287,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-gold"
+     "template-gold",
+     "ninja-steel-levi-gold-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2154,7 +2306,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "super-ninja-steel-brody-red-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2166,7 +2319,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "super-ninja-steel-preston-blue-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2178,7 +2332,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "super-ninja-steel-calvin-yellow-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2190,7 +2345,8 @@ G.RANGERTEAMS = [
     "color": "pink",
     "body": "pink",
     "packs": [
-     "body-pink"
+     "body-pink",
+     "super-ninja-steel-sarah-pink-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2203,7 +2359,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-white"
+     "template-white",
+     "super-ninja-steel-hayley-white-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2216,7 +2373,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-gold"
+     "template-gold",
+     "super-ninja-steel-levi-gold-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2234,7 +2392,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "beast-morphers-devon-red-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2246,7 +2405,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "beast-morphers-ravi-blue-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2258,7 +2418,8 @@ G.RANGERTEAMS = [
     "color": "yellow",
     "body": "yellow",
     "packs": [
-     "body-yellow"
+     "body-yellow",
+     "beast-morphers-zoey-yellow-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2271,7 +2432,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-silver"
+     "template-silver",
+     "beast-morphers-steel-silver-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2284,7 +2446,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-gold"
+     "template-gold",
+     "beast-morphers-nate-gold-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2302,7 +2465,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "dino-fury-zayto-red-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2314,7 +2478,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "dino-fury-ollie-blue-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2326,7 +2491,8 @@ G.RANGERTEAMS = [
     "color": "pink",
     "body": "pink",
     "packs": [
-     "body-pink"
+     "body-pink",
+     "dino-fury-amelia-pink-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2338,7 +2504,8 @@ G.RANGERTEAMS = [
     "color": "black",
     "body": "black",
     "packs": [
-     "body-black"
+     "body-black",
+     "dino-fury-javi-black-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2350,7 +2517,8 @@ G.RANGERTEAMS = [
     "color": "green",
     "body": "green",
     "packs": [
-     "body-green"
+     "body-green",
+     "dino-fury-izzy-green-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2363,7 +2531,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-gold"
+     "template-gold",
+     "dino-fury-aiyon-gold-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2381,7 +2550,8 @@ G.RANGERTEAMS = [
     "color": "red",
     "body": "red",
     "packs": [
-     "body-red"
+     "body-red",
+     "cosmic-fury-amelia-red-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2393,7 +2563,8 @@ G.RANGERTEAMS = [
     "color": "blue",
     "body": "blue",
     "packs": [
-     "body-blue"
+     "body-blue",
+     "cosmic-fury-ollie-blue-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2405,7 +2576,8 @@ G.RANGERTEAMS = [
     "color": "black",
     "body": "black",
     "packs": [
-     "body-black"
+     "body-black",
+     "cosmic-fury-heckyl-dark-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2417,7 +2589,8 @@ G.RANGERTEAMS = [
     "color": "black",
     "body": "black",
     "packs": [
-     "body-black"
+     "body-black",
+     "cosmic-fury-javi-black-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2429,7 +2602,8 @@ G.RANGERTEAMS = [
     "color": "green",
     "body": "green",
     "packs": [
-     "body-green"
+     "body-green",
+     "cosmic-fury-izzy-green-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2442,7 +2616,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-white"
+     "template-white",
+     "cosmic-fury-zayto-zenith-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2455,7 +2630,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-gold"
+     "template-gold",
+     "cosmic-fury-aiyon-gold-ranger"
     ],
     "panel": null,
     "skins": []
@@ -2468,7 +2644,8 @@ G.RANGERTEAMS = [
     "body": "red",
     "packs": [
      "body-red",
-     "template-orange"
+     "template-orange",
+     "cosmic-fury-fern-orange-ranger"
     ],
     "panel": null,
     "skins": []

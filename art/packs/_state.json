@@ -1,4 +1,44 @@
 {
+"alien-rangers-aurico-red-ranger": {
+"empty": false,
+"key": "1656136bed2e407c5bd08edac43f0bfff5220330"
+},
+"alien-rangers-cestro-blue-ranger": {
+"empty": false,
+"key": "eb75779be4bf866ed9003d4c921fce73f0c8127f"
+},
+"alien-rangers-corcus-black-ranger": {
+"empty": false,
+"key": "bf8827835ce71597ceb020ebb5a81992fb0be9c5"
+},
+"alien-rangers-delphine-white-ranger": {
+"empty": false,
+"key": "5b4891bcb10642cf8550d6e4d88688daae72963e"
+},
+"alien-rangers-tideus-yellow-ranger": {
+"empty": false,
+"key": "fba152fa2f1bb5b747512c2253d5637d22fe46fb"
+},
+"beast-morphers-devon-red-ranger": {
+"empty": false,
+"key": "46f56d15d3a67670812ff0fcee33c5bfe9c95df1"
+},
+"beast-morphers-nate-gold-ranger": {
+"empty": false,
+"key": "c301b174d9c6e2eba0aea7a415577f8cb03d5b81"
+},
+"beast-morphers-ravi-blue-ranger": {
+"empty": false,
+"key": "8c449e7463b8f7187fa0b3f3fc68e3feac325466"
+},
+"beast-morphers-steel-silver-ranger": {
+"empty": false,
+"key": "74831caf7d35b86a3b410f29e2999f0badc73dd8"
+},
+"beast-morphers-zoey-yellow-ranger": {
+"empty": false,
+"key": "d2334a67a9a5a978830ac73782cfcb6cb0445444"
+},
 "body-black": {
 "empty": false,
 "key": "774f6205db490d7edfd984f8affe928cb7307023"
@@ -23,6 +63,286 @@
 "empty": false,
 "key": "5b14f8392b559b9860c298c796ca7ab8f2ec9be0"
 },
+"cosmic-fury-aiyon-gold-ranger": {
+"empty": false,
+"key": "17fa51002f0a32179397f62f8ed0924b09987771"
+},
+"cosmic-fury-amelia-red-ranger": {
+"empty": false,
+"key": "4887fd1cfee305a68d47ee271f179995ca2bffdf"
+},
+"cosmic-fury-fern-orange-ranger": {
+"empty": false,
+"key": "e5b85511da35491869e3d9ad5cae1d397b8371c3"
+},
+"cosmic-fury-heckyl-dark-ranger": {
+"empty": false,
+"key": "27dbea052c08a98df140876cb69e992cc2c8a0b5"
+},
+"cosmic-fury-izzy-green-ranger": {
+"empty": false,
+"key": "efb58ebbecc9d4ff1f45991b818342ee84688dd1"
+},
+"cosmic-fury-javi-black-ranger": {
+"empty": false,
+"key": "5ce4d28de1a671854717e01cab29f25267bce439"
+},
+"cosmic-fury-ollie-blue-ranger": {
+"empty": false,
+"key": "d48508986e5e246e22e0cb0fe0b708658d3f68df"
+},
+"cosmic-fury-zayto-zenith-ranger": {
+"empty": false,
+"key": "d0ec4a901edd98ceb20b7bcbdf3961a55eaa30c3"
+},
+"dino-charge-chase-black-ranger": {
+"empty": false,
+"key": "db5fd811164adc8c6592fc7e94e85ccdc287dffa"
+},
+"dino-charge-ivan-gold-ranger": {
+"empty": false,
+"key": "abc00c049a295fdce13fa7b0197f08262331c4a4"
+},
+"dino-charge-kendall-purple-ranger": {
+"empty": false,
+"key": "b45a52d85cb39d4de8f7ad90a86aa8cc460c5e59"
+},
+"dino-charge-koda-blue-ranger": {
+"empty": false,
+"key": "5f7647e86aa0597b252687b523b90b0ac103f994"
+},
+"dino-charge-phillip-graphite-ranger": {
+"empty": false,
+"key": "81ec593cf6dd8bc987328f484b797c63ba625141"
+},
+"dino-charge-riley-green-ranger": {
+"empty": false,
+"key": "4f806a362363697b82ba97772d9b7ee266bd9810"
+},
+"dino-charge-shelby-pink-ranger": {
+"empty": false,
+"key": "1452b6e780d97bc12d8974d46ccbcb06fe715f69"
+},
+"dino-charge-tyler-red-ranger": {
+"empty": false,
+"key": "3dca68a52fb4d4d9c8732e2b0c98ae27f6b6c627"
+},
+"dino-fury-aiyon-gold-ranger": {
+"empty": false,
+"key": "71fe63f9139cbe1e1ae7a74794a4d2639b427e51"
+},
+"dino-fury-amelia-pink-ranger": {
+"empty": false,
+"key": "09d25853531be11bcc0c77fd71d3c07d3f0d6a8c"
+},
+"dino-fury-izzy-green-ranger": {
+"empty": false,
+"key": "03dba5c70113e91dcc06231b5bc134f7829696a1"
+},
+"dino-fury-javi-black-ranger": {
+"empty": false,
+"key": "a1d0e9c524fd22597e268af5fffa696c97a21a24"
+},
+"dino-fury-ollie-blue-ranger": {
+"empty": false,
+"key": "cdb73debc8cbd73d5e878e5737c06c137034da4d"
+},
+"dino-fury-zayto-red-ranger": {
+"empty": false,
+"key": "e4b53b63ffed182701935feac52296edb12d26ec"
+},
+"dino-super-charge-chase-black-ranger": {
+"empty": false,
+"key": "db5fd811164adc8c6592fc7e94e85ccdc287dffa"
+},
+"dino-super-charge-ivan-gold-ranger": {
+"empty": false,
+"key": "abc00c049a295fdce13fa7b0197f08262331c4a4"
+},
+"dino-super-charge-james-aqua-ranger": {
+"empty": false,
+"key": "e8b3de7d46359eb9303d113173b3d288218970c3"
+},
+"dino-super-charge-kendall-purple-ranger": {
+"empty": false,
+"key": "b45a52d85cb39d4de8f7ad90a86aa8cc460c5e59"
+},
+"dino-super-charge-koda-blue-ranger": {
+"empty": false,
+"key": "5f7647e86aa0597b252687b523b90b0ac103f994"
+},
+"dino-super-charge-phillip-graphite-ranger": {
+"empty": false,
+"key": "81ec593cf6dd8bc987328f484b797c63ba625141"
+},
+"dino-super-charge-riley-green-ranger": {
+"empty": false,
+"key": "4f806a362363697b82ba97772d9b7ee266bd9810"
+},
+"dino-super-charge-shelby-pink-ranger": {
+"empty": false,
+"key": "1452b6e780d97bc12d8974d46ccbcb06fe715f69"
+},
+"dino-super-charge-tyler-red-ranger": {
+"empty": false,
+"key": "3dca68a52fb4d4d9c8732e2b0c98ae27f6b6c627"
+},
+"dino-super-charge-zenowing-silver-ranger": {
+"empty": false,
+"key": "4f2dbde782ce76f17030823d3fb18dae556dfc26"
+},
+"dino-thunder-conner-red-ranger": {
+"empty": false,
+"key": "ada013bdae6c01e27f4d5ddc20eae9f63d20be69"
+},
+"dino-thunder-ethan-blue-ranger": {
+"empty": false,
+"key": "a803fcdaef6955fbe1b9bb91b521c003c3849c97"
+},
+"dino-thunder-kira-yellow-ranger": {
+"empty": false,
+"key": "e7aa87ee00c1262b6a44673e27999006fa03f7fa"
+},
+"dino-thunder-tommy-black-ranger": {
+"empty": false,
+"key": "ef0e589db8c4845b0067b1faae20da2dd0deda24"
+},
+"dino-thunder-trent-white-ranger": {
+"empty": false,
+"key": "5d322c6bfbc04dba96c47984c1a2bdca75fbbd93"
+},
+"in-space-andros-red-ranger": {
+"empty": false,
+"key": "751b959b2bfdd1a1b0d9b8748c63f0f3da6e2dd2"
+},
+"in-space-ashley-yellow-ranger": {
+"empty": false,
+"key": "92a110d89c5f5d607fb3088ff4d5009ced02546a"
+},
+"in-space-carlos-black-ranger": {
+"empty": false,
+"key": "a496b73ca10c37d4ba412b3cd8e8c12d971f0f17"
+},
+"in-space-cassie-pink-ranger": {
+"empty": false,
+"key": "dd2812ea7ad1abde87b0c8827f0be292c1d1e82c"
+},
+"in-space-tj-blue-ranger": {
+"empty": false,
+"key": "d833bd86ac34c0fb82b5db5d1f9f719d692ee49c"
+},
+"in-space-zhane-silver-ranger": {
+"empty": false,
+"key": "0760e739a0c4dd5ab365cb1814a8e5eb30b3d1f4"
+},
+"jungle-fury-casey-red-ranger": {
+"empty": false,
+"key": "944ae549bd4352ba3ddff34531fa145693a3f0f7"
+},
+"jungle-fury-dominic-rhino-ranger": {
+"empty": false,
+"key": "6370e0f6c71ac7528497cbf793da27978a249e4c"
+},
+"jungle-fury-finn-shark-ranger": {
+"empty": false,
+"key": "e4b076dc2811a696484206bbf89f6e1abe871b58"
+},
+"jungle-fury-lily-yellow-ranger": {
+"empty": false,
+"key": "2de7ebb9e52669f079dc6c7a6dd2f52afc682ca9"
+},
+"jungle-fury-phant-elephant-ranger": {
+"empty": false,
+"key": "a6c26ae74ae1356d15b3078d5b9aac6205780a33"
+},
+"jungle-fury-rj-wolf-ranger": {
+"empty": false,
+"key": "80191e8a2f8f8451872113da006177cb4c475f16"
+},
+"jungle-fury-swoop-bat-ranger": {
+"empty": false,
+"key": "ef1b386a43cb6063329a182db5e1dd620641ae30"
+},
+"jungle-fury-theo-blue-ranger": {
+"empty": false,
+"key": "94e2cdd480b933f46cff4d753f67e0870602cbcc"
+},
+"lightspeed-rescue-carter-red-ranger": {
+"empty": false,
+"key": "00f13d61c4172ee7b0107c7fd4eeb27358d7904b"
+},
+"lightspeed-rescue-chad-blue-ranger": {
+"empty": false,
+"key": "cdfdec72706190e19719b41b54b9755759b3060e"
+},
+"lightspeed-rescue-dana-pink-ranger": {
+"empty": false,
+"key": "186cf64d58c87c391b8f69c3974e16967f8b4489"
+},
+"lightspeed-rescue-joel-green-ranger": {
+"empty": false,
+"key": "cd1d1755e7bb430fc34f744bbab56fc588246dfe"
+},
+"lightspeed-rescue-kelsey-yellow-ranger": {
+"empty": false,
+"key": "0ed714d14808396bce9f99145500ad99731e61e6"
+},
+"lightspeed-rescue-ryan-titanium-ranger": {
+"empty": false,
+"key": "e07b300d06c595510793498a704116015f8ddf80"
+},
+"lost-galaxy-damon-green-ranger": {
+"empty": false,
+"key": "19295dbd0b0347ed9db9743310531b4a3e15c81b"
+},
+"lost-galaxy-kai-blue-ranger": {
+"empty": false,
+"key": "9131bd94966e46d66e726ab2bf4c42f2d4266492"
+},
+"lost-galaxy-karone-pink-ranger": {
+"empty": false,
+"key": "155208eb730e4433a5d518402d0dc1c9f981f25c"
+},
+"lost-galaxy-kendrix-pink-ranger": {
+"empty": false,
+"key": "155208eb730e4433a5d518402d0dc1c9f981f25c"
+},
+"lost-galaxy-leo-red-ranger": {
+"empty": false,
+"key": "d77edd0082a9d4553ac8d399b98f0ae350c37ba7"
+},
+"lost-galaxy-maya-yellow-ranger": {
+"empty": false,
+"key": "9dfe4edf1374934176cdec90a52549bdc9553889"
+},
+"lost-galaxy-mike-magna-defender": {
+"empty": false,
+"key": "2386c0eb89b3e2222d2f3bc7cfebde0b9f93840e"
+},
+"megaforce-emma-pink-ranger": {
+"empty": false,
+"key": "acde294dc2aa9e6ad4bee4f8020af6088e531d77"
+},
+"megaforce-gia-yellow-ranger": {
+"empty": false,
+"key": "80a61f1c80e8da90510b9ede0f037aacec98d66a"
+},
+"megaforce-jake-black-ranger": {
+"empty": false,
+"key": "aea1d7a7da3243dd931c581880348286c35841ec"
+},
+"megaforce-noah-blue-ranger": {
+"empty": false,
+"key": "ee379882c1ccbe6beff2ad625f735c76c03164fd"
+},
+"megaforce-robo-knight-silver-ranger": {
+"empty": false,
+"key": "414dd20d1004954221472279e72291c75f979567"
+},
+"megaforce-troy-red-ranger": {
+"empty": false,
+"key": "a1c66bf7e3595e1229074864e2ff2d6ba2f1b769"
+},
 "mighty-morphin-jason-red-ranger--dragon-armor": {
 "empty": false,
 "key": "b0a133013bd6145e8518527950ca5a6b56d7b454"
@@ -30,6 +350,110 @@
 "mighty-morphin-tommy-white-ranger": {
 "empty": false,
 "key": "abf68140198320792dcc0027f1b9310bdd9818d6"
+},
+"mystic-force-chip-yellow-ranger": {
+"empty": false,
+"key": "ddb4cc3cd44d58f6cf338d187f4285686dfd4c61"
+},
+"mystic-force-daggeron-solaris-knight": {
+"empty": false,
+"key": "598a43eb7ba7f1da980d6ac1d06f54bc4e86ceac"
+},
+"mystic-force-leanbow-wolf-warrior": {
+"empty": false,
+"key": "8ddf766b56f6055ec02fbd426579bfe2e151829a"
+},
+"mystic-force-madison-blue-ranger": {
+"empty": false,
+"key": "ee08f33962636ebefd73230afacdcbebf028fd50"
+},
+"mystic-force-nick-red-ranger": {
+"empty": false,
+"key": "a448e5f0b238fe121c3332a82bc13f3269e6f3b5"
+},
+"mystic-force-udonna-white-ranger": {
+"empty": false,
+"key": "c7c88923013a72ad82e4e029debad2c6308dc65e"
+},
+"mystic-force-vida-pink-ranger": {
+"empty": false,
+"key": "6223aa14ac9b8be8e7fd01c5cb7f297f5511de68"
+},
+"mystic-force-xander-green-ranger": {
+"empty": false,
+"key": "471f6d2068f0b371d10cbe5af1f156e2cb77c64e"
+},
+"ninja-steel-brody-red-ranger": {
+"empty": false,
+"key": "379b9e925f182acc744b94fae9edbb56af0e354f"
+},
+"ninja-steel-calvin-yellow-ranger": {
+"empty": false,
+"key": "0cdb22c635f50760abf4ae3536ba71892d7b3941"
+},
+"ninja-steel-hayley-white-ranger": {
+"empty": false,
+"key": "daa2ef7ac382aec95c5ff6ca04ba4151624f1a6d"
+},
+"ninja-steel-levi-gold-ranger": {
+"empty": false,
+"key": "77ed97024065490c1a1e7813657da4af20a4af41"
+},
+"ninja-steel-preston-blue-ranger": {
+"empty": false,
+"key": "82e564dd982338c9319bebac92bd06382cbec49a"
+},
+"ninja-steel-sarah-pink-ranger": {
+"empty": false,
+"key": "a28cf4173205f4b040966d64a9e3ea9606415b57"
+},
+"ninja-storm-blake-navy-ranger": {
+"empty": false,
+"key": "6641e4f14ba2ac05c6043088b1cff24545219b81"
+},
+"ninja-storm-cam-green-samurai-ranger": {
+"empty": false,
+"key": "75a8830ca1a8b07085af5ef0a8e9733c3ee325c5"
+},
+"ninja-storm-dustin-yellow-ranger": {
+"empty": false,
+"key": "d9b15d3b047e0b3f9fe944bfcaa3c6d10bfa547b"
+},
+"ninja-storm-hunter-crimson-ranger": {
+"empty": false,
+"key": "cc94bbb1ce31f21d8bf41510253696ae4b2603ac"
+},
+"ninja-storm-shane-red-ranger": {
+"empty": false,
+"key": "845d8dfaa1bc878d5b3ab3c4faf62816e918d2ce"
+},
+"ninja-storm-tori-blue-ranger": {
+"empty": false,
+"key": "c3e352b620efc211808045491b19173a0353b6e1"
+},
+"operation-overdrive-dax-blue-ranger": {
+"empty": false,
+"key": "a8992ccfe6c79b11944d709b322c041f69b3fe13"
+},
+"operation-overdrive-mack-red-ranger": {
+"empty": false,
+"key": "05ca76a1930faf074c4e2e27292a7e6fab4ff76e"
+},
+"operation-overdrive-ronny-yellow-ranger": {
+"empty": false,
+"key": "c37fa52dbb9bb69cc9cab1ef66b71d943c6468fb"
+},
+"operation-overdrive-rose-pink-ranger": {
+"empty": false,
+"key": "3b09813e0a248e483b2c58b396f43771dc746418"
+},
+"operation-overdrive-tyzonn-mercury-ranger": {
+"empty": false,
+"key": "2bd14d975342583153d828d49a7de572e971f5ef"
+},
+"operation-overdrive-will-black-ranger": {
+"empty": false,
+"key": "6b20b654be5e8ee902a14eb4d7798eeb98490a91"
 },
 "painel-alien-rangers-aurico-red-ranger": {
 "empty": false,
@@ -423,6 +847,170 @@
 "empty": false,
 "key": "fd5b59a4a54d1a473c589a6ebad1232435fe5f5c"
 },
+"rpm-dillon-black-ranger": {
+"empty": false,
+"key": "703a48c066e1cdc046d32ca1c5bbbbf5827d3469"
+},
+"rpm-flynn-blue-ranger": {
+"empty": false,
+"key": "e9379249e498b33479393ceae9fe8ccf6744c6da"
+},
+"rpm-gem-gold-ranger": {
+"empty": false,
+"key": "0fbca8dbb2b70d77f43378fd15156719f1eff5cc"
+},
+"rpm-gemma-silver-ranger": {
+"empty": false,
+"key": "a3412eb3603fd0df902173ab6ac99073dc653dc3"
+},
+"rpm-scott-red-ranger": {
+"empty": false,
+"key": "071fd769d60cc4bb357dba9ce01992781884b82f"
+},
+"rpm-summer-yellow-ranger": {
+"empty": false,
+"key": "b219b062d5dc9e9df87afdc7b74c9896ae2889ff"
+},
+"rpm-ziggy-green-ranger": {
+"empty": false,
+"key": "63585ddbccdae33d040ada506e023e67fb98ddcb"
+},
+"samurai-antonio-gold-ranger": {
+"empty": false,
+"key": "0842e04fc0bb7852db9e117953dc2a3a3fedfb3c"
+},
+"samurai-emily-yellow-ranger": {
+"empty": false,
+"key": "c6c85b6391d3e5384e0f0e8eb2155f2a82ed5560"
+},
+"samurai-jayden-red-ranger": {
+"empty": false,
+"key": "886d2acd7aac16813832ad8ec19a7a0c561e9362"
+},
+"samurai-kevin-blue-ranger": {
+"empty": false,
+"key": "cd5a9693fefd61c9dbd0ca2709061d705cb2420f"
+},
+"samurai-mia-pink-ranger": {
+"empty": false,
+"key": "f5791ac7370158af542ee78833880604eef3003b"
+},
+"samurai-mike-green-ranger": {
+"empty": false,
+"key": "f1c01df824e457b16e4ff1b6ff65d62a18ac644b"
+},
+"spd-bridge-green-ranger": {
+"empty": false,
+"key": "b0b18c45d5f491bbbf5f6cb0d3e719e1157fc9a8"
+},
+"spd-doggie-shadow-ranger": {
+"empty": false,
+"key": "7bb723fdf09702a580c570194c34d31f3d2699dc"
+},
+"spd-jack-red-ranger": {
+"empty": false,
+"key": "914f9a446e3bfd8731a354fe48e184e4b51d594e"
+},
+"spd-kat-kat-ranger": {
+"empty": false,
+"key": "de31063534ca006271b10fe4f8ae5398a7f652a2"
+},
+"spd-nova-nova-ranger": {
+"empty": false,
+"key": "36131497306bc82af751a3ef2435ec98f612ad91"
+},
+"spd-sam-omega-ranger": {
+"empty": false,
+"key": "8dd162a73dae7aaa161e1cc21c4280c454a214ad"
+},
+"spd-sky-blue-ranger": {
+"empty": false,
+"key": "bc1a621a757fc007ab63e3f37581279a637bbb05"
+},
+"spd-syd-pink-ranger": {
+"empty": false,
+"key": "07d9b777875f9392fba27a9ac44c816497fb6bd1"
+},
+"spd-z-yellow-ranger": {
+"empty": false,
+"key": "88ced2a253451f248f734659159cc2c8dd2acabe"
+},
+"super-megaforce-emma-pink-ranger": {
+"empty": false,
+"key": "92675806721f8799c521356acf79814b9122d155"
+},
+"super-megaforce-gia-yellow-ranger": {
+"empty": false,
+"key": "bc9699b1f651d3ed1f17cd7e629fc9237ec9a4e2"
+},
+"super-megaforce-jake-green-ranger": {
+"empty": false,
+"key": "23c314fc50989de009e864c248f5e354237cbe8a"
+},
+"super-megaforce-noah-blue-ranger": {
+"empty": false,
+"key": "b5415f4318ca9a2510d6bc74bcab5cc07603915d"
+},
+"super-megaforce-orion-silver-ranger": {
+"empty": false,
+"key": "9148121181e2bb23b75a9eb73f19cc575040189b"
+},
+"super-megaforce-troy-red-ranger": {
+"empty": false,
+"key": "a2a77a9176d3c3b91519a37e4ee92b62b840c01b"
+},
+"super-ninja-steel-brody-red-ranger": {
+"empty": false,
+"key": "379b9e925f182acc744b94fae9edbb56af0e354f"
+},
+"super-ninja-steel-calvin-yellow-ranger": {
+"empty": false,
+"key": "0cdb22c635f50760abf4ae3536ba71892d7b3941"
+},
+"super-ninja-steel-hayley-white-ranger": {
+"empty": false,
+"key": "daa2ef7ac382aec95c5ff6ca04ba4151624f1a6d"
+},
+"super-ninja-steel-levi-gold-ranger": {
+"empty": false,
+"key": "77ed97024065490c1a1e7813657da4af20a4af41"
+},
+"super-ninja-steel-preston-blue-ranger": {
+"empty": false,
+"key": "82e564dd982338c9319bebac92bd06382cbec49a"
+},
+"super-ninja-steel-sarah-pink-ranger": {
+"empty": false,
+"key": "a28cf4173205f4b040966d64a9e3ea9606415b57"
+},
+"super-samurai-antonio-gold-ranger": {
+"empty": false,
+"key": "131b7561776db1704f4a1581317a84fbfaa9c01d"
+},
+"super-samurai-emily-yellow-ranger": {
+"empty": false,
+"key": "2a558351f40dd75b202f6e4152b41f892822399e"
+},
+"super-samurai-jayden-red-ranger": {
+"empty": false,
+"key": "eab421024b7a452fc344fb36e84585732fbc804f"
+},
+"super-samurai-kevin-blue-ranger": {
+"empty": false,
+"key": "d97b1f1c17b55584f1e0f89871296a798e6a0bf0"
+},
+"super-samurai-lauren-red-ranger": {
+"empty": false,
+"key": "eab421024b7a452fc344fb36e84585732fbc804f"
+},
+"super-samurai-mia-pink-ranger": {
+"empty": false,
+"key": "fd399d2c4b564707ac615e4183364d90b55a72f1"
+},
+"super-samurai-mike-green-ranger": {
+"empty": false,
+"key": "c0044ab787a2427a971ffea4746f59361105d82b"
+},
 "template-aqua": {
 "empty": false,
 "key": "b3f79cecd6a875bf76fd772c4eb1c97f261b7696"
@@ -482,5 +1070,125 @@
 "template-yellow": {
 "empty": true,
 "key": "c7daa9f5bad3461a340ae91a627b66578e037ced"
+},
+"time-force-eric-quantum-ranger": {
+"empty": false,
+"key": "369ff7c446898f77d1b3be19f04885e55c22c0cd"
+},
+"time-force-jen-pink-ranger": {
+"empty": false,
+"key": "d58b8bbc50efc88529881835d9c1e1417b47635c"
+},
+"time-force-katie-yellow-ranger": {
+"empty": false,
+"key": "c83edc61d1b8258ace929192abf14a1998532d10"
+},
+"time-force-lucas-blue-ranger": {
+"empty": false,
+"key": "745342342a05c6acdb243abe300f0684a49b2775"
+},
+"time-force-trip-green-ranger": {
+"empty": false,
+"key": "ad04eb9c0f6cbeddc397857a98a29ed088b67adf"
+},
+"time-force-wes-red-ranger": {
+"empty": false,
+"key": "8586bb480aab6687b2c4a1c3b39d515f89c44b79"
+},
+"turbo-adam-green-ranger": {
+"empty": false,
+"key": "7db5fe6cc06cdb236460892b7679f7ee6adb6bb3"
+},
+"turbo-ashley-yellow-ranger": {
+"empty": false,
+"key": "07eef61d16538c25636ea45a61be778f0ada2f44"
+},
+"turbo-blue-senturion-blue-ranger": {
+"empty": false,
+"key": "7ead3c097079612cc66f55c6c5c7a3298da70567"
+},
+"turbo-carlos-green-ranger": {
+"empty": false,
+"key": "7db5fe6cc06cdb236460892b7679f7ee6adb6bb3"
+},
+"turbo-cassie-pink-ranger": {
+"empty": false,
+"key": "046362954bbf2ac6df35189d40b26ec321614bd6"
+},
+"turbo-justin-blue-ranger": {
+"empty": false,
+"key": "94784fb66446519245f4156314f31eeef19f35d3"
+},
+"turbo-katherine-pink-ranger": {
+"empty": false,
+"key": "046362954bbf2ac6df35189d40b26ec321614bd6"
+},
+"turbo-phantom-black-ranger": {
+"empty": false,
+"key": "3397528660a0c4a76e607f5ae50320fca0c63a05"
+},
+"turbo-tanya-yellow-ranger": {
+"empty": false,
+"key": "07eef61d16538c25636ea45a61be778f0ada2f44"
+},
+"turbo-tj-red-ranger": {
+"empty": false,
+"key": "91fc45444949fa16c361f716ed889c00fb03503f"
+},
+"turbo-tommy-red-ranger": {
+"empty": false,
+"key": "91fc45444949fa16c361f716ed889c00fb03503f"
+},
+"wild-force-alyssa-white-ranger": {
+"empty": false,
+"key": "1ba76d0702ebafb9b8309076cc6affc1fa40403b"
+},
+"wild-force-cole-red-ranger": {
+"empty": false,
+"key": "5422b7e5171751843ab27b198150a7a74775e82b"
+},
+"wild-force-danny-black-ranger": {
+"empty": false,
+"key": "039da91b10ef5833ea5c4cc71a57bc45a63cf096"
+},
+"wild-force-max-blue-ranger": {
+"empty": false,
+"key": "b1755077e3a1237acbf33382ba6f340563e3c30f"
+},
+"wild-force-merrick-lunar-wolf-ranger": {
+"empty": false,
+"key": "99c5a0586c5af3d8ccdee6fd4281a0462189af12"
+},
+"wild-force-taylor-yellow-ranger": {
+"empty": false,
+"key": "02341e52dc8718a803a54ce4f079a85f2b0f5c1b"
+},
+"zeo-adam-green-ranger": {
+"empty": false,
+"key": "9eb901c9c17969af0076e5ea46759c71b1c1e5ec"
+},
+"zeo-jason-gold-ranger": {
+"empty": false,
+"key": "567f48c1627c606f46d3c51b3e457ab6c3287ff3"
+},
+"zeo-katherine-pink-ranger": {
+"empty": false,
+"key": "fe6b8535e234d39df04120e63af2bfd93e4b12bb"
+},
+"zeo-rocky-blue-ranger": {
+"empty": false,
+"key": "8227c648b1085750039a11291259eda4a15d478b"
+},
+"zeo-tanya-yellow-ranger": {
+"empty": false,
+"key": "df2729de0ef513d28ea74fec1ce1426ee5e1ca80"
+},
+"zeo-tommy-red-ranger": {
+"empty": false,
+"key": "ece4933d987b0bec1eb2d61a00633b8551fbdbc1"
+},
+"zeo-trey-gold-ranger": {
+"empty": false,
+"key": "567f48c1627c606f46d3c51b3e457ab6c3287ff3"
 }
 }
