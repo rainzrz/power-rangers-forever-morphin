@@ -184,9 +184,33 @@ def fit(F, vis='k'):
     return G
 
 
+SHINE = '#08080c #20222c #4a4e60 #4a4e60'  # the reflection on a black visor
+
+
+def glint(f, G):
+    """a soft reflection, two or three dark grey pixels (letter !), on the upper left of a visor that is all black; helmets that
+    already have a grey one (letters q and #), or shine=False, stay as they are"""
+    if f.get('shine') is False: return G
+    if 'q' in f.get('ramps', {}): f['ramps'] = {**f['ramps'], 'q': SHINE}
+    if np.isin(G, ['q', '#', '!']).any(): return G
+    own = f.get('ramps', {}); black = [k for k in np.unique(G) if k not in '.dl' and k != f['helmet'] and (max(hx(own[k].split()[2])) if k in own else int(RAMP[k][2].max())) <= 32]
+    m = np.isin(G, black); m[:5] = False; m[12:] = False; lab, n = nd.label(m)  # from row 5 on: a black dome or crest is not the visor
+    if not n: return G
+    size = np.bincount(lab.ravel())[1:]; G = G.copy(); f['ramps'] = {**own, '!': SHINE}
+    for i in range(1, n + 1):
+        if size[i - 1] < 4 or size[i - 1] * 2 < size.max(): continue
+        z = lab == i; r = next((r for r in range(5, 11) if z[r].sum() >= 3), None)
+        if r is None: r = int(np.nonzero(z.any(1))[0][0])
+        c = int(np.nonzero(z[r])[0][0]) + (z[r].sum() >= 3)
+        for y, x in ((r, c), (r, c + 1), (r + 1, c)) if z[r].sum() >= 6 else ((r, c), (r + 1, c)):
+            if z[y, x] and z[y].sum() > 1: G[y, x] = '!'
+    return G
+
+
 def suit_rules(f):
     """fills what a suit leaves out"""
     f = dict(f); F = rows(f['F'], 15); F = fit(F, f.get('visor', 'k')) if f.get('fit', True) else F; f['F_'] = F; f['S_'] = rows(f['S'], 15) if f.get('S') else turned(F); f['B_'] = rows(f['B'], 15) if f.get('B') else np.full((15, 15), '.')
+    f.setdefault('helmet', f['main']); f['F_'], f['S_'] = glint(f, f['F_']), glint(f, f['S_'])
     T = rows(f.get('T', ''), 17); f['T_'] = T; f['TB_'] = rows(f['TB'], 17) if f.get('TB') else np.where(np.isin(T, list(f.get('emblem', ''))), '.', T); m = f['main']
     for k, d in (('helmet', m), ('sleeve', m), ('sleeve2', None), ('legs', m), ('hand', 'w'), ('gauntlet', None), ('foot', 'w'), ('boot', None), ('gcuff', 'w'), ('bcuff', None), ('belt', 'w'), ('buckle', 'g'), ('holster', 'w'), ('hem', m)): f.setdefault(k, d)
     f['sleeve2'] = f['sleeve2'] or f['sleeve']; f['gauntlet'] = f['gauntlet'] or f['hand']; f['boot'] = f['boot'] or f['foot']; f['bcuff'] = f['bcuff'] or f['gcuff']
