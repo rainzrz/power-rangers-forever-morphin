@@ -263,6 +263,10 @@ def crown(s):
     for i in range(1, n + 1):
         m = lab == i
         if (m & dome).sum() * 2 > m.sum() and (nd.binary_dilation(m, K8) & hel).any(): add |= m  # an island on the head, not the shoulder behind it
+    top = (row >= -5) & (row <= 4) & (col >= 0) & (col <= 14); lab, n = nd.label(np.isin(part, [P[k] for k in ('hand', 'gauntlet', 'sleeve')]) & ~add, K8)
+    for i in range(1, n + 1):  # with the head down the wings of the helmet look like a hand: one that touches nothing but the head
+        m = lab == i; ring = nd.binary_dilation(m, K8) & ~m
+        if top[m].all() and (hel | add)[ring].sum() >= 4 and np.isin(part[ring], (0, P['helmet'], P['torso'])).all() and not (s['solid'] & (part == 0))[ring].any(): add |= m
     return dict(s, part=np.where(add, P['helmet'], part), tone=np.where(add, 2, s['tone']))
 
 
@@ -287,7 +291,7 @@ def paint_sheet(target, C, f):
         sl, s = B.frame(n)
         if s is None: continue
         key = B.sheet[sl].tobytes() + s['part'].tobytes()
-        if f.get('crown'): s = crown(s)
+        if f.get('crown'): s = crown(dict(s, solid=B.sheet[sl][..., 3] > 0))
         if f.get('round'): s, cut = rounded(s)
         src = np.where((s['part'] > 0)[..., None], B.sheet[sl], target[sl]); new = paint(src, s, f)
         A[sl] = np.where((s['part'] == P[f['only']])[..., None], new, target[sl]) if f.get('only') else new

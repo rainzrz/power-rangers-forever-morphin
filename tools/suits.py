@@ -311,7 +311,6 @@ S['SPD/Sam _ Omega Ranger'].update(fit=False, ramps={'5': '#6c6e7a #a4a4aa #d4d6
     S='.............../.............../...111....333../....881...312../....18881.8212./.....18881.8.8./.....188881.81./.....188888118./......18888888./......18811881./.......1.9999../.......99999.../........9999.../........999....',
     F='.............../.............../..1...333...1../..81.83138.18../.1881.828.1881./.18881.2.18881./.188881.188881./..18888188881../..18888888881../..18811811881../...1.99999.1.../.....99999...../.....99999...../......999......',
     B='...............')
-for who in ('Zeo/Katherine', 'Lost Galaxy/Kendrix', 'Lost Galaxy/Karone', 'SPD/Syd'): S[who + ' _ Pink Ranger']['crown'] = True
 # ---------------------------------------------------------------- Mystic Force: collar with a gold edge, black sash and black braces
 MT = layers((0, 0, '   ggggggggggg   /g..............KK/gg..gg.....ggKKKg/KKg...ggggg.KKKgg/gKKKg.....gKKKg  / ggKKKgggKKKgg   /   ggKKKKKgg     /     ggggg/'), *[(r, 3, 'KKg') for r in range(7, 15)], *[(r, 11, 'gKK') for r in range(7, 15)])
 m = team('Mystic Force', T=MT, gcuff='gK', bcuff='gK', belt='g', buckle='g', holster='g')
@@ -462,3 +461,6 @@ e('Devon _ Red Ranger', main='r', F=BF.replace('..d...../..d...../..dss...', 'K.
 BB = 'K......./KK..g.../K..gg.../.ggg..../KKg.KKK./KKKKooKK/Koooooo./ooooookK/Kooook../KKKKK.../.d....../ssss..../sKsK..../sss...../........'
 e('Nate _ Gold Ranger', main='g', visor='o', F=BB, T=layers((0, 0, 'ggKKKKKKKKKKKKKgg/gKKKKKKKKKKKKKKKg/ KKoKKKgggKKKoKK / KKKKKggKggKKKKK /  KKKggKKKggKKK  /   KKKgggggKKK   /    KKKKKKKKK    /     KKKKKKK     '), *[(r, 6, 'KsKsK') for r in range(8, 15)]), gcuff='Ko', bcuff='Ko', buckle='g')
 e('Steel _ Silver Ranger', main='s', visor='o', F=BB.replace('g', 'w').replace('K......./KK..w...', 'K..ww.../KK..ww..'), T=layers((0, 0, 'ssKKKKKKKKKKKKKss/sKKKKKKKKKKKKKKKs/ KKoKKKsssKKKoKK / KKKKKssKssKKKKK /  KKKssKKKssKKK  /   KKKsssssKKK   /    KKKKKKKKK    /     KKKKKKK     '), *[(r, 6, 'KoKoK') for r in range(8, 15)]), gcuff='Ko', bcuff='Ko', buckle='o', helmet='s')
+# ---------------------------------------------------------------- the shine on the head of the pink body is helmet (crown)
+for who in S:
+    if who.endswith(' _ Pink Ranger'): S[who] = dict(S[who], crown=True)

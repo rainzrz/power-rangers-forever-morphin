@@ -64,9 +64,10 @@
   window.addEventListener('mouseup', (e) => { if (e.button === 0) M.down = false; else if (e.button === 2) M.rdown = false; });
   window.addEventListener('blur', () => { M.down = M.rdown = false; });
   window.addEventListener('wheel', (e) => { pend.wheel = Math.sign(e.deltaY); }, { passive: true });
-  // a finger that drags (the browser only makes mouse events out of taps)
-  for (const ev of ['touchstart', 'touchmove']) window.addEventListener(ev, (e) => { place(e.touches[0]); M.down = true; }, { passive: true });
-  for (const ev of ['touchend', 'touchcancel']) window.addEventListener(ev, (e) => { if (!e.touches.length) M.down = false; }, { passive: true });
+  // a finger that drags (the browser only makes mouse events out of taps). M.finger: it is not the mouse, so it does not punch;
+  // with a thumb on the stick the attack would count as already held and the SOCO button would do nothing
+  for (const ev of ['touchstart', 'touchmove']) window.addEventListener(ev, (e) => { place(e.touches[0]); M.down = M.finger = true; }, { passive: true });
+  for (const ev of ['touchend', 'touchcancel']) window.addEventListener(ev, (e) => { if (!e.touches.length) M.down = M.finger = false; }, { passive: true });
   window.addEventListener('contextmenu', (e) => e.preventDefault()); // right click = back
   M.over = (x, y, w, h) => {
     const on = M.x >= x && M.x < x + w && M.y >= y && M.y < y + h;
@@ -104,7 +105,7 @@
       if (d.type === 'kb') {
         const m = KB[d.id];
         BTN.forEach((b) => (d.s[b] = m[b].some((c) => keys[c])));
-        if (d.id === 'kb1' && mp) { d.s.attack = d.s.attack || M.down; d.s.block = d.s.block || M.rdown; }
+        if (d.id === 'kb1' && mp) { d.s.attack = d.s.attack || (M.down && !M.finger); d.s.block = d.s.block || M.rdown; }
       } else {
         const gp = pads && pads[d.index];
         d.connected = !!(gp && gp.connected);
