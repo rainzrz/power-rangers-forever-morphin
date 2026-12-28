@@ -253,6 +253,19 @@ def crest(q, s, f):
 DOME = {'S': ((5, 9), (4, 11), (3, 12), (2, 13), (1, 13)), 'F': ((5, 9), (3, 11), (2, 12), (1, 13), (1, 13))}  # columns of the round head, rows 0 to 4
 
 
+def crown(s):
+    """f['crown']: s with the shine on top of the head, which the map of the pink body takes for the chest, given back to the helmet"""
+    part = s['part']; hel = part == P['helmet']
+    if not hel.any() or s['view'] not in 'SFB': return s
+    col, row = s['wide']; dome = np.zeros(hel.shape, bool)
+    for r, (a, b) in enumerate(DOME['S' if s['view'] == 'S' else 'F']): dome |= (row == r) & (col >= a) & (col <= b)
+    lab, n = nd.label(part == P['torso'], K8); add = np.zeros(hel.shape, bool)
+    for i in range(1, n + 1):
+        m = lab == i
+        if (m & dome).sum() * 2 > m.sum() and (nd.binary_dilation(m, K8) & hel).any(): add |= m  # an island on the head, not the shoulder behind it
+    return dict(s, part=np.where(add, P['helmet'], part), tone=np.where(add, 2, s['tone']))
+
+
 def rounded(s):
     """f['round']: s without the ears and the crest of the yellow and green bodies above the round head, and what was cut"""
     hel = s['part'] == P['helmet']; cut = np.zeros(hel.shape, bool)
@@ -274,6 +287,7 @@ def paint_sheet(target, C, f):
         sl, s = B.frame(n)
         if s is None: continue
         key = B.sheet[sl].tobytes() + s['part'].tobytes()
+        if f.get('crown'): s = crown(s)
         if f.get('round'): s, cut = rounded(s)
         src = np.where((s['part'] > 0)[..., None], B.sheet[sl], target[sl]); new = paint(src, s, f)
         A[sl] = np.where((s['part'] == P[f['only']])[..., None], new, target[sl]) if f.get('only') else new

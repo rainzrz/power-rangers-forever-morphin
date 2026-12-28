@@ -1,4 +1,4 @@
-v 1798415690 5295
+v 1798416275 5295
 a8790f7073b26b0712ffd8bff0f57097c168a5b3 14313 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/DayMainGround.png
 838715d2e15fc0fcd40f7dcae45c6e512d62f41d 4967 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daybuildings.png
 124f4b118aa5ed7349de96399818744841b69e4d 3340 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daysky.png
@@ -5000,12 +5000,12 @@ bf25349f7d2cdde11731531021601f76e5bc0f21 425231 art/packs/dino-thunder-conner-re
 ade592d511463f3a96580886228ac36fb554f23e 274073 art/packs/dino-thunder-kira-yellow-ranger.js
 82c64576372c06d899fdb31a9ab8c989e2a03906 284345 art/packs/dino-thunder-tommy-black-ranger.js
 4fb52fc614fae46bf3fa8579282b9dc05c043050 427508 art/packs/dino-thunder-trent-white-ranger.js
-6359785de6586d1e5f7c5e17606ad7577eeb3d30 421863 art/packs/in-space-andros-red-ranger.js
-189137d58e469401452675f69feaf3f1236359d9 251289 art/packs/in-space-ashley-yellow-ranger.js
-02b51c7d1f35811c91313ea00fc83edd369cc486 288392 art/packs/in-space-carlos-black-ranger.js
-851f986ef36071ba4ed5eeb09f12383a3c30abdb 311239 art/packs/in-space-cassie-pink-ranger.js
-d9c394fdfe817b68ec0ecfd5b66bdd68cfa04424 275440 art/packs/in-space-tj-blue-ranger.js
-cc2640499c3216c9fb83a981b4040a622eb15d32 408160 art/packs/in-space-zhane-silver-ranger.js
+2d20054f95581bac94b86ff0f0cd7e9bf6bd83e9 409675 art/packs/in-space-andros-red-ranger.js
+89ec670f2ed0df7c8a07d4300e41d72f0f45eceb 245302 art/packs/in-space-ashley-yellow-ranger.js
+36dd702767edd592af874eb8a3842afd2b4d8c64 283580 art/packs/in-space-carlos-black-ranger.js
+e38b4e53729c320f88d957a95fed6584a64cdc1a 304015 art/packs/in-space-cassie-pink-ranger.js
+4e6c460359fe0f173ca2c337b92eb6eb31664ef6 269348 art/packs/in-space-tj-blue-ranger.js
+0d8b859bf8d21c77781f6ad16317b3b0ffc88a16 400232 art/packs/in-space-zhane-silver-ranger.js
 441dc1a5051032f61480a3f13333c88236437f31 410232 art/packs/jungle-fury-casey-red-ranger.js
 64d802a5deace49121843c765b8290aa14ed4ecc 404585 art/packs/jungle-fury-dominic-rhino-ranger.js
 0263f13b08682bd8ac48a8a144afe87d85db6e56 431809 art/packs/jungle-fury-finn-shark-ranger.js
@@ -5022,8 +5022,8 @@ d53af3e1019e8d03ca2e7ef93c8870c7c1b713d5 253266 art/packs/lightspeed-rescue-kels
 4f09e96aeeba4d44de4ce97a3324403bac65c65f 409750 art/packs/lightspeed-rescue-ryan-titanium-ranger.js
 e8afef6ce48873472530b51eeebc7fe30a91a382 267982 art/packs/lost-galaxy-damon-green-ranger.js
 c501f9b9718fff94b236c076144fd36ecf241de1 274112 art/packs/lost-galaxy-kai-blue-ranger.js
-2345b525fa3b5dd5b8c01af6fef8cba4333d20b8 306455 art/packs/lost-galaxy-karone-pink-ranger.js
-c8818f7da15b9be34e61858264b00fbdd1ebd1c6 306456 art/packs/lost-galaxy-kendrix-pink-ranger.js
+edd05e439dd0a1f6660dad99ca3e04676e4d01cc 306403 art/packs/lost-galaxy-karone-pink-ranger.js
+d18e0059d555e816869ba682a453a178a8961acb 306404 art/packs/lost-galaxy-kendrix-pink-ranger.js
 15e1bf9ee990f18e9272d0adbc22a5ba2514a583 417781 art/packs/lost-galaxy-leo-red-ranger.js
 ae0f9164feade93bb3f6bd0f6c297879a1598cde 263675 art/packs/lost-galaxy-maya-yellow-ranger.js
 c95516216abcf845678162fbf299ec7fb1a4c023 301419 art/packs/lost-galaxy-mike-magna-defender.js
@@ -5179,7 +5179,7 @@ c8a34bbcc90417a58cde1bff810285ba332f9e78 413224 art/packs/spd-kat-kat-ranger.js
 5472bcd0632ae40e66038ac1da444822308f7324 400881 art/packs/spd-nova-nova-ranger.js
 0a0c1243170c060f06662aab65b25239b49f221e 403345 art/packs/spd-sam-omega-ranger.js
 3e93871bd626e6c158e3b7496ff6a42ceaf4dbe8 271904 art/packs/spd-sky-blue-ranger.js
-b5ee7c44153936a05b963d7aa8e434285bcd99cb 307159 art/packs/spd-syd-pink-ranger.js
+493d78981fac6a588d446be7fc3af7a90e045998 306255 art/packs/spd-syd-pink-ranger.js
 ad6f8b14c4a1b39d097127ff35d4fc1ce3a9290b 254212 art/packs/spd-z-yellow-ranger.js
 0c2926f4fc1f36cc0dcd29af5a84126b8b730a28 325396 art/packs/super-megaforce-emma-pink-ranger.js
 85dd35a92f2456eb3db24385a1aeb0a8672db24c 269365 art/packs/super-megaforce-gia-yellow-ranger.js
@@ -5234,7 +5234,7 @@ e37bfdab57520c0ef05401203e0729a6263f418f 267575 art/packs/turbo-carlos-green-ran
 ae82ed82a1f9e8f49148cbf804f355c04f5cb363 265571 art/packs/wild-force-taylor-yellow-ranger.js
 13f7066348d7f2b067a020453768d6cb69c47512 281450 art/packs/zeo-adam-green-ranger.js
 82f775dc928edebb34bf563d8d3f562f256a99f8 368449 art/packs/zeo-jason-gold-ranger.js
-cf06842293514c277474eaba9b8ee88aa0c503cf 317893 art/packs/zeo-katherine-pink-ranger.js
+8ddadac58dbcf3d1f02eb7d756e0d8a1245ea399 316705 art/packs/zeo-katherine-pink-ranger.js
 4217243f96e72bb42c9fb784e513b38fc8377759 282386 art/packs/zeo-rocky-blue-ranger.js
 5e9df827aeeb3a183eefe8905ed1b7e3a5f4af8f 268663 art/packs/zeo-tanya-yellow-ranger.js
 9954b64fd85f7aec235a5b5a96d9020c68f6d229 417126 art/packs/zeo-tommy-red-ranger.js
