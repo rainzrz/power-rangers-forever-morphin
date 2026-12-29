@@ -342,7 +342,7 @@ def main():
                 skins.append({'name': k.upper(), 'body': body.lower(), 'packs': below_skin + B.pack(sid, key, make, body, sl), 'panel': B.panel(sid, sd, sl)})
             L.append({'id': rid, 'name': name.upper(), 'title': re.sub(r' Ranger$', '', title).upper(), 'color': model.lower(), 'body': T['body'].lower(), 'packs': packs, 'panel': B.panel(rid, path, label), 'skins': skins, 'drawn': drawn})
         if L:
-            L.sort(key=lambda r: (not r['drawn'], [c.lower() for c in colors].index(r['color']), r['name']))
+            L.sort(key=lambda r: (not r['drawn'], [c.lower() for c in colors].index(r['color']), r['title'].lower() != r['color'], r['name']))  # in a colour, the Red Ranger comes before the Quantum Ranger
             for r in L:
                 if team == MAIN and not r['panel']:  # same suit: Rocky shows Jason's panel until he has his own
                     r['panel'] = next((o['panel'] for o in L if o['drawn'] and o['color'] == r['color']), None)

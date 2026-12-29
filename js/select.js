@@ -29,6 +29,7 @@
     return list.length ? list : T.rangers.slice(0, 5).map((_, i) => i);
   }
 
+  const colourOf = (team, i) => G.RANGERTEAMS[team].rangers[i].color;
   const defsOf = (s) => G.RANGERTEAMS[s.team].defs;
   const heroOf = (s) => { const list = defsOf(s)[s.cursor].skins; return list[s.skin % list.length]; };
   const savedSkin = (team, i) => { const L = G.RANGERTEAMS[team].defs; return L && L[i] ? G.Hero.skinIndex(L[i]) : 0; }; // the suit of the inventory
@@ -247,7 +248,7 @@
         const want = Math.max(1, ...[0, 1].map((sd) => hs.filter((h) => this.sideOf(h.slot) === sd).length));
         for (const sd of [0, 1]) {
           const idx = [0, 1, 2].map((k) => k + sd * MAX / 2), mine = hs.filter((h) => this.sideOf(h.slot) === sd);
-          const used = new Set(mine.filter((h) => h.team === team).map((h) => h.cursor)), C = core(team).filter((k) => !used.has(k));
+          const used = new Set(mine.filter((h) => h.team === team).map((h) => colourOf(team, h.cursor))), C = core(team).filter((k) => !used.has(colourOf(team, k)));
           let n = mine.length, b = 0;
           for (const i of idx) {
             if (this.cols[i].kind === 'human') continue;
@@ -259,8 +260,8 @@
         }
         return;
       }
-      const taken = new Set(hs.filter((h) => h.team === team).map((h) => h.cursor));
-      const C = core(team), free = C.filter((k) => !taken.has(k));
+      const taken = new Set(hs.filter((h) => h.team === team).map((h) => colourOf(team, h.cursor))); // by colour: with TJ there is no second red, Tommy
+      const C = core(team), free = C.filter((k) => !taken.has(colourOf(team, k)));
       const wantBots = Math.max(0, C.length - hs.length);
       let b = 0;
       for (let i = 0; i < MAX; i++) {
@@ -290,6 +291,25 @@
       }
       return -1;
     },
+    // somebody else on the side of window s already wears the colour of ranger i
+    worn(team, i, s) {
+      return this.cols.some((q) => q !== s && q.slot !== s.slot && q.kind !== 'empty' && q.team === team && colourOf(team, q.cursor) === colourOf(team, i) && this.sameSide(q.slot, s.slot));
+    },
+    // the ranger for a computer's window: a colour nobody wears (main team first), then anybody free
+    botPick(team, s) {
+      const C = core(team), all = G.RANGERTEAMS[team].defs.map((_, i) => i);
+      const i = [...C, ...all].find((k) => !this.worn(team, k, s));
+      return i !== undefined ? i : [...C, ...all].find((k) => !this.taken(team, k, s)) || 0;
+    },
+    // windows set by hand: a bot nobody chose a ranger for leaves the colour a person moves to
+    freeColours() {
+      for (const c of this.bots()) {
+        if (c.picked || c.want >= 0 || c.slide || !defsOf(c)) continue;
+        if (!this.humans().some((h) => h.team === c.team && colourOf(h.team, h.cursor) === colourOf(c.team, c.cursor) && this.sameSide(h.slot, c.slot))) continue;
+        const i = this.botPick(c.team, c);
+        if (i !== c.cursor && (!this.worn(c.team, i, c) || (this.taken(c.team, c.cursor, c) && !this.taken(c.team, i, c)))) this.show(c, 0, 1, () => { c.cursor = i; c.skin = this.versus ? 0 : savedSkin(c.team, i); });
+      }
+    },
     nextNonHuman(from, dir) {
       for (let i = from + dir; i >= 0 && i < MAX; i += dir) {
         if (this.cols[i].kind !== 'human') return i;
@@ -310,8 +330,7 @@
       if (!G.RANGERTEAMS[team].defs) return;
       const b = this.makeBot(idx, team, 0);
       this.cols[idx] = b;
-      const freeCore = core(team).find((k) => !this.taken(team, k, b));
-      b.cursor = freeCore !== undefined ? freeCore : Math.max(0, this.freeIndex(team, 0, 1, b));
+      b.cursor = this.botPick(team, b); b.skin = this.versus ? 0 : savedSkin(team, b.cursor);
       G.Audio.sfx('coin');
     },
     // join a human device, directly replacing a bot slot first (or an empty slot if no bots exist)
@@ -403,7 +422,7 @@
     show(s, dx, dy, change) { const from = heroOf(s); change(); s.noSkin = 0; s.slide = { t: 0, dx, dy, from }; },
     nextRanger(s, dir) {
       if (s.want >= 0 || !defsOf(s)) return;
-      if (s.kind === 'bot') this.cpuAuto = false;
+      if (s.kind === 'bot') { this.cpuAuto = false; s.picked = true; }
       const i = this.freeIndex(s.team, s.cursor + dir, dir, s);
       if (i < 0 || i === s.cursor) return;
       this.show(s, 0, dir, () => { s.cursor = i; s.skin = this.versus ? 0 : savedSkin(s.team, i); });
@@ -426,7 +445,7 @@
         s.want = -1;
         this.show(s, 0, dir, () => {
           s.team = t; s.skin = 0;
-          const pref = s.kind === 'bot' ? (core(t).find((k) => !this.taken(t, k, s)) || 0) : 0;
+          const pref = s.kind === 'bot' ? this.botPick(t, s) : 0;
           s.cursor = Math.max(0, this.freeIndex(t, pref, 1, s));
           s.skin = this.versus ? 0 : savedSkin(t, s.cursor);
         });
@@ -491,6 +510,7 @@
       this.t++;
       if (!this.humans().length) this.cpuAuto = true;
       if (this.cpuAuto) this.syncAutoBots();
+      else this.freeColours();
       for (const c of this.cols) {
         if (c.kind === 'empty') continue;
         if (c.slide && ++c.slide.t >= SLIDE) c.slide = null;

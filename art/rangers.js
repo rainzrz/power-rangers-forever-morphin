@@ -743,19 +743,6 @@ G.RANGERTEAMS = [
   "short": "TIME F.",
   "rangers": [
    {
-    "id": "time-force-eric-quantum-ranger",
-    "name": "ERIC",
-    "title": "QUANTUM",
-    "color": "red",
-    "body": "red",
-    "packs": [
-     "body-red",
-     "time-force-eric-quantum-ranger"
-    ],
-    "panel": "painel-time-force-eric-quantum-ranger",
-    "skins": []
-   },
-   {
     "id": "time-force-wes-red-ranger",
     "name": "WES",
     "title": "RED",
@@ -766,6 +753,19 @@ G.RANGERTEAMS = [
      "time-force-wes-red-ranger"
     ],
     "panel": "painel-time-force-wes-red-ranger",
+    "skins": []
+   },
+   {
+    "id": "time-force-eric-quantum-ranger",
+    "name": "ERIC",
+    "title": "QUANTUM",
+    "color": "red",
+    "body": "red",
+    "packs": [
+     "body-red",
+     "time-force-eric-quantum-ranger"
+    ],
+    "panel": "painel-time-force-eric-quantum-ranger",
     "skins": []
    },
    {
@@ -2570,19 +2570,6 @@ G.RANGERTEAMS = [
     "skins": []
    },
    {
-    "id": "cosmic-fury-heckyl-dark-ranger",
-    "name": "HECKYL",
-    "title": "DARK",
-    "color": "black",
-    "body": "black",
-    "packs": [
-     "body-black",
-     "cosmic-fury-heckyl-dark-ranger"
-    ],
-    "panel": null,
-    "skins": []
-   },
-   {
     "id": "cosmic-fury-javi-black-ranger",
     "name": "JAVI",
     "title": "BLACK",
@@ -2591,6 +2578,19 @@ G.RANGERTEAMS = [
     "packs": [
      "body-black",
      "cosmic-fury-javi-black-ranger"
+    ],
+    "panel": null,
+    "skins": []
+   },
+   {
+    "id": "cosmic-fury-heckyl-dark-ranger",
+    "name": "HECKYL",
+    "title": "DARK",
+    "color": "black",
+    "body": "black",
+    "packs": [
+     "body-black",
+     "cosmic-fury-heckyl-dark-ranger"
     ],
     "panel": null,
     "skins": []
