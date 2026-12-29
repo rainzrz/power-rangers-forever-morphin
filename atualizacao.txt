@@ -1,4 +1,4 @@
-v 1798587353 5295
+v 1798587604 5295
 a8790f7073b26b0712ffd8bff0f57097c168a5b3 14313 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/DayMainGround.png
 838715d2e15fc0fcd40f7dcae45c6e512d62f41d 4967 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daybuildings.png
 124f4b118aa5ed7349de96399818744841b69e4d 3340 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daysky.png
@@ -5027,12 +5027,12 @@ b71b04500c7d669ddb35de7f9a41eeda9075fa71 274116 art/packs/lost-galaxy-kai-blue-r
 bb514b0202ac80a889324effcd8f3412abc9f6ff 418049 art/packs/lost-galaxy-leo-red-ranger.js
 4e7419d2bb311729a986f60fe66358c0dfdfb10c 263779 art/packs/lost-galaxy-maya-yellow-ranger.js
 1e0a3de96bd5acc0548749f6f3a4c385815247d8 301827 art/packs/lost-galaxy-mike-magna-defender.js
-74058dd6efff4c8098941d7f03d3123a58e81e1b 321814 art/packs/megaforce-emma-pink-ranger.js
-6e1ce28960581e4e835a9dc29be1676335249d08 271823 art/packs/megaforce-gia-yellow-ranger.js
-82d4129f1beb904ecdaed4728498b6785985d7b4 295167 art/packs/megaforce-jake-black-ranger.js
-8db490c7cf491e8b407231c5d12ca16bfc144fc9 291415 art/packs/megaforce-noah-blue-ranger.js
-06c2a56f1a8e2916cccc4c270590756c0e554e3d 446579 art/packs/megaforce-robo-knight-silver-ranger.js
-702e73a5121b97a91e7a4c911d46c6d4374985ab 435066 art/packs/megaforce-troy-red-ranger.js
+12b209b03abd004aab9c8a45b639126d5836f481 329887 art/packs/megaforce-emma-pink-ranger.js
+4a100d35a0c3d8ff967d8e73ba904c003768691a 275093 art/packs/megaforce-gia-yellow-ranger.js
+8093da36109a7a467d21368cfc13b59ab496410e 303112 art/packs/megaforce-jake-black-ranger.js
+cf2ce32b9475db5d7462333d8f85c547fa80df3c 299904 art/packs/megaforce-noah-blue-ranger.js
+3b48fcc06144b9a71a5f1920bc30c33ea0f985e7 454208 art/packs/megaforce-robo-knight-silver-ranger.js
+4e0093cad52401a8da140532a6f51e2bd9fedbea 451067 art/packs/megaforce-troy-red-ranger.js
 22f89bf63eb24ea7a256228eefe402c758a2b3e1 538480 art/packs/mighty-morphin-jason-red-ranger--dragon-armor.js
 6a7afbd8e68feefe75aaf743270ba919b699ab1a 615857 art/packs/mighty-morphin-tommy-white-ranger.js
 d7ce4433e24ef5ee9aa03fea6fb7a6aaa69d87f9 246581 art/packs/mystic-force-chip-yellow-ranger.js
@@ -5159,13 +5159,13 @@ f1fc9e0275549836f942f20ec5846f8857e59e6e 48265 art/packs/painel-zeo-rocky-blue-r
 a15bcc96c784a55ed5e43c331438a76e5c707c67 47031 art/packs/painel-zeo-tanya-yellow-ranger.js
 0e20e5f52b3e807ad2eab5b6d01430e3f3457b98 45752 art/packs/painel-zeo-tommy-red-ranger.js
 d7e2c78e75b6d7948988ec241f3d6bca9d05c83b 47752 art/packs/painel-zeo-trey-gold-ranger.js
-9414dfb32a4c51e1b6661ee8839b1de99b90ba82 284559 art/packs/rpm-dillon-black-ranger.js
-8cab85bced1bf5411b45b20eff1c8affde7b6982 277378 art/packs/rpm-flynn-blue-ranger.js
-dbdd59fce67b9da6168fe4603cdcfbc70ef833e0 415103 art/packs/rpm-gem-gold-ranger.js
-7db8779d899fbb13ce50f9c9f8782bb8888ea7e0 386667 art/packs/rpm-gemma-silver-ranger.js
-5a109b20f718044fca7434499c4bdf24dc5edcdd 414273 art/packs/rpm-scott-red-ranger.js
-269bb44b11c1ace9c409aa74f28db2a84db99471 257624 art/packs/rpm-summer-yellow-ranger.js
-885c3bdc5d06a0ca56c8eb3b9832f95cec3b1b0a 269544 art/packs/rpm-ziggy-green-ranger.js
+7f619a670d30f38f695519d78d41c6808f338026 300585 art/packs/rpm-dillon-black-ranger.js
+39c180f51cbcd2d2b45b273ed00c21892830e293 286419 art/packs/rpm-flynn-blue-ranger.js
+a55ba24a268d6957d120668d4475fc93c419e96f 427235 art/packs/rpm-gem-gold-ranger.js
+3c8e0346f70894ca5fe0c3a0c3d7362aee61efc2 400611 art/packs/rpm-gemma-silver-ranger.js
+925ea2489697622721e5a94b30ef93823d8b83d3 429526 art/packs/rpm-scott-red-ranger.js
+a1a72415c1680db9d1810a890ec13bd31ea6aa29 265888 art/packs/rpm-summer-yellow-ranger.js
+3116ded1b962c804dad52c4f4a7181c2c16d05db 279528 art/packs/rpm-ziggy-green-ranger.js
 8d1690546eb0f8d0eae2dbcc6657820907d7848c 379575 art/packs/samurai-antonio-gold-ranger.js
 d31ed0dd156aac07e307e7c10eac0add92af42f2 231136 art/packs/samurai-emily-yellow-ranger.js
 531c0c0adf91eba36b64dc4a1aeb267a3cf5a7b8 394957 art/packs/samurai-jayden-red-ranger.js
@@ -5181,12 +5181,12 @@ efdc5df0c3b28bdafb5afacffe34784739d98ea2 404173 art/packs/spd-sam-omega-ranger.j
 602053b7dc06c12d6773d916c9ab06278ea4d872 272364 art/packs/spd-sky-blue-ranger.js
 9c0d832967a4cab860fdfdf5d839399c5d28eaf3 311720 art/packs/spd-syd-pink-ranger.js
 13a9e0063c0b741a1e76f4ac34905d66a29c0642 259737 art/packs/spd-z-yellow-ranger.js
-f542448d40da492735a292563dedb8ec4aee01e4 315780 art/packs/super-megaforce-emma-pink-ranger.js
-3358bb0abfd762b25dd23967f7597ccf1975b13b 262533 art/packs/super-megaforce-gia-yellow-ranger.js
-225fc0d03ffdee30a7b7aed42c39bf4b538032a3 282455 art/packs/super-megaforce-jake-green-ranger.js
-f484310c933c1cd75949c03d52fdaaf0c1bc13f0 284733 art/packs/super-megaforce-noah-blue-ranger.js
-535f121c3fda98a98354801d022c317315444a63 414059 art/packs/super-megaforce-orion-silver-ranger.js
-2dc2cf6fa8b4829bf0d8b0c0b43b69aa544915b4 428672 art/packs/super-megaforce-troy-red-ranger.js
+d1f1f767e5c6bf8018b2d32e5cbeaa445666108a 325053 art/packs/super-megaforce-emma-pink-ranger.js
+0b6fd13940a04bf0c7d601fd58968f11ad8d0bab 269663 art/packs/super-megaforce-gia-yellow-ranger.js
+fc27fb303c826e052f2b0d9420ea8833af5c7608 295020 art/packs/super-megaforce-jake-green-ranger.js
+7ec6dd9969cc7f9ec109e335a9799ee0ef856a8f 294842 art/packs/super-megaforce-noah-blue-ranger.js
+3cb87eca2d6672ddd5064cbe369c5af4cc4adac1 431528 art/packs/super-megaforce-orion-silver-ranger.js
+d19c4ba5de475bccb49774d77067ef5edbffc960 445725 art/packs/super-megaforce-troy-red-ranger.js
 2e892f3b599f7a08877e6d4f3f7361ea1e78b2e7 421522 art/packs/super-ninja-steel-brody-red-ranger.js
 e5803978f881c257f96dc02bec1cabbe32b2335f 252882 art/packs/super-ninja-steel-calvin-yellow-ranger.js
 baca5a29ff0d4fdc34845e4edaddcbb325d09016 404937 art/packs/super-ninja-steel-hayley-white-ranger.js
