@@ -1,4 +1,4 @@
-v 1798587247 5295
+v 1798587353 5295
 a8790f7073b26b0712ffd8bff0f57097c168a5b3 14313 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/DayMainGround.png
 838715d2e15fc0fcd40f7dcae45c6e512d62f41d 4967 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daybuildings.png
 124f4b118aa5ed7349de96399818744841b69e4d 3340 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daysky.png
@@ -5006,14 +5006,14 @@ dee7c61dc62d7462552c420880318fb01ce3afa6 410491 art/packs/in-space-andros-red-ra
 9faebbb19ad613b14fd035fc4e469ffaa0a3c0c6 304463 art/packs/in-space-cassie-pink-ranger.js
 0b755cebfb98a6e5b22392701b84aa683345f03c 269940 art/packs/in-space-tj-blue-ranger.js
 9d06865c4a8ce0aabd7c6c451b264b6e2cea3bab 401244 art/packs/in-space-zhane-silver-ranger.js
-ce96f81f8244520e83699ac487e8ed9772a2a0eb 397620 art/packs/jungle-fury-casey-red-ranger.js
-8c44e5759069a3ca14b24bbad4ef14a03a98efdb 392789 art/packs/jungle-fury-dominic-rhino-ranger.js
-68cab4f02334a57c3efa58706e5689aebe86e347 418973 art/packs/jungle-fury-finn-shark-ranger.js
-8166a23f35934cdaf18631fd59afc3857a196a97 222366 art/packs/jungle-fury-lily-yellow-ranger.js
-e06599a30a80ccdd79cc651d75a07065a38318bd 271359 art/packs/jungle-fury-phant-elephant-ranger.js
-f04ecba9c31fb19127f2e441e9613fe265c2d016 410454 art/packs/jungle-fury-rj-wolf-ranger.js
-0529e072b190c62027cdf35e69f2cd06fcf4cb94 255252 art/packs/jungle-fury-swoop-bat-ranger.js
-54832a11b9e8caa6ccb467c6660f107d829b3b2e 271665 art/packs/jungle-fury-theo-blue-ranger.js
+038e0d571edf6d4f37db1aa6d1d10ffb53b190e4 410679 art/packs/jungle-fury-casey-red-ranger.js
+0ffb7f20cef914cda7ab0427e13bf242824729d7 410967 art/packs/jungle-fury-dominic-rhino-ranger.js
+589b680a0755f74fc2db76d4be016e1251e7070c 430916 art/packs/jungle-fury-finn-shark-ranger.js
+d931197335f6d22d9821ee64bb12bf20b8a0abdc 222026 art/packs/jungle-fury-lily-yellow-ranger.js
+f5287cbe3ecfb39e9fe142162bd4000c2af4475d 278846 art/packs/jungle-fury-phant-elephant-ranger.js
+15eb1a6c7028261faa5e08d127d42e65792f08af 425635 art/packs/jungle-fury-rj-wolf-ranger.js
+6711c264d43d5cdaf4556a3fa2f9a49920f224eb 271087 art/packs/jungle-fury-swoop-bat-ranger.js
+2df4da796488bf7387577d8184035a41886b0825 278675 art/packs/jungle-fury-theo-blue-ranger.js
 93cd49f8948d41e813f8556e2f04095451c65bea 425573 art/packs/lightspeed-rescue-carter-red-ranger.js
 7c9222aee403c7486b0fce9c0cc714376f285bd8 280468 art/packs/lightspeed-rescue-chad-blue-ranger.js
 2ff1524835837cc99200420a627ad4ad9818cb5d 311971 art/packs/lightspeed-rescue-dana-pink-ranger.js
