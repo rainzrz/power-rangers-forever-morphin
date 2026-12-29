@@ -1,4 +1,4 @@
-v 1798586554 5295
+v 1798587247 5295
 a8790f7073b26b0712ffd8bff0f57097c168a5b3 14313 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/DayMainGround.png
 838715d2e15fc0fcd40f7dcae45c6e512d62f41d 4967 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daybuildings.png
 124f4b118aa5ed7349de96399818744841b69e4d 3340 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daysky.png
@@ -5035,14 +5035,14 @@ bb514b0202ac80a889324effcd8f3412abc9f6ff 418049 art/packs/lost-galaxy-leo-red-ra
 702e73a5121b97a91e7a4c911d46c6d4374985ab 435066 art/packs/megaforce-troy-red-ranger.js
 22f89bf63eb24ea7a256228eefe402c758a2b3e1 538480 art/packs/mighty-morphin-jason-red-ranger--dragon-armor.js
 6a7afbd8e68feefe75aaf743270ba919b699ab1a 615857 art/packs/mighty-morphin-tommy-white-ranger.js
-b9e43b4ab35f9b4c6c40e610af8d5eb1bda5ef31 239455 art/packs/mystic-force-chip-yellow-ranger.js
-4fe6020edb17e7b56ba40aca05239fa534619331 391292 art/packs/mystic-force-daggeron-solaris-knight.js
-7449ea3bb7ab36e97bb62f1bcff8caae6b519a61 432297 art/packs/mystic-force-leanbow-wolf-warrior.js
-d8bf03e892d936b6867d33c65aed7d9c28ddc24d 268761 art/packs/mystic-force-madison-blue-ranger.js
-ce4f87a8b4686cfb769abcc7ff1b4f84076f64ac 384432 art/packs/mystic-force-nick-red-ranger.js
-960ff3280c1e47bee8941a1768a1fcb588bd75e6 408121 art/packs/mystic-force-udonna-white-ranger.js
-8d495ae0dbf468d46f31a5fc7eb223e6b92251c4 289253 art/packs/mystic-force-vida-pink-ranger.js
-48b68f8efe4fa9795ceb18297a27c0f2de7d22ad 251626 art/packs/mystic-force-xander-green-ranger.js
+d7ce4433e24ef5ee9aa03fea6fb7a6aaa69d87f9 246581 art/packs/mystic-force-chip-yellow-ranger.js
+dccee0f3d2af0acaa91ff8b741a346c92447f24a 411883 art/packs/mystic-force-daggeron-solaris-knight.js
+4683c44533dce6dd8d209c6010cd994e842b10bc 445035 art/packs/mystic-force-leanbow-wolf-warrior.js
+7fcbf7683bf80fe8df3e23bc8946bc3ac6ee534e 282662 art/packs/mystic-force-madison-blue-ranger.js
+8a346b29bedaf94b3736feabd3b84e1d25705e12 408360 art/packs/mystic-force-nick-red-ranger.js
+dd023779ce3df185ffb510317312dd41f0aea3c4 428862 art/packs/mystic-force-udonna-white-ranger.js
+1d850b8ca6e29d71cc98e6b0098a86f4f05e872c 300558 art/packs/mystic-force-vida-pink-ranger.js
+88b9b617d5f46b04cf55667abe3ae7c1c45a0f43 270027 art/packs/mystic-force-xander-green-ranger.js
 b7f6b56158bcb4cc7753a43050901289dc5b3000 421516 art/packs/ninja-steel-brody-red-ranger.js
 1cc9cbfb2e3da6c75135d936ea0447702b4a12ee 252876 art/packs/ninja-steel-calvin-yellow-ranger.js
 d0ffafb3cfcb94c8344a804426ff5b3317aa8a10 404931 art/packs/ninja-steel-hayley-white-ranger.js
@@ -5055,12 +5055,12 @@ d63d1ef145ec776b6b7de149f0bdb4a4ab86d634 246476 art/packs/ninja-storm-dustin-yel
 0bf663cf85945ac5e9cef4273980500512429457 413955 art/packs/ninja-storm-hunter-crimson-ranger.js
 d1d3cb9d5b21aed23826c941d5a88d42593c2aa6 405504 art/packs/ninja-storm-shane-red-ranger.js
 e72c305283d03488204890f341173049f1b7165d 299885 art/packs/ninja-storm-tori-blue-ranger.js
-1c24d10ce5cd4685bafda5ad00db5a6b2088918d 271980 art/packs/operation-overdrive-dax-blue-ranger.js
-ab0a37caf85b08c446481b86cb8c1af37a1afe86 412364 art/packs/operation-overdrive-mack-red-ranger.js
-3e72186a2fc47c24520fbeb4f248271b5b5f27f0 226819 art/packs/operation-overdrive-ronny-yellow-ranger.js
-fea2da97b251bbcf9ee207f36f69bae08d14ac63 302696 art/packs/operation-overdrive-rose-pink-ranger.js
-3c1e300866ad9db09e898f97e1bf721d04ccb7db 410669 art/packs/operation-overdrive-tyzonn-mercury-ranger.js
-2d9fbbdc639cd93db574b067abfbf1a40cce0934 283249 art/packs/operation-overdrive-will-black-ranger.js
+fc057495bc8b42cf749ff732e2c4c2ef19803297 285861 art/packs/operation-overdrive-dax-blue-ranger.js
+85eb94683d734892cd88ed5e27266589b98337ca 432005 art/packs/operation-overdrive-mack-red-ranger.js
+0425e40fa0a4fba26735e4a6a81ecfbc432e5ef4 238737 art/packs/operation-overdrive-ronny-yellow-ranger.js
+188aba2189314275f725cd0646e02ff857114c3a 313545 art/packs/operation-overdrive-rose-pink-ranger.js
+209186bdd404f9a811215195c8d46d963c939371 430024 art/packs/operation-overdrive-tyzonn-mercury-ranger.js
+b70715160443b7285144e2ad3bc1b5d47acc87af 294230 art/packs/operation-overdrive-will-black-ranger.js
 d26938d5c9fc4e15ac9fb95fe9f8bc0c2e4e2a70 42127 art/packs/painel-alien-rangers-aurico-red-ranger.js
 58b19fb97b2b068b0e1f9103f0a7e4a278de431b 123216 art/packs/painel-alien-rangers-cestro-blue-ranger.js
 82e14657e4a01cd73336ecb0a0aac8a6088884fb 281669 art/packs/painel-alien-rangers-corcus-black-ranger.js
