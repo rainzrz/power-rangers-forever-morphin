@@ -1517,7 +1517,7 @@ G.RANGERTEAMS = [
      "body-red",
      "rpm-scott-red-ranger"
     ],
-    "panel": "painel-rpm-scott-red-ranger",
+    "panel": null,
     "skins": []
    },
    {
@@ -1530,7 +1530,7 @@ G.RANGERTEAMS = [
      "body-blue",
      "rpm-flynn-blue-ranger"
     ],
-    "panel": "painel-rpm-flynn-blue-ranger",
+    "panel": null,
     "skins": []
    },
    {
@@ -1543,7 +1543,7 @@ G.RANGERTEAMS = [
      "body-yellow",
      "rpm-summer-yellow-ranger"
     ],
-    "panel": "painel-rpm-summer-yellow-ranger",
+    "panel": null,
     "skins": []
    },
    {
@@ -1556,7 +1556,7 @@ G.RANGERTEAMS = [
      "body-black",
      "rpm-dillon-black-ranger"
     ],
-    "panel": "painel-rpm-dillon-black-ranger",
+    "panel": null,
     "skins": []
    },
    {
@@ -1569,7 +1569,7 @@ G.RANGERTEAMS = [
      "body-green",
      "rpm-ziggy-green-ranger"
     ],
-    "panel": "painel-rpm-ziggy-green-ranger",
+    "panel": null,
     "skins": []
    },
    {
@@ -1583,7 +1583,7 @@ G.RANGERTEAMS = [
      "template-silver",
      "rpm-gemma-silver-ranger"
     ],
-    "panel": "painel-rpm-gemma-silver-ranger",
+    "panel": null,
     "skins": []
    },
    {
@@ -1597,7 +1597,7 @@ G.RANGERTEAMS = [
      "template-gold",
      "rpm-gem-gold-ranger"
     ],
-    "panel": "painel-rpm-gem-gold-ranger",
+    "panel": null,
     "skins": []
    }
   ]

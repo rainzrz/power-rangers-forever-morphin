@@ -1,4 +1,4 @@
-v 1798591865 5302
+v 1798591996 5295
 a8790f7073b26b0712ffd8bff0f57097c168a5b3 14313 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/DayMainGround.png
 838715d2e15fc0fcd40f7dcae45c6e512d62f41d 4967 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daybuildings.png
 124f4b118aa5ed7349de96399818744841b69e4d 3340 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daysky.png
@@ -5123,13 +5123,6 @@ df51461bbf0f10caa901569c13d8b5bb66a79e97 154653 art/packs/painel-ninja-storm-hun
 f939db14e0d8fe266dd0ba970da919b7223c4ac6 127144 art/packs/painel-operation-overdrive-rose-pink-ranger.js
 a1fc9834ddcea0ee92987a00296dc7fa3ce9503e 151669 art/packs/painel-operation-overdrive-tyzonn-mercury-ranger.js
 2ed509deb218f2c88fdce396fad2a0d33b5d23b8 122473 art/packs/painel-operation-overdrive-will-black-ranger.js
-b95ebef66ed7cc0e30e9ce5419021f9a3c2af085 127863 art/packs/painel-rpm-dillon-black-ranger.js
-23cdc4bc1ad320c3e443724f9866ba48b710d18d 121921 art/packs/painel-rpm-flynn-blue-ranger.js
-afc8b46d1df6a35c980ab55a1522b2878dfd4a6e 138479 art/packs/painel-rpm-gem-gold-ranger.js
-b746a1a0a06240eae34346918ffcf2c7a0ef3290 131087 art/packs/painel-rpm-gemma-silver-ranger.js
-a14ab5900f719991da6a5e6ab10aa5e9d3c92ff0 128548 art/packs/painel-rpm-scott-red-ranger.js
-8f4a0059f8f836364571696073ba89c07db6110f 141976 art/packs/painel-rpm-summer-yellow-ranger.js
-cde189bf03b180777c690527f17e88880efcec90 136506 art/packs/painel-rpm-ziggy-green-ranger.js
 e8132f8eea9d8092db1efba56171f9fe3ffd7bb1 129203 art/packs/painel-spd-bridge-green-ranger.js
 5b20326f430985f88d617406e66bb02ecf61d298 149084 art/packs/painel-spd-doggie-shadow-ranger.js
 539ca98af3ea3f668d6ed24dc207a21b107d6c51 121263 art/packs/painel-spd-jack-red-ranger.js
@@ -5246,7 +5239,7 @@ ef4ff3450e775a33f097ade054594208cdeb5b11 283078 art/packs/zeo-rocky-blue-ranger.
 d01a0d97fb5ef52a5afa889e60782ee7e42f7108 268683 art/packs/zeo-tanya-yellow-ranger.js
 2f4323afc7b3dc3315fd37ef74ab21ad8f0fe9a3 417918 art/packs/zeo-tommy-red-ranger.js
 fbcc6aca7832633db4c0aaf260907d52d0dde922 369220 art/packs/zeo-trey-gold-ranger.js
-dd03abdd6d428fdbbd685ecc5b09484d0e946fbe 56502 art/rangers.js
+514d7ce2810cfa0d3fe4c8610ba75ecb42ca8a27 56315 art/rangers.js
 f7ea881765c30022dd6d93d856d9a9e2ee8b98f2 295686 art/sfx/chuva.js
 901db7abfef1c21a4efc57294f330383d33298b8 295687 art/sfx/cidade.js
 19b4573d70426d6e9037f1b6339fb495a0494c8f 1576165 art/sfx/efeitos.js
