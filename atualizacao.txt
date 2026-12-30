@@ -1,4 +1,4 @@
-v 1798590684 5295
+v 1798590891 5295
 a8790f7073b26b0712ffd8bff0f57097c168a5b3 14313 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/DayMainGround.png
 838715d2e15fc0fcd40f7dcae45c6e512d62f41d 4967 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daybuildings.png
 124f4b118aa5ed7349de96399818744841b69e4d 3340 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daysky.png
@@ -4963,14 +4963,14 @@ ca27df298f83ea39725c94f3e4b51ea37fe9f8e5 746139 art/packs/body-green.js
 be5fb15f396f372f81ea26183969931f5b776985 601067 art/packs/body-pink.js
 6bcedffe91c28ed7894da5bf10a03e5487838f38 766407 art/packs/body-red.js
 faf40222458776eb40045d6e7d9bf0d813ecb41b 554869 art/packs/body-yellow.js
-9cd3de89ec3595a36d189c7b146d483ac5a28f3a 444982 art/packs/cosmic-fury-aiyon-gold-ranger.js
-90cd47c6c6fa755f7f3f7446be79d8bdbf7b3ec2 448038 art/packs/cosmic-fury-amelia-red-ranger.js
-e4e763507c9664dbea4dc0d5fecddc302278a25d 451575 art/packs/cosmic-fury-fern-orange-ranger.js
-d2ff7db5cc4d9064d948cfb0cfc6d52d66f735d2 279354 art/packs/cosmic-fury-heckyl-dark-ranger.js
-eaf90caea5dcf64656053e0f65b272a27b854e42 294507 art/packs/cosmic-fury-izzy-green-ranger.js
-c14c72733003dac89b100479ee38873d31d22381 322569 art/packs/cosmic-fury-javi-black-ranger.js
-400846d7f9665d0d79a0832155a717e72fc509a9 298890 art/packs/cosmic-fury-ollie-blue-ranger.js
-83a9a9e8bb51bad340fb65f63dadcac7a113cb0c 429224 art/packs/cosmic-fury-zayto-zenith-ranger.js
+4d1728ef8cf6b85d8749b078ee768a662116b1ae 461887 art/packs/cosmic-fury-aiyon-gold-ranger.js
+71903c8dc21066c89e04442da1f649314ac72b8b 461534 art/packs/cosmic-fury-amelia-red-ranger.js
+3f844f4fcf4ef14d3a34c2aec70efbe9af80e617 465568 art/packs/cosmic-fury-fern-orange-ranger.js
+243dee44394d460362aad4a68274c66b4e3454a9 286827 art/packs/cosmic-fury-heckyl-dark-ranger.js
+d28d710c447f4a6ecab5f79d32bf19ec1a5e1d35 306152 art/packs/cosmic-fury-izzy-green-ranger.js
+669dc648d8a91a258f701b503b13164de709db55 334667 art/packs/cosmic-fury-javi-black-ranger.js
+2d635f4c83b983a67d9dd3e7f1fee23153ef6eda 310229 art/packs/cosmic-fury-ollie-blue-ranger.js
+342b9b9f11ad1e1ef21310224b18a90f14bb1444 444520 art/packs/cosmic-fury-zayto-zenith-ranger.js
 13a2e157cd5522130d668dfcc7eb896f63eb5c2c 303314 art/packs/dino-charge-chase-black-ranger.js
 25979774d77b15b9a8328088b134f9906ff9e9af 436965 art/packs/dino-charge-ivan-gold-ranger.js
 2b6e41ecf0f6687423c1d4f7115caff3982c762e 449254 art/packs/dino-charge-kendall-purple-ranger.js
