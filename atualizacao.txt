@@ -1,4 +1,4 @@
-v 1798587604 5295
+v 1798590684 5295
 a8790f7073b26b0712ffd8bff0f57097c168a5b3 14313 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/DayMainGround.png
 838715d2e15fc0fcd40f7dcae45c6e512d62f41d 4967 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daybuildings.png
 124f4b118aa5ed7349de96399818744841b69e4d 3340 art/Cenarios/Dimension - 8-Bit Battleground (TMNT)/Day/Daysky.png
@@ -4952,11 +4952,11 @@ b8d89280ccb24369562099b63083a5a8d5d98dee 3020547 art/pack.js
 dffcaaccc0a025dcb3529445cf1c7b1b7c4ba9e0 260038 art/packs/alien-rangers-corcus-black-ranger.js
 02583caf485bb1e4048a3fb4898ad650258d9488 398121 art/packs/alien-rangers-delphine-white-ranger.js
 acdb24f1090aff03f7254fad765d6e7670fb7ed9 245064 art/packs/alien-rangers-tideus-yellow-ranger.js
-52cfc1fd75c48f74da6c541a831ffa1130a285b8 429167 art/packs/beast-morphers-devon-red-ranger.js
-4b1a672681010b44b6e5cf90551cb5e166e4e9e0 411079 art/packs/beast-morphers-nate-gold-ranger.js
-83ebffa7314c363725b3b4f2dd2809dec84112ff 283056 art/packs/beast-morphers-ravi-blue-ranger.js
-0ae982d74f774d4a9d889b8d17592c838f630773 396594 art/packs/beast-morphers-steel-silver-ranger.js
-89e7f1d9dd057e0a44d0e1216587dab0ba6543f2 255233 art/packs/beast-morphers-zoey-yellow-ranger.js
+5ea470b695d9d2088a0c49ee1212831f47ad7fa7 441118 art/packs/beast-morphers-devon-red-ranger.js
+8c34126a12b72878258cb0e510dd447a81b97216 417856 art/packs/beast-morphers-nate-gold-ranger.js
+73d85c35ee96d679b373f94d566af75ce1ab58b3 287253 art/packs/beast-morphers-ravi-blue-ranger.js
+2ca159dc35f29bdfcb1240a120826d3e79679c42 402037 art/packs/beast-morphers-steel-silver-ranger.js
+d903dce6f8275313ace3870a461bcc46607bbbe2 255784 art/packs/beast-morphers-zoey-yellow-ranger.js
 5d0ce12292b9132256a62cff0b6b06c8423cc54a 593070 art/packs/body-black.js
 a875a30c95e8775e2f65eca77501d5cebb2d43c9 516444 art/packs/body-blue.js
 ca27df298f83ea39725c94f3e4b51ea37fe9f8e5 746139 art/packs/body-green.js
@@ -4979,12 +4979,12 @@ c8d72b83345a9f6ccaf05fbd0c8cf79f732b4008 433860 art/packs/dino-charge-phillip-gr
 7d5a64e86ddf531763863a4bdba9f46b947019cb 296768 art/packs/dino-charge-riley-green-ranger.js
 7293c42172957cc75e5012860b22b8d93d15bf90 332614 art/packs/dino-charge-shelby-pink-ranger.js
 0139303edf57f309d15172bfb1141b80a8577983 445337 art/packs/dino-charge-tyler-red-ranger.js
-df70acc51018838560a1bb54e1489b49e9817fbf 410491 art/packs/dino-fury-aiyon-gold-ranger.js
-98125108ad32dff2eaeaa7318fb4f55ed15828f0 318796 art/packs/dino-fury-amelia-pink-ranger.js
-88712431ca150fd749aa739a1c5bb84fdce853b0 274733 art/packs/dino-fury-izzy-green-ranger.js
-4036841b68ca46e975d27c124576227c87f8a637 271399 art/packs/dino-fury-javi-black-ranger.js
-049f1b00f41bf3be5d15edbce331411d0ecd6f2d 291204 art/packs/dino-fury-ollie-blue-ranger.js
-c898e3c2b15bba49d4b6a907293a89da9ccfa09d 429550 art/packs/dino-fury-zayto-red-ranger.js
+7aad756024092e3a1fa7d15e9563f192d6df83cd 427171 art/packs/dino-fury-aiyon-gold-ranger.js
+ef7a85b5f723ce66d496f9afc104aebe51d37d3c 328940 art/packs/dino-fury-amelia-pink-ranger.js
+c3315423d22b2f6b88e6eae5f5b431f90a78f998 283114 art/packs/dino-fury-izzy-green-ranger.js
+df6ae78f22dc173b0c1dcd5a5cafdd7eb367f27e 285461 art/packs/dino-fury-javi-black-ranger.js
+9ad77a43e8b9bceaeaf7a1d93869d4a3428ad26b 302679 art/packs/dino-fury-ollie-blue-ranger.js
+1348dee91a4895cfd10e0822214d0964eaf8b744 446499 art/packs/dino-fury-zayto-red-ranger.js
 bd8498c4c38dfff9d4c1dd8aa8db13de53bb5159 303320 art/packs/dino-super-charge-chase-black-ranger.js
 d1c5528077b2e6d740757c5fa771b185e7a53ce2 436971 art/packs/dino-super-charge-ivan-gold-ranger.js
 071143247697b230fc3aa99d8acea80d4a673244 451196 art/packs/dino-super-charge-james-aqua-ranger.js
@@ -5043,12 +5043,12 @@ dccee0f3d2af0acaa91ff8b741a346c92447f24a 411883 art/packs/mystic-force-daggeron-
 dd023779ce3df185ffb510317312dd41f0aea3c4 428862 art/packs/mystic-force-udonna-white-ranger.js
 1d850b8ca6e29d71cc98e6b0098a86f4f05e872c 300558 art/packs/mystic-force-vida-pink-ranger.js
 88b9b617d5f46b04cf55667abe3ae7c1c45a0f43 270027 art/packs/mystic-force-xander-green-ranger.js
-b7f6b56158bcb4cc7753a43050901289dc5b3000 421516 art/packs/ninja-steel-brody-red-ranger.js
-1cc9cbfb2e3da6c75135d936ea0447702b4a12ee 252876 art/packs/ninja-steel-calvin-yellow-ranger.js
-d0ffafb3cfcb94c8344a804426ff5b3317aa8a10 404931 art/packs/ninja-steel-hayley-white-ranger.js
-d16daba0b1548b3b7cc60d9d7fe9e6aefa6804e6 405904 art/packs/ninja-steel-levi-gold-ranger.js
-3c0fad29170c1a153fc08a302a203e151d198a81 282788 art/packs/ninja-steel-preston-blue-ranger.js
-5986ce4afd8e7a8846a1456cc6f8651a1208caa4 306349 art/packs/ninja-steel-sarah-pink-ranger.js
+0e97e91485203e414c5968165dc110ae8f213fbc 442225 art/packs/ninja-steel-brody-red-ranger.js
+8d77a9223347f2d086118944faa3335e42974ee6 261570 art/packs/ninja-steel-calvin-yellow-ranger.js
+49376cb7e3e09fe512e101f885535441c2e73734 424300 art/packs/ninja-steel-hayley-white-ranger.js
+3bd463607a2121f45fd6a6dec7f7ef1bc4eca60a 426924 art/packs/ninja-steel-levi-gold-ranger.js
+1a2f16ceac71f2a9b9e7ec5d9e73e129f7b5cd4c 293789 art/packs/ninja-steel-preston-blue-ranger.js
+49ba2dc371e5e21d7c6f253da178f5b5a2d149c8 316494 art/packs/ninja-steel-sarah-pink-ranger.js
 36afa9a7b6ba046b6f94898b2b962f158c853085 404454 art/packs/ninja-storm-blake-navy-ranger.js
 e6da9eb50cd628703396802f9ff66de86fd4d9fa 283063 art/packs/ninja-storm-cam-green-samurai-ranger.js
 d63d1ef145ec776b6b7de149f0bdb4a4ab86d634 246476 art/packs/ninja-storm-dustin-yellow-ranger.js
@@ -5187,12 +5187,12 @@ fc27fb303c826e052f2b0d9420ea8833af5c7608 295020 art/packs/super-megaforce-jake-g
 7ec6dd9969cc7f9ec109e335a9799ee0ef856a8f 294842 art/packs/super-megaforce-noah-blue-ranger.js
 3cb87eca2d6672ddd5064cbe369c5af4cc4adac1 431528 art/packs/super-megaforce-orion-silver-ranger.js
 d19c4ba5de475bccb49774d77067ef5edbffc960 445725 art/packs/super-megaforce-troy-red-ranger.js
-2e892f3b599f7a08877e6d4f3f7361ea1e78b2e7 421522 art/packs/super-ninja-steel-brody-red-ranger.js
-e5803978f881c257f96dc02bec1cabbe32b2335f 252882 art/packs/super-ninja-steel-calvin-yellow-ranger.js
-baca5a29ff0d4fdc34845e4edaddcbb325d09016 404937 art/packs/super-ninja-steel-hayley-white-ranger.js
-4f46b18b401cf8b850a07d4abdd7e61190c428a4 405910 art/packs/super-ninja-steel-levi-gold-ranger.js
-9074d51822cb33a7f076f75dad702904d32208f5 282794 art/packs/super-ninja-steel-preston-blue-ranger.js
-a823848a071d2ac095a37ade00a48b3a0f0df086 306355 art/packs/super-ninja-steel-sarah-pink-ranger.js
+9ab991e74f52461b5a9c092390463648de658ef2 442231 art/packs/super-ninja-steel-brody-red-ranger.js
+e1f4188d205dee554782009b029d4cf4a16b87e6 261576 art/packs/super-ninja-steel-calvin-yellow-ranger.js
+e4505e15f7c0ac82ef28c3d2a12aadd9342d5708 424306 art/packs/super-ninja-steel-hayley-white-ranger.js
+6fcbcb39dc09bc6aaabed8f3abd7b2ab922551a0 426930 art/packs/super-ninja-steel-levi-gold-ranger.js
+06c732f31673523e5292fa3e9be5bb48164055a0 293795 art/packs/super-ninja-steel-preston-blue-ranger.js
+a24bee6ae788e07f01e4b393da922747feffb97c 316500 art/packs/super-ninja-steel-sarah-pink-ranger.js
 3402664d7534e9be79c56b6656f48b10999a5548 404433 art/packs/super-samurai-antonio-gold-ranger.js
 b9000a743a48c6486b8c34fad34922ffe61b95b9 254946 art/packs/super-samurai-emily-yellow-ranger.js
 9f2d9bc87fdd8c6a3ecac4b2b915e8670cba284b 427587 art/packs/super-samurai-jayden-red-ranger.js
