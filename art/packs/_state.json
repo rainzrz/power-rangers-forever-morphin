@@ -521,23 +521,23 @@
 },
 "painel-jungle-fury-casey-red-ranger": {
 "empty": false,
-"key": "fc19ecaf2cc10de8839fb21e166a683169d4b7d1"
+"key": "9937f448b88bb4a0cb17208cd724491738a74edd"
 },
 "painel-jungle-fury-dominic-rhino-ranger": {
 "empty": false,
-"key": "e14f61b3b5fb8dc57f672afd8f0e4190fa91018f"
+"key": "f521231bd0c922e8ef423f7d469e5fc64baf4ae7"
 },
 "painel-jungle-fury-lily-yellow-ranger": {
 "empty": false,
-"key": "e86a3ef34ef88043bc52ae85a35b6627d3668398"
+"key": "5491737def48bdbabd9f63bceaa308b1ad422977"
 },
 "painel-jungle-fury-rj-wolf-ranger": {
 "empty": false,
-"key": "a8ceb7385aad89a666b123fedf97bba1beda0ff2"
+"key": "d7eb34b8481fef9d0506f1c49a94962df6e53987"
 },
 "painel-jungle-fury-theo-blue-ranger": {
 "empty": false,
-"key": "af0a5c21d5301e0778c489ca83d2acf37b67315b"
+"key": "b180f55410765614c34ec2034a12742eda1b9da9"
 },
 "painel-lightspeed-rescue-carter-red-ranger": {
 "empty": false,
@@ -703,6 +703,34 @@
 "empty": false,
 "key": "108cf161b81909264ae3ab94b94962b1641215c5"
 },
+"painel-rpm-dillon-black-ranger": {
+"empty": false,
+"key": "06f29d43c39e5ad9026be24cd114a47b060862f9"
+},
+"painel-rpm-flynn-blue-ranger": {
+"empty": false,
+"key": "5b3e0e85935ebc06d2a3bc2ba4cb0b29fd08a74d"
+},
+"painel-rpm-gem-gold-ranger": {
+"empty": false,
+"key": "892f8dab4613cf5b87b51fe7e552e7c96b8583a8"
+},
+"painel-rpm-gemma-silver-ranger": {
+"empty": false,
+"key": "dfd72e62fe90cc09956047590aace9c22acd10d0"
+},
+"painel-rpm-scott-red-ranger": {
+"empty": false,
+"key": "a16ac91fb5e17723d708d8e87181a40760999c8b"
+},
+"painel-rpm-summer-yellow-ranger": {
+"empty": false,
+"key": "7d3107a864e0bd4927babf60e1e7c639754f6e79"
+},
+"painel-rpm-ziggy-green-ranger": {
+"empty": false,
+"key": "36363cb885900e9b71b9fb23498597129aee5dd8"
+},
 "painel-spd-bridge-green-ranger": {
 "empty": false,
 "key": "9a1bf04563b2b414aed42ac10d4047cf07e8170f"
@@ -730,6 +758,30 @@
 "painel-spd-z-yellow-ranger": {
 "empty": false,
 "key": "ba586ad1ffedde63ba893cb0e8c9acd21ed61114"
+},
+"painel-super-megaforce-emma-pink-ranger": {
+"empty": false,
+"key": "b9d8b615b5abdbe00e2c86003417fe30e8f259b5"
+},
+"painel-super-megaforce-gia-yellow-ranger": {
+"empty": false,
+"key": "92a3ffa22c235603f278440ca8ed1648f245849f"
+},
+"painel-super-megaforce-jake-green-ranger": {
+"empty": false,
+"key": "c726d15e7b792e0800098789419717970fd532e7"
+},
+"painel-super-megaforce-noah-blue-ranger": {
+"empty": false,
+"key": "3f4df22efbde6ad6904741394effecba471b4cde"
+},
+"painel-super-megaforce-orion-silver-ranger": {
+"empty": false,
+"key": "dfb77d9b1501caf2d451ec7790b81e2d12756a47"
+},
+"painel-super-megaforce-troy-red-ranger": {
+"empty": false,
+"key": "5ab06243fce8d8d499c59165d6274fd6293b2d3c"
 },
 "painel-time-force-eric-quantum-ranger": {
 "empty": false,
