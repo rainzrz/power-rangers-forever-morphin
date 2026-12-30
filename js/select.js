@@ -118,7 +118,7 @@
   function hero(ctx, def, x, y) {
     const art = def.panel;
     if (art) {
-      const k = 192 / art.height, b = sharp(art);
+      const k = 192 / (art.height * (art.bust ? G.HUD.BUST : 1)), b = sharp(art);
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(b, x + (L.w - art.width * k) / 2, y, art.width * k, art.height * k);
       ctx.imageSmoothingEnabled = false;

@@ -76,9 +76,11 @@
     }
   };
 
+  // a bust (tools/cut_portraits.py) is only the top of the square picture: 1 / BUST of its height
+  const BUST = H.BUST = 128 / 98;
   // the ranger's select-screen picture (its _painel.png), cut to the head and shoulders, in a size x size square
   H.drawPanel = (ctx, img, x, y, size) => {
-    const w = img.width, h = img.height, cw = w * 0.56, sx = (w - cw) / 2, sy = h * 0.04;
+    const w = img.width, h = img.height, cw = img.bust ? h * BUST * 0.56 : w * 0.56, sx = (w - cw) / 2, sy = h * (img.bust ? BUST : 1) * 0.04;
     const sm = ctx.imageSmoothingEnabled;
     // pixel-art panels (a few art pixels per screen pixel) stay sharp; painted ones are filtered
     ctx.imageSmoothingEnabled = cw > size * G.UIK * 1.5; ctx.imageSmoothingQuality = 'high';

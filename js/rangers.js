@@ -366,7 +366,7 @@
   }, (e) => { delete packs[id]; throw e; }));
   // picture of the character select; without one (or if it fails to load) the select shows the sprite
   const panels = {};
-  const loadPanel = (id) => !id ? null : panels[id] || (panels[id] = loadFile(id).then((im) => { delete G.PACKS[id]; return im; }, () => { delete panels[id]; return null; }));
+  const loadPanel = (id) => !id ? null : panels[id] || (panels[id] = loadFile(id).then((im) => { delete G.PACKS[id]; im.bust = im.width < im.height * 0.95; return im; }, () => { delete panels[id]; return null; }));
   // frames of a list of packs, each one over the previous; rangers with the same list share them
   const loadSet = (ids) => sets[ids] || (sets[ids] = Promise.all(ids.map(loadPack)).then((L) => Object.assign({}, ...L), (e) => { delete sets[ids]; throw e; }));
 

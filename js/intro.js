@@ -167,7 +167,8 @@
       if (im && im.width) {
         const z = Math.max((w + sl + 4) / im.width, im.width > im.height * 0.8 ? 0 : (H - 30) / im.height) /* a square face (guests) only fills the width */ * (1 + 0.0009 * t);
         ctx.imageSmoothingEnabled = !im._px; ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(im, mid - im.width * z / 2, H - 34 - im.height * z, im.width * z, im.height * z);
+        const h = im.height * z, y = h > H - 34 ? Math.max(H - 34 - h, -0.08 * h) : H - 34 - h; // one or two rangers: wide strips, the picture is taller than the screen and the helmet stays in sight
+        ctx.drawImage(im, mid - im.width * z / 2, y, im.width * z, h);
         ctx.imageSmoothingEnabled = sm;
       }
       ctx.fillStyle = 'rgba(8,4,16,0.75)'; ctx.fillRect(a - sl, H - 36, b - a + sl * 2, 36);

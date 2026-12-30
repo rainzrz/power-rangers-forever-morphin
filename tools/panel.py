@@ -42,6 +42,8 @@ def load(path, drop=0, width=432):
     drop = part of the height to lower a drawing that sits higher than the others"""
     with Image.open(path) as im:
         im = im.convert('RGB')
+    if im.width < im.height * 0.95 and im.width < width:  # a bust cut by cut_portraits.py: already in its size
+        return im
     a = np.asarray(im).astype(np.float32)
     c = cell_size(a)
     if not c:
